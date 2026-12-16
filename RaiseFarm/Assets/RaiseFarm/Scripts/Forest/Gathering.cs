@@ -19,7 +19,7 @@ namespace RaiseFarm.Forest
         readonly Transform bird,left,right;
         int meal=-1;
         float drip;
-        public Gathering(Material wood,Material gold)
+        public Gathering(Material wood)
         {
             var group=new GameObject("Brook life").transform;
             Mesh Bead(Color c,Vector3 scale)
@@ -92,7 +92,7 @@ namespace RaiseFarm.Forest
                 {
                     if(!a.grain || Time.time-a.time>48){a.shape.gameObject.SetActive(false);continue;}
                     a.speed=Vector3.zero;p.y=.044f;
-                    if(a.edible && meal<0 && Time.time-a.time>4)
+                    if(a.edible && meal<0 && Time.time-a.time>4 && Vector3.Distance(p,walker.transform.position)>1.75f)
                     {
                         meal=i;bird.position=p+new Vector3(-2,3,3);bird.gameObject.SetActive(true);
                     }

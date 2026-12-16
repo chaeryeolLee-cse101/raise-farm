@@ -9,7 +9,7 @@ namespace RaiseFarm.Forest
     {
         AxeLesson game;
         Journey path;
-        Image night;
+        Image night,border;
         Text comparison,recipe,task,land,hint,heading,direction;
         Image prompt,dot,goal,progress,sign;
         Font font; Sprite rounded; Transform root;
@@ -40,10 +40,10 @@ namespace RaiseFarm.Forest
             Anchor(panel,.5f,1);comparison=Caption(panel.transform,Vector2.zero,new(620,58),Amber,25);
             var supplies=Plate("Materials",root,new(0,-77),new(581,50),Fern);
             Anchor(supplies,.5f,1);recipe=Caption(supplies.transform,Vector2.zero,new(570,49),Milk,23);
-            var acres=Plate("Clearing",root,new(-235,-74),new(390,62),Fern);
+            var acres=Plate("Clearing",root,new(-235,-74),new(410,62),Fern);
             Anchor(acres,1,1);
-            land=Caption(acres.transform,new(0,1),new(378,52),Amber,26);
-            Plate("Aim border",root,Vector2.zero,new(13,13),Fern);
+            land=Caption(acres.transform,new(0,1),new(399,52),Amber,26);
+            border=Plate("Aim border",root,Vector2.zero,new(13,13),Fern);
             dot=Plate("Aim",root,Vector2.zero,new(8,8),Milk);
             prompt=Plate("Action",root,new(0,110),new(380,62),Fern);
             Anchor(prompt,.5f,0);
@@ -88,10 +88,11 @@ namespace RaiseFarm.Forest
             bool strong=game.Hints || j.Detailed;
             comparison.text=j.Comparison;
             comparison.transform.parent.gameObject.SetActive(j.Ending || j.Task==TaskId.Reveal);
-            dot.transform.parent.Find("Aim border").gameObject.SetActive(!j.Ending);
+            border.gameObject.SetActive(!j.Ending);
             dot.gameObject.SetActive(!j.Ending);
             recipe.text=j.Recipe;recipe.transform.parent.gameObject.SetActive(recipe.text.Length>0);
             string detail=j.ThoughtNow;
+            if(j.Detailed && !j.Ending && detail.Length==0)detail="사용 중  "+j.plan.tools[(int)j.Equipped]+"     휠  도구 변경     F1  안내 켜기 / 끄기";
             string info=strong?j.Action:"";
             if(j.Chopping && game.State.Fell) info="";
             if(j.Chopping && !game.State.Fell && game.Aimed && game.InReach)
@@ -101,6 +102,7 @@ namespace RaiseFarm.Forest
                     dir.x<0?"←  왼쪽으로 넘어져요":"→  오른쪽으로 넘어져요";
             }
             if(j.Ending)info="";
+            if(j.Refill)detail="물이 비었어요. 개울에서 다시 떠 오세요.";
             sign.gameObject.SetActive(detail.Length>0);
             direction.text=detail;
             sign.rectTransform.sizeDelta=new(direction.preferredWidth+62,53);

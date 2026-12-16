@@ -97,7 +97,12 @@ namespace RaiseFarm.Forest
             Shader.SetGlobalVector(Patch,new(PlotPoint.x,PlotPoint.y,PlotPoint.z,State.Open?1:0));
             Shader.SetGlobalVector(Gap,new(at.x,at.y,at.z,Opening*(1+.45f*pulse)));
             fx.Tick(dt,fire,tree,Opening);
+            if(journey && journey.Equipped!=Implement.Axe && !State.Fell && tree.arrow.gameObject.activeSelf)tree.arrow.gameObject.SetActive(false);
             if(playing && !Mouse.current.leftButton.isPressed) load=0;
+        }
+        public void HeavyImpact()
+        {
+            fx.Play(3,.43f);
         }
         void Aim(Transform eye)
         {
@@ -110,7 +115,7 @@ namespace RaiseFarm.Forest
             {
                 var other=hitInfo.collider.GetComponentInParent<ForestTree>();
                 TooLarge=other && other.diameter>tool.maxDiameter;
-                if(TooLarge) Aimed=false;
+                if(TooLarge || other && other!=tree && !other.bole)Aimed=false;
             }
             if(!Busy && State.Cuts==0)
             {
@@ -241,7 +246,7 @@ namespace RaiseFarm.Forest
             float up=SmoothStep(0,1,t/.37f)-SmoothStep(0,1,(t-.37f)/.14f);
             float contact=SmoothStep(0,1,(t-.37f)/.14f)-SmoothStep(0,1,(t-.68f)/.32f);
             contact*=1-.067f*Exp(-Max(0,t-.51f)*18)*Sin(Max(0,t-.51f)*60);
-            float lower=State.Open?1-SmoothStep(0,1,(Time.time-LandTime-.68f)/.55f):Clamp01(elapsedFall*2);
+            float lower=State.Open && journey && !journey.Chopping?0:State.Open?1-SmoothStep(0,1,(Time.time-LandTime-.68f)/.55f):Clamp01(elapsedFall*2);
             Vector3 rest=new(.184f+.006f*Sin(Player.Phase)*Player.Pace,-.173f+.005f*Sin(2*Player.Phase)*Player.Pace,.283f);
             Vector3 pose=rest+new Vector3(.047f,.105f,.019f)*up+new Vector3(-.045f,.089f,.014f)*contact-Vector3.up*.32f*lower;
             var turn=Quaternion.Slerp(Quaternion.Euler(18,-31,-12),Quaternion.Euler(5,-8,-28),up);

@@ -10,6 +10,7 @@ namespace RaiseFarm.Forest
     {
         public ValleyPlan plan;
         public FieldBed[] beds;
+        public Transform secondHand;
         public Transform basket,wild,creek,fire,sprout,hand,water,grainPile;
         public Transform[] stalks;
         public HarvestRules Rules {get;}=new();
@@ -35,8 +36,8 @@ namespace RaiseFarm.Forest
         public AxeLesson axe {get;private set;}
         public int Row {get;private set;}
         public float Dawn {get;private set;}
-        public string Status=>"내 땅 "+Rules.Land+"칸     낟알 "+(Rules.Handful+Rules.Stored);
-        float speechUntil,beat,checkAt,drainAt,drag,work,lockUntil;
+        public string Status=>"내 땅 "+Rules.Land+"칸     모은 낟알 "+(Rules.Handful+Rules.Stored);
+        float speechUntil,checkAt,drainAt,drag,work,lockUntil;
         int bundle,job=-1;
         bool first=true;
         Foley sound;
@@ -46,7 +47,7 @@ namespace RaiseFarm.Forest
         {
             axe=GetComponent<AxeLesson>(); Player=GetComponent<Walker>();
             sound=GetComponent<Foley>();
-            gathering=new Gathering(axe.wood,axe.effect);
+            gathering=new Gathering(axe.wood);
             Enter();
         }
         public void Say(string s,float seconds=3.3f){Thought=s;speechUntil=Time.time+seconds;}
@@ -57,12 +58,12 @@ namespace RaiseFarm.Forest
             if(Task==TaskId.Store)Say("낟알을 움막 옆에 모아 두자.");
             if(Task==TaskId.Sleep)Say("한 알이 땅에 떨어졌네. 이제 좀 쉬자.");
             if(Task==TaskId.Discover)Say("흘린 낟알에서 싹이 났네. 일부러 심어 볼까?",5);
-            if(Task==TaskId.Dig && Index<7)Say("손으로 흙을 파고 씨앗을 놓아 보자.");
+            if(Task==TaskId.Dig && Rules.Land==3)Say("손으로 흙을 파고 씨앗을 놓아 보자.");
             if(Task==TaskId.Fetch)Say("개울에서 두 손으로 물을 떠 오자.");
             if(Task==TaskId.Ripen)Say("모닥불 곁에서 자면 내일이 돼.");
             if(Task==TaskId.Reap){Rules.Harvested=0;Say("이삭이 여물었다. 이제 거두자.");}
             if(Task==TaskId.Water)Say("물이 새기 전에 밭으로 가자.");
-            if(Task==TaskId.Complete)Say(Goal.title,5);
+            if(Task==TaskId.Complete)Say("저 넓은 땅을 다 밭으로 만들 수 있을까?",60);
             Equipped=Goal.tool;
             OnMilestone();
             Locate();
@@ -73,7 +74,7 @@ namespace RaiseFarm.Forest
         partial void AnimateExtra(float dt);
         void Advance(int count=1)
         {
-            Done+=count;Last=Time.time;Progress=work=0;beat=.36f;lockUntil=Time.time+.18f;
+            Done+=count;Last=Time.time;Progress=work=0;lockUntil=Time.time+.18f;
             if(Done>=Goal.amount && Index+1<plan.steps.Length){Index++;Enter();}
         }
         void Update()
@@ -99,7 +100,6 @@ namespace RaiseFarm.Forest
         {
             double now=Time.timeAsDouble+Rules.Offset;
             Dawn=MoveTowards(Dawn,0,dt*.86f);
-            beat=MoveTowards(beat,0,dt);
             if(WaterLeft>0 && Time.time>drainAt)
             {
                 WaterLeft--;drainAt=Time.time+plan.leakSeconds;Say("손가락 사이로 물이 샌다.");
@@ -157,8 +157,17 @@ namespace RaiseFarm.Forest
             {
                 WaterLeft=3;drainAt=Time.time+plan.leakSeconds;
                 sound.Play(Sound.Stream);
-                if(Task==TaskId.Fetch)Advance();else {beat=.29f;lockUntil=Time.time+.26f;}
+                if(Task==TaskId.Fetch)Advance();else {lockUntil=Time.time+.26f;}
                 return;
+            }
+            if(Task==TaskId.Dig && use && Equipped==Implement.Hand)
+            {
+                int scrape=FloorToInt((work+dt)*.75f);
+                if(scrape>FloorToInt(work*.75f))
+                {
+                    gathering.Soil(beds[Row].transform.position,4);
+                    sound.Play(Sound.Seeds);
+                }
             }
             if(Task==TaskId.Dig && use && Hold(dt,plan.Duration(Equipped)))
             {
@@ -169,6 +178,7 @@ namespace RaiseFarm.Forest
                     Rules.rows[i].Dig();Refresh(i);gathering.Soil(beds[i].transform.position,span==3?25:9);
                 }
                 if(Equipped!=Implement.Hand)impulse=.32f;
+                if(span==3)axe.HeavyImpact();
                 sound.Play(Sound.Hoe);Advance(span);return;
             }
             if(Task==TaskId.Sow && use && Hold(dt,.45f))
@@ -217,7 +227,7 @@ namespace RaiseFarm.Forest
                 for(int i=0;i<Rules.Land;i++)
                 {
                     if(Rules.rows[i].Phase!=wanted)continue;
-                    if(Task==TaskId.Dig && Rules.Land>3 && Goal.tool==Implement.Hand && i<3)continue;
+                    if(Task==TaskId.Dig && Rules.Land>3 && Goal.amount==3 && Goal.tool==Implement.Hand && i<3)continue;
                     var p=beds[i].transform.position+Vector3.up*(Task==TaskId.Reap?.64f:.15f);
                     Vector3 d=p-cam.position;
                     float score=Vector3.Dot(d.normalized,cam.forward)*4-.19f*d.magnitude;
@@ -232,22 +242,46 @@ namespace RaiseFarm.Forest
             Vector3 diff=point-Player.Eye.transform.position;
             Near=diff.magnitude<2.84f;
             Facing=Vector3.Dot(diff.normalized,Player.Eye.transform.forward)>.78f;
-            if(Task==TaskId.Select && !Near)label="E  움막 옆에서 굵은 씨 고르기";
             if(axe.Grip.Held)label="E  내려놓기     왼쪽 클릭  던지기";
             else if(Equipped!=Goal.tool)label=((int)Goal.tool+1)+"  "+plan.tools[(int)Goal.tool]+" 꺼내기";
             else if(!Near)label="WASD  표시된 곳으로 이동    "+CeilToInt(diff.magnitude)+"m     H  도움말";
             else if(!Facing)label="금빛 표시를 바라보세요";
+            if(Detailed && !Near && Equipped==Goal.tool)
+            {
+                label=Task switch
+                {
+                    TaskId.Gather=>"개울가 금빛 이삭까지 WASD로 이동 후 왼쪽 길게",
+                    TaskId.Fetch=>"개울에 다가가 물을 보고 왼쪽 길게",
+                    TaskId.Collect=>Done==0?"개울가에서 돌 찾기  ·  가까이 가서 E":Done==1?"움막 옆에서 자루 찾기  ·  가까이 가서 E":"그루터기 옆에서 덩굴 찾기  ·  가까이 가서 E",
+                    TaskId.Select=>"움막 앞 받침대에서 굵은 씨 고르기  ·  E",
+                    TaskId.Fell or TaskId.Reveal=>"표시된 나무의 줄기에 다가가 왼쪽 길게",
+                    _=>Refill?"개울에서 물을 다시 떠 오세요  ·  왼쪽 길게":"화살표를 따라 금빛 표시로 가세요   ·   WASD  이동     Shift  달리기"
+                };
+            }
+            if(axe.Grip.Target && !axe.Grip.Held && !Player.Guided)label="E  나무 들기";
             Action=label;
+            bool guide=!Ending && (axe.Hints || Detailed);
+            Shader.SetGlobalVector("_GuideAt",new Vector4(point.x,point.y,point.z,guide?(Detailed?.45f:.20f):0));
         }
         void Pose(float dt)
         {
             bool visible=Task!=TaskId.Sharpen && Task!=TaskId.Temper && !axe.Grip.Held && !Ending && Equipped==Implement.Hand;
             if(hand.gameObject.activeSelf!=visible)hand.gameObject.SetActive(visible);
+            bool cupped=visible && (Task==TaskId.Fetch || Task==TaskId.Water);
+            secondHand.gameObject.SetActive(cupped);
             if(!visible)return;
             float swing=Sin(PI*Progress);
             if(Task==TaskId.Dig)swing=Sin(Progress*PI*5);
             hand.localPosition=new(.13f-.095f*swing,-.14f+.071f*Abs(swing)+.006f*Sin(Player.Phase)*Player.Pace,.28f+.096f*swing);
             hand.localRotation=Quaternion.Euler(15-31*swing,-25,32+12*swing);
+            if(cupped)
+            {
+                float height=-.137f+.048f*swing;
+                float z=.28f+.11f*swing;
+                hand.localPosition=new(.052f,height,z);
+                hand.localRotation=Quaternion.Euler(6+33*swing,-6,22);
+                secondHand.SetLocalPositionAndRotation(new(-.052f,height,z),Quaternion.Euler(6+33*swing,6,-22));
+            }
             water.gameObject.SetActive(WaterLeft>0);
         }
     }

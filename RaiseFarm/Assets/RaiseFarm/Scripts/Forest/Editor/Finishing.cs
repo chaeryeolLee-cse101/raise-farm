@@ -12,12 +12,29 @@ namespace RaiseFarm.Forest
     public static partial class ForestWorkshop
     {
         // The grip is local to the axe so a detailed hand rig can later replace it.
-        static Forms GripPose()
+        public static string FitHands()
+        {
+            var j=Current();
+            if(j.sleeve)return "Already fitted";
+            var hand=Save(GripPose(true).Bake("Finger grip"),"Finger grip.asset");
+            foreach(var t in new[]{j.dibble,j.hoe})
+            {
+                var grip=t.Find("Fingers");
+                grip.GetComponent<MeshFilter>().sharedMesh=hand;
+            }
+            var m=new Forms();
+            m.Tube(new(0,0,-.019f),Vector3.forward,.046f,.083f,Ink(0x9e6346),13);
+            Binding(m,Vector3.forward*.118f,Vector3.forward,.053f,5);
+            j.sleeve=Shape("Working arm",m,gear,j.hand.parent,false).transform;
+            j.sleeve.gameObject.SetActive(false);
+            return Keep(j);
+        }
+        static Forms GripPose(bool fingersOnly=false)
         {
             Forms m=new();
             var skin=Ink(0xb88260);
             var palm=new Vector3(.041f,.132f,.002f);
-            m.Tube(new(.162f,-.033f,-.204f),palm,.079f,.066f,Ink(0x946047),14);
+            if(!fingersOnly)m.Tube(new(.162f,-.033f,-.204f),palm,.079f,.066f,Ink(0x946047),14);
             m.Oval(palm,new(.071f,.112f,.061f),skin,14,9,Quaternion.Euler(-12,13,-8));
             for(int i=0;i<4;i++)
             {
@@ -33,6 +50,7 @@ namespace RaiseFarm.Forest
             m.Oval(new(.013f,.161f,-.041f),new(.061f,.044f,.036f),skin,12,7,Quaternion.Euler(0,-15,31));
             m.Tube(new(.054f,.158f,-.057f),new(-.043f,.206f,-.048f),.029f,.023f,Ink(0xc38a61),12);
             m.Oval(new(-.046f,.209f,-.049f),new(.026f,.023f,.023f),Ink(0xc38a61),12,7);
+            if(fingersOnly)return m;
             for(int i=0;i<5;i++)
             {
                 var a=new Vector3(.097f,.043f,-.108f)+i*new Vector3(.006f,-.008f,-.012f);

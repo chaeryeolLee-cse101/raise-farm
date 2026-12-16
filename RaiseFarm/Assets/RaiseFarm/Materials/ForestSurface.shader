@@ -24,6 +24,7 @@ Shader "RaiseFarm/Woodland"
         CBUFFER_END
         float4 _ForestGap;
         float _ClearedLand;
+        float4 _GuideAt;
         float4 _NewLoam;
         struct In { float3 p:POSITION; float3 n:NORMAL; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         struct Out {float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 obj:TEXCOORD1;half3 n:TEXCOORD2;half3 col:COLOR;};
@@ -122,6 +123,10 @@ Shader "RaiseFarm/Woodland"
             if(_Kind==5) result+=.047*pow(saturate(dot(n,normalize(normalize(view)+lightDir))),19);
             half3 mist=lerp(half3(.074,.124,.108),half3(.33,.36,.24),saturate(dot(normalize(-view),lightDir))*.82);
             result=lerp(result,mist,1-exp(-.0031*pow(max(0,dist-3),1.85)));
+            float3 delta=w-_GuideAt.xyz;
+            delta.y*=.71;
+            half glint=1-smoothstep(.026,.285,dot(delta,delta));
+            result+=half3(1,.58,.11)*_GuideAt.w*glint*(.77+.23*sin(_Time.y*4.2));
             return half4(result,1);
         }
         ENDHLSL

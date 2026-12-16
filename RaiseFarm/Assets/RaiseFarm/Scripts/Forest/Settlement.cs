@@ -49,10 +49,17 @@ namespace RaiseFarm.Forest
             {
                 float u=Clamp01((t-7.4f-k*1.17f)/.91f);
                 if(u<=0)continue;
-                homes[k].SetActive(true);
+                if(!homes[k].activeSelf)
+                {
+                    homes[k].SetActive(true);
+                    Wood=Mathf.Max(0,Wood-9);
+                    stack.localScale=new(1,Mathf.Max(.12f,Wood/12f),1);
+                    stack.gameObject.SetActive(Wood>0);
+                    sound.Play(Sound.Hoe);
+                }
                 homes[k].transform.localScale=Vector3.one*(SmoothStep(.01f,.84f,u));
             }
-            if(t>14.4f && Task==TaskId.Arrival){Advance();Say("저 넓은 땅을 다 밭으로 만들 수 있을까?",60);}
+            if(t>14.4f && Task==TaskId.Arrival){Advance();}
         }
         void LateUpdate()
         {

@@ -21,6 +21,7 @@ namespace RaiseFarm.Forest
         {
             if(Task==TaskId.Collect)Say(Unlocked==0?"여기 나무만 없으면 더 심을 수 있을 텐데.":"한 번에 더 넓게 팔 수 없을까?",5);
             if(Chopping)NextTree();
+            if(Task==TaskId.Branch)rod.gameObject.SetActive(true);
             BeginTools();
         }
         void NextTree()
@@ -77,9 +78,10 @@ namespace RaiseFarm.Forest
             else ToolAction(use,press,dt);
         }
         static readonly int Sky=Shader.PropertyToID("_ClearedLand");
-        void OnDestroy()=>Shader.SetGlobalFloat(Sky,0);
+        void OnDestroy(){Shader.SetGlobalFloat(Sky,0);Shader.SetGlobalVector("_GuideAt",Vector4.zero);}
         partial void AnimateExtra(float dt)
         {
+            if(!Chopping && Timber.Count>0 && !axe.Grip.Held && !Ending && Time.time-axe.LandTime>9)StackWood();
             if(Chopping && axe.State.Open && !Player.Guided && Time.time-axe.LandTime>1.2f)
             {
                 if(Task==TaskId.Fell)
@@ -88,7 +90,7 @@ namespace RaiseFarm.Forest
                     Shader.SetGlobalFloat(Sky,(Rules.Land-3)/6f);
                     Say("햇빛이 든다. 내 땅이 "+Rules.Land+"칸이 됐어.");
                 }
-                StackWood();
+                if(Task==TaskId.Reveal || Done+1<Goal.amount)StackWood();
                 Advance();
                 if(Task==TaskId.Fell)NextTree();
             }

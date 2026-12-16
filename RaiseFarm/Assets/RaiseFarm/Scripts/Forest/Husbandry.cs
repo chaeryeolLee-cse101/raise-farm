@@ -5,7 +5,7 @@ namespace RaiseFarm.Forest
 {
     public sealed partial class Journey
     {
-        public Transform rod,honing,dibble,hoe,wildSample,selectedSample,seedTray;
+        public Transform sleeve,rod,honing,dibble,hoe,wildSample,selectedSample,seedTray;
         float impulse;
         partial void FinaleStart();
         partial void FinaleTick(float dt);
@@ -66,6 +66,7 @@ namespace RaiseFarm.Forest
             bool show=stick || Equipped==Implement.Hoe;
             if(hoe)hoe.gameObject.SetActive(!stick && show && !axe.Grip.Held && !Ending);
             dibble.gameObject.SetActive(stick && !axe.Grip.Held && !Ending);
+            sleeve.gameObject.SetActive(show && !Ending && !axe.Grip.Held);
             if(!show || Ending)return;
             var t=stick?dibble:hoe;
             if(!t)return;
@@ -74,7 +75,7 @@ namespace RaiseFarm.Forest
             float thrust=SmoothStep(0,1,InverseLerp(.66f,.98f,p));
             float idle=.009f*Sin(Player.Phase)*Player.Pace;
             Vector3 pos=new(.158f+idle,-.154f+idle,.303f);
-            float pitch=44+lift*21-94*thrust;
+            float pitch=21+lift*18-43*thrust;
             if(making)
             {
                 pos.x-=.058f;pos.z+=.055f*Sin(28*p);
@@ -83,12 +84,21 @@ namespace RaiseFarm.Forest
             else
             {
                 pos+=new Vector3(-.125f*thrust,.155f*lift-.117f*thrust,.138f*thrust);
-                if(!stick)pitch=-37-50*lift+114*thrust;
+                if(!stick)
+                {
+                    pitch=-48+28*lift-38*thrust;
+                    pos+=new Vector3(.047f,-.137f*lift,.064f);
+                }
             }
             t.SetLocalPositionAndRotation(pos,Quaternion.Euler(-pitch,stick?-21:-19,stick?-5:6-20*lift));
+            var wrist=t.Find("Fingers").TransformPoint(.058f,.128f,-.006f);
+            var arm=Player.Eye.transform.TransformPoint(.37f,-.39f,.028f)-wrist;
+            sleeve.SetPositionAndRotation(wrist,Quaternion.LookRotation(arm));
+            sleeve.localScale=new(1,1,arm.magnitude);
             if(impulse>0)
             {
                 var eye=Player.Eye.transform;
+                if(!Player.enabled)eye.localPosition=Vector3.up*1.56f;
                 eye.localPosition+=Vector3.up*Sin((.32f-impulse)*53)*impulse*(stick?.076f:.21f);
                 impulse=Max(0,impulse-dt);
             }
