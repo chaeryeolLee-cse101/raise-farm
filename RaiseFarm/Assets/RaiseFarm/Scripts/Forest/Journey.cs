@@ -168,6 +168,7 @@ namespace RaiseFarm.Forest
                 {
                     Rules.rows[i].Dig();Refresh(i);gathering.Soil(beds[i].transform.position,span==3?25:9);
                 }
+                if(Equipped!=Implement.Hand)impulse=.32f;
                 sound.Play(Sound.Hoe);Advance(span);return;
             }
             if(Task==TaskId.Sow && use && Hold(dt,.45f))
@@ -216,6 +217,7 @@ namespace RaiseFarm.Forest
                 for(int i=0;i<Rules.Land;i++)
                 {
                     if(Rules.rows[i].Phase!=wanted)continue;
+                    if(Task==TaskId.Dig && Rules.Land>3 && Goal.tool==Implement.Hand && i<3)continue;
                     var p=beds[i].transform.position+Vector3.up*(Task==TaskId.Reap?.64f:.15f);
                     Vector3 d=p-cam.position;
                     float score=Vector3.Dot(d.normalized,cam.forward)*4-.19f*d.magnitude;
@@ -230,6 +232,7 @@ namespace RaiseFarm.Forest
             Vector3 diff=point-Player.Eye.transform.position;
             Near=diff.magnitude<2.84f;
             Facing=Vector3.Dot(diff.normalized,Player.Eye.transform.forward)>.78f;
+            if(Task==TaskId.Select && !Near)label="E  움막 옆에서 굵은 씨 고르기";
             if(axe.Grip.Held)label="E  내려놓기     왼쪽 클릭  던지기";
             else if(Equipped!=Goal.tool)label=((int)Goal.tool+1)+"  "+plan.tools[(int)Goal.tool]+" 꺼내기";
             else if(!Near)label="WASD  표시된 곳으로 이동    "+CeilToInt(diff.magnitude)+"m     H  도움말";
@@ -238,7 +241,7 @@ namespace RaiseFarm.Forest
         }
         void Pose(float dt)
         {
-            bool visible=!axe.Grip.Held && !Ending && Equipped==Implement.Hand;
+            bool visible=Task!=TaskId.Sharpen && Task!=TaskId.Temper && !axe.Grip.Held && !Ending && Equipped==Implement.Hand;
             if(hand.gameObject.activeSelf!=visible)hand.gameObject.SetActive(visible);
             if(!visible)return;
             float swing=Sin(PI*Progress);

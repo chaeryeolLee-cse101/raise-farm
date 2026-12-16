@@ -35,6 +35,11 @@ namespace RaiseFarm.Forest
             int kept=6-dropped;
             Handful+=kept;return kept;
         }
+        public bool Choose()
+        {
+            if(Selected==0 || Grade>=3)return false;
+            Selected=0;Grade++;return true;
+        }
         public void Deposit(){Stored+=Handful-1;FirstDay=Stored;Handful=0;}
         public void Rest(double growth){Day++;Offset+=growth+1;}
         public void Reap(int i,int baseline,out int dropped)

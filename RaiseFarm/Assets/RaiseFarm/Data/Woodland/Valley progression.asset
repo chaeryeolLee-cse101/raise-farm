@@ -81,7 +81,91 @@ MonoBehaviour:
     tool: 1
     amount: 6
     title: "\uD45C\uC2DC\uB41C \uB098\uBB34 \uBCA0\uAE30"
+  - task: 4
+    tool: 0
+    amount: 3
+    title: "\uC0C8 \uB545\uC744 \uC190\uC73C\uB85C \uD30C\uAE30"
+  - task: 20
+    tool: 0
+    amount: 1
+    title: "\uC7A5\uC791 \uB354\uBBF8\uC5D0\uC11C \uACE7\uC740 \uAC00\uC9C0 \uCC3E\uAE30"
+  - task: 14
+    tool: 0
+    amount: 1
+    title: "\uBC14\uC704\uC5D0 \uB098\uBB47\uAC00\uC9C0 \uAC08\uAE30"
+  - task: 15
+    tool: 0
+    amount: 1
+    title: "\uBAA8\uB2E5\uBD88\uC5D0 \uB05D \uADF8\uC744\uB9AC\uAE30"
+  - task: 4
+    tool: 2
+    amount: 6
+    title: "\uB4A4\uC9C0\uAC1C\uB85C \uB0A8\uC740 \uB545 \uD30C\uAE30"
+  - task: 16
+    tool: 0
+    amount: 1
+    title: "\uCCAB \uBC88\uC9F8 \uAD75\uC740 \uC528 \uACE0\uB974\uAE30"
+  - task: 5
+    tool: 0
+    amount: 9
+    title: "\uACE0\uB978 \uC528 \uC2EC\uAE30"
+  - task: 6
+    tool: 0
+    amount: 9
+    title: "\uC528\uC557 \uB36E\uAE30"
+  - task: 7
+    tool: 0
+    amount: 1
+    title: "\uAC1C\uC6B8\uC5D0\uC11C \uBB3C \uB728\uAE30"
+  - task: 8
+    tool: 0
+    amount: 9
+    title: "\uBC2D\uC5D0 \uBB3C \uC8FC\uAE30"
+  - task: 9
+    tool: 0
+    amount: 1
+    title: "\uAE30\uB2E4\uB9AC\uAC70\uB098 \uBAA8\uB2E5\uBD88\uC5D0\uC11C \uC790\uAE30"
+  - task: 10
+    tool: 0
+    amount: 9
+    title: "\uC798 \uC5EC\uBB38 \uC774\uC0AD \uAC70\uB450\uAE30"
+  - task: 16
+    tool: 0
+    amount: 1
+    title: "\uB450 \uBC88\uC9F8 \uAD75\uC740 \uC528 \uACE0\uB974\uAE30"
+  - task: 4
+    tool: 2
+    amount: 3
+    title: "\uB4A4\uC9C0\uAC1C\uB85C \uC138 \uCE78 \uD30C\uAE30"
+  - task: 5
+    tool: 0
+    amount: 3
+    title: "\uACE0\uB978 \uC528 \uC2EC\uAE30"
+  - task: 6
+    tool: 0
+    amount: 3
+    title: "\uC528\uC557 \uB36E\uAE30"
+  - task: 7
+    tool: 0
+    amount: 1
+    title: "\uAC1C\uC6B8\uC5D0\uC11C \uBB3C \uB728\uAE30"
+  - task: 8
+    tool: 0
+    amount: 3
+    title: "\uBC2D\uC5D0 \uBB3C \uC8FC\uAE30"
+  - task: 9
+    tool: 0
+    amount: 1
+    title: "\uAE30\uB2E4\uB9AC\uAC70\uB098 \uBAA8\uB2E5\uBD88\uC5D0\uC11C \uC790\uAE30"
+  - task: 10
+    tool: 0
+    amount: 3
+    title: "\uC798 \uC5EC\uBB38 \uC774\uC0AD \uAC70\uB450\uAE30"
+  - task: 16
+    tool: 0
+    amount: 1
+    title: "\uC138 \uBC88\uC9F8 \uAD75\uC740 \uC528 \uACE0\uB974\uAE30"
   - task: 19
     tool: 0
     amount: 1
-    title: "\uC544\uD649 \uCE78\uC744 \uC5F4\uC5C8\uC5B4\uC694"
+    title: "\uC138 \uBC88 \uACE0\uB978 \uC528\uB97C \uC5BB\uC5C8\uC5B4\uC694"

@@ -5,7 +5,7 @@ namespace RaiseFarm.Forest
     public enum TaskId
     {
         Gather,Store,Sleep,Discover,Dig,Sow,Cover,Fetch,Water,Ripen,Reap,
-        Collect,Craft,Fell,Sharpen,Temper,Select,Reveal,Arrival,Complete
+        Collect,Craft,Fell,Sharpen,Temper,Select,Reveal,Arrival,Complete,Branch
     }
     public enum Implement { Hand,Axe,Stick,Hoe }
 
