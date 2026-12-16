@@ -149,6 +149,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RaiseFarm.Farm
   meadow: {fileID: 4800000, guid: 5ebc1d440c716b04999174f7869a9ab5, type: 3}
+  sky: {fileID: 4800000, guid: 7159b3eee1672f14a9161c679a75815d, type: 3}
   turnip: {fileID: 11400000, guid: 8dac2929532037844ba1f4c580ada63c, type: 2}
 --- !u!4 &425446925
 Transform:

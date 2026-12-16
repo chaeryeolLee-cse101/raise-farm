@@ -8,7 +8,7 @@ namespace RaiseFarm
 {
     public sealed class Farm : MonoBehaviour
     {
-        public Shader meadow;
+        public Shader meadow, sky;
         public Crop turnip;
         public Walker Player {get;private set;}
         UniversalRenderPipelineAsset profile;
@@ -16,7 +16,8 @@ namespace RaiseFarm
         {
             // Keep the project's shared quality asset untouched.
             profile=Instantiate((UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline);
-            profile.renderScale=1; profile.shadowDistance=23;
+            profile.renderScale=1; profile.shadowDistance=29;
+            profile.mainLightShadowmapResolution=2048;
             QualitySettings.renderPipeline=profile;
             Paint=new Material(meadow);
             var sun=new GameObject("Afternoon").AddComponent<Light>();
@@ -26,7 +27,9 @@ namespace RaiseFarm
             RenderSettings.sun=sun;
             RenderSettings.fog=true; RenderSettings.fogMode=FogMode.Linear;
             RenderSettings.fogColor=Ink(0xdee6cb); RenderSettings.fogStartDistance=12; RenderSettings.fogEndDistance=68;
+            Random.InitState(1877);
             Land();
+            Scenery.Horizon();
             Player=new GameObject("Gardener").AddComponent<Walker>();
             Player.gameObject.layer=LayerMask.NameToLayer("Ignore Raycast");
             Player.gameObject.AddComponent<Grip>();
@@ -34,7 +37,10 @@ namespace RaiseFarm
             Produce.Spawn(Kind.Crate,new(-3.75f,.34f,-2.7f));
             Produce.Spawn(Kind.Bucket,new(-3,.26f,-3.15f));
             Produce.Spawn(Kind.Turnip,new(-3.6f,.19f,-3.45f));
-            Player.transform.position=new(0,.08f,-6);
+            Player.transform.position=new(-3.2f,.08f,-7.55f);
+            Player.Look(new(20,7));
+            Scenery.Sky(Player.Eye,sky);
+            gameObject.AddComponent<Orchard>().Plant(Player.Eye.transform);
         }
         void OnDestroy()
         {
@@ -56,7 +62,7 @@ namespace RaiseFarm
         {
             var ground=new Forms();
             Vector3 V(int x,int z)=>new(x,Height(x,z),z);
-            Color Grass(Vector3 v)=>Color.Lerp(Ink(0x86a74e),Ink(0xb2c666),PerlinNoise(v.x*.18f+31,v.z*.18f+42));
+            Color Grass(Vector3 v)=>Color.Lerp(Ink(0x539545),Ink(0xb9cc69),PerlinNoise(v.x*.18f+31,v.z*.18f+42));
             for(int x=-44;x<44;x++) for(int z=-44;z<44;z++)
             {
                 ground.Turf(V(x,z),V(x,z+1),V(x+1,z+1),V(x+1,z),Grass);
@@ -101,7 +107,55 @@ namespace RaiseFarm
                 yard.Bar(new(5+sign*1.32f,.32f,3.918f),new(5+sign*.06f,2.54f,3.918f),.10f,Ink(0xecc994),.045f);
             }
             yard.Box(new(5,2.66f,3.92f),new(3.18f,.15f,.13f),Ink(0xffe9b3));
-            yard.Build("Barn footprint");
+            Scenery.Barn(yard,walls);
+            yard.Build("Red clover barn");
+            Trail(walls);
+        }
+        void Trail(GameObject walls)
+        {
+            var trail=new Forms();
+            for(int i=0;i<50;i++)
+            {
+                float z=3-i*.31f;
+                Vector3 Edge(int j,float sign)
+                {
+                    float v=3-j*.31f;
+                    float x=Orchard.PathX(v)+sign*(.99f+.125f*Sin(j*4+sign));
+                    return new(x,Orchard.Ground(x,v)+.015f,v);
+                }
+                trail.Quad(Edge(i+1,-1),Edge(i,-1),Edge(i,1),Edge(i+1,1),Ink(0xddaa70));
+                if(z< -9) continue;
+                for(int j=0;j<4;j++)
+                {
+                    float x=Orchard.PathX(z)+Random.Range(-1,1f);
+                    float s=Random.Range(.03f,.114f);
+                    trail.Oval(new(x,.018f,z),new(s,.012f,s*.65f),Ink(j==0?0xb68355:0xf1c588),6,3);
+                }
+            }
+            for(int i=0;i<6;i++)
+            {
+                float x=-9+i*1.8f;
+                trail.Box(new(x,.52f,4.74f),new(.19f,1.07f,.19f),Ink(0xb17440));
+                trail.Tube(new(x,1.054f,4.74f),new(x,1.194f,4.74f),.134f,.02f,Ink(0xeeba74),4);
+                if(i==5) continue;
+                for(int j=0;j<2;j++)
+                    trail.Box(new(x+.9f,.41f+j*.41f,4.7f),new(1.8f,.17f,.095f),Ink(0xe0a565));
+            }
+            Solid(walls,new(-4.5f,.51f,4.74f),new(9.18f,1.02f,.19f));
+            for(int i=0;i<4;i++)
+            {
+                var pos=new Vector3(i%2==0?2.79f:-2.79f,0,i<2?-2.79f:2.79f);
+                trail.Tube(pos,pos+Vector3.up*.19f,.071f,.065f,Ink(0x995b36),7);
+                trail.Tube(pos+Vector3.up*.19f,pos+Vector3.up*.21f,.065f,.055f,Ink(0xeec58a),7);
+            }
+            // A short hand-painted marker facing the approach to the garden.
+            Vector3 sign=new(3.02f,.53f,-2.66f);
+            trail.Box(sign-Vector3.up*.21f,new(.074f,.64f,.076f),Ink(0x90482e));
+            trail.Box(sign,new(.51f,.35f,.054f),Ink(0xcb843d),Quaternion.Euler(0,0,-6));
+            trail.Oval(sign+new Vector3(0,-.032f,-.031f),new(.084f,.081f,.012f),Ink(0xfff2c7),9,5);
+            for(int j=-1;j<=1;j++)
+                trail.Oval(sign+new Vector3(j*.044f,.068f,-.033f),new(.024f,.055f,.014f),Ink(0x487734),6,4,Quaternion.Euler(0,0,-j*46));
+            trail.Build("Sunflower lane");
         }
     }
 }
