@@ -38,6 +38,8 @@ namespace RaiseFarm
                     break;
                 default:
                     var ball=go.AddComponent<SphereCollider>();
+                    // Exclude the leaf canopy from Unity's auto-fitted collider centre.
+                    ball.center=Vector3.zero;
                     ball.radius=.155f;
                     item.Shape=ball;
                     item.Configure(.45f,.18f,.61f,.32f,surface);

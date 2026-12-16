@@ -16,7 +16,20 @@ namespace RaiseFarm
             player=GetComponent<Walker>();
             source=gameObject.AddComponent<AudioSource>();
             source.playOnAwake=false;
-            for(int i=0;i<bank.Length;i++) bank[i]=Synthesize((Sound)i);
+            for(int i=0;i<bank.Length;i++) EnsureClip(i);
+        }
+        void OnEnable() => AudioSettings.OnAudioConfigurationChanged+=RestoreClips;
+        void OnDisable() => AudioSettings.OnAudioConfigurationChanged-=RestoreClips;
+        void RestoreClips(bool deviceChanged)
+        {
+            for(int i=0;i<bank.Length;i++) EnsureClip(i);
+        }
+        AudioClip EnsureClip(int i)
+        {
+            // Unity can discard generated PCM on a device reset but leave the clip loaded.
+            if(bank[i] && bank[i].samples>0) return bank[i];
+            if(bank[i]) Destroy(bank[i]);
+            return bank[i]=Synthesize((Sound)i);
         }
         static AudioClip Synthesize(Sound sound)
         {
@@ -50,7 +63,7 @@ namespace RaiseFarm
         public void Play(Sound sound)
         {
             source.pitch=Random.Range(.94f,1.06f);
-            source.PlayOneShot(bank[(int)sound],sound==Sound.Foot?.37f:.63f);
+            source.PlayOneShot(EnsureClip((int)sound),sound==Sound.Foot?.37f:.63f);
         }
         void LateUpdate()
         {
