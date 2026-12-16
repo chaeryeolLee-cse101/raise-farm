@@ -9,6 +9,7 @@ namespace RaiseFarm
     public sealed class Farm : MonoBehaviour
     {
         public Shader meadow;
+        public Crop turnip;
         public Walker Player {get;private set;}
         UniversalRenderPipelineAsset profile;
         void Awake()
@@ -29,6 +30,7 @@ namespace RaiseFarm
             Player=new GameObject("Gardener").AddComponent<Walker>();
             Player.gameObject.layer=LayerMask.NameToLayer("Ignore Raycast");
             Player.gameObject.AddComponent<Grip>();
+            Player.gameObject.AddComponent<Garden>().crop=turnip;
             Produce.Spawn(Kind.Crate,new(-3.75f,.34f,-2.7f));
             Produce.Spawn(Kind.Bucket,new(-3,.26f,-3.15f));
             Produce.Spawn(Kind.Turnip,new(-3.6f,.19f,-3.45f));
