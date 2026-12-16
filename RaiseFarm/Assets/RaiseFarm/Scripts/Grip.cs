@@ -1,0 +1,90 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace RaiseFarm
+{
+    [RequireComponent(typeof(Walker))]
+    public sealed class Grip : MonoBehaviour
+    {
+        public Produce Held {get;private set;}
+        public Produce Target {get;private set;}
+        Walker walker;
+        Transform eye;
+        bool lifting;
+        public int LastUse {get;private set;}=-1;
+
+        void Awake()
+        {
+            walker=GetComponent<Walker>();
+            eye=walker.Eye.transform;
+        }
+        void Update()
+        {
+            Target=null;
+            if(!Held && Physics.Raycast(eye.position,eye.forward,out var hit,3))
+                Target=hit.collider.GetComponent<Produce>();
+            if(!walker.Active || Keyboard.current==null || Mouse.current==null) return;
+            if(Keyboard.current.eKey.wasPressedThisFrame)
+            {
+                if(Held) Release(false);
+                else if(Target) Take(Target);
+            }
+            else if(Held && Mouse.current.leftButton.wasPressedThisFrame) Release(true);
+        }
+        public void Take(Produce item)
+        {
+            if(Held || !item) return;
+            Held=item; LastUse=Time.frameCount;
+            Physics.IgnoreCollision(item.Shape,walker.Body,true);
+            item.gameObject.layer=walker.gameObject.layer;
+            item.Body.useGravity=false;
+            item.Body.WakeUp();
+            lifting=true;
+        }
+        public void Release(bool toss)
+        {
+            var item=Held;
+            if(!item) return;
+            LastUse=Time.frameCount;
+            item.Body.useGravity=true;
+            item.gameObject.layer=0;
+            item.Body.linearVelocity=toss?(eye.forward+Vector3.up*.16f)*(10f/Mathf.Sqrt(1+item.Body.mass*.33f)):Vector3.zero;
+            item.Body.angularVelocity=toss?eye.right*(4f/Mathf.Sqrt(item.Body.mass)):Vector3.zero;
+            Held=null;
+            StartCoroutine(RestoreContact(item));
+        }
+        System.Collections.IEnumerator RestoreContact(Produce item)
+        {
+            while(item && item!=Held)
+            {
+                if(!walker.Body.bounds.Intersects(item.Shape.bounds))
+                {
+                    Physics.IgnoreCollision(item.Shape,walker.Body,false);
+                    yield break;
+                }
+                yield return new WaitForFixedUpdate();
+            }
+        }
+        void FixedUpdate()
+        {
+            if(!Held) return;
+            var body=Held.Body;
+            var origin=eye.position;
+            var dir=(eye.forward-eye.up*.19f).normalized;
+            float reach=1.48f;
+            if(Physics.SphereCast(origin,Held.Radius,dir,out var hit,reach,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                reach=Mathf.Max(.05f,hit.distance-.03f);
+            var goal=origin+dir*reach;
+            Vector3 delta=goal-body.position;
+            if(delta.sqrMagnitude<.09f) lifting=false;
+            if((!lifting && delta.sqrMagnitude>5f) || reach<.46f || Vector3.Distance(origin,body.position)>3.7f)
+            {
+                Release(false); return;
+            }
+            // Keep contact solving in PhysX. Never snap the body through a corner.
+            float response=19/(1+body.mass*.075f);
+            body.linearVelocity=Vector3.ClampMagnitude(delta*response,10);
+            body.angularVelocity*=.65f;
+        }
+    }
+}

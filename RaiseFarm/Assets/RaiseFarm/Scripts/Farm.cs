@@ -27,6 +27,11 @@ namespace RaiseFarm
             RenderSettings.fogColor=Ink(0xdee6cb); RenderSettings.fogStartDistance=12; RenderSettings.fogEndDistance=68;
             Land();
             Player=new GameObject("Gardener").AddComponent<Walker>();
+            Player.gameObject.layer=LayerMask.NameToLayer("Ignore Raycast");
+            Player.gameObject.AddComponent<Grip>();
+            Produce.Spawn(Kind.Crate,new(-3.75f,.34f,-2.7f));
+            Produce.Spawn(Kind.Bucket,new(-3,.26f,-3.15f));
+            Produce.Spawn(Kind.Turnip,new(-3.6f,.19f,-3.45f));
             Player.transform.position=new(0,.08f,-6);
         }
         void OnDestroy()
