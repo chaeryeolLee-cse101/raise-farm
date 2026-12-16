@@ -1,0 +1,245 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using static UnityEngine.Mathf;
+
+namespace RaiseFarm.Forest
+{
+    [DefaultExecutionOrder(45)]
+    public sealed class AxeLesson : MonoBehaviour
+    {
+        public StoneTool tool;
+        public ForestTree tree;
+        public Transform axe;
+        public GameObject log,branch;
+        public Light fire;
+        public Material wood,effect;
+        public Clearing State { get; }=new();
+        public Walker Player {get;private set;}
+        public Grip Grip {get;private set;}
+        public float Away => Vector3.Distance(transform.position,tree.transform.position);
+        public bool Aimed {get;private set;}
+        public bool TooLarge {get;private set;}
+        public bool InReach => Away<=tool.reach;
+        public bool Busy => swing>=0 || (State.Fell && !State.Open);
+        public float Elapsed => Time.time-lastProgress;
+        public float HintUntil {get;private set;}
+        public float Angle {get;private set;}
+        public float Opening {get;private set;}
+        public Vector3 Direction {get;private set;}
+        public Vector3 PlotPoint => tree.transform.position + 1.26f*Vector3.Cross(Direction,Vector3.up);
+        public float SwingPhase => swing;
+        public bool Hints {get;private set;}=true;
+        public float LandTime {get;private set;}
+        float pulse;
+        float swing=-1, tilt, load, lastProgress, impact, elapsedFall, shake, locked;
+        bool hit;
+        Vector3 safeSide, releasePoint;
+        ForestEffects fx;
+        UniversalRenderPipelineAsset quality;
+        RenderPipelineAsset previous;
+        static readonly int Patch=Shader.PropertyToID("_NewLoam");
+        static readonly int Gap=Shader.PropertyToID("_ForestGap");
+
+        void Start()
+        {
+            Player=GetComponent<Walker>();Grip=GetComponent<Grip>();
+            Player.Look(new(0,4));
+            previous=QualitySettings.renderPipeline;
+            quality=Instantiate((UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline);
+            quality.renderScale=1;quality.shadowDistance=19;quality.mainLightShadowmapResolution=2048;
+            QualitySettings.renderPipeline=quality;
+            var camera=Player.Eye;
+            camera.backgroundColor=Forms.Ink(0x516254);
+            fx=new ForestEffects(wood,effect,gameObject);
+            lastProgress=Time.time;
+        }
+        void OnDestroy()
+        {
+            if(quality && QualitySettings.renderPipeline==quality) QualitySettings.renderPipeline=previous;
+            if(quality) Destroy(quality);
+            Shader.SetGlobalVector(Patch,Vector4.zero);
+            Shader.SetGlobalVector(Gap,Vector4.zero);
+        }
+        void Update()
+        {
+            var eye=Player.Eye.transform;
+            bool playing=Player.Active && Mouse.current!=null && Keyboard.current!=null;
+            if(playing && Keyboard.current.hKey.wasPressedThisFrame) HintUntil=Time.time+6;
+            if(playing && Keyboard.current.f1Key.wasPressedThisFrame) Hints=!Hints;
+            float dt=Time.deltaTime;
+            if(!State.Fell)
+            {
+                Aim(eye);
+                if(playing && Mouse.current.leftButton.isPressed && !Busy) TrySwing();
+            }
+            if(swing>=0) Swing(dt);
+            if(State.Fell && !State.Open) Fall(dt);
+            if(State.Open && Player.Guided && Time.time-LandTime>1.19f) Player.Guided=false;
+            if(State.Fell)
+            {
+                float age=State.Open?Time.time-LandTime:0;
+                Opening=SmoothStep(0,.46f,InverseLerp(20,84,Angle))+.54f*SmoothStep(0,1,age/.64f);
+            }
+            Vector3 at=tree.transform.position;
+            pulse=State.Open?Sin(Clamp01((Time.time-LandTime)/1.28f)*PI):0;
+            Shader.SetGlobalVector(Patch,new(PlotPoint.x,PlotPoint.y,PlotPoint.z,State.Open?1:0));
+            Shader.SetGlobalVector(Gap,new(at.x,at.y,at.z,Opening*(1+.45f*pulse)));
+            fx.Tick(dt,fire,tree,Opening);
+            if(playing && !Mouse.current.leftButton.isPressed) load=0;
+        }
+        void Aim(Transform eye)
+        {
+            var to=tree.Hinge-eye.position;
+            Vector3 toward=Vector3.ProjectOnPlane(to,Vector3.up).normalized;
+            Aimed=Vector3.Dot(toward,Vector3.ProjectOnPlane(eye.forward,Vector3.up).normalized)>.85f &&
+                  eye.forward.y<.52f && eye.forward.y>-.97f;
+            TooLarge=false;
+            if(Physics.Raycast(eye.position,eye.forward,out var hitInfo,3.15f))
+            {
+                var other=hitInfo.collider.GetComponentInParent<ForestTree>();
+                TooLarge=other && other.diameter>tool.maxDiameter;
+                if(TooLarge) Aimed=false;
+            }
+            if(!Busy && State.Cuts==0)
+            {
+                Direction=-toward;
+                if(toward.sqrMagnitude>.5f) tree.notch.rotation=Quaternion.LookRotation(Direction);
+            }
+            bool show=Aimed && InReach;
+            tree.arrow.gameObject.SetActive(show && eye.forward.y<-.66f);
+            if(show && State.Cuts==0) tree.opening.position=PlotPoint;
+        }
+        public bool TrySwing()
+        {
+            if(State.Fell || Busy || !Aimed || !InReach || Grip.Held || tree.diameter>tool.maxDiameter) return false;
+            swing=0;hit=false;
+            locked=Player.Eye.fieldOfView;
+            load=Min(1,load+.25f);
+            fx.Play(0,.54f);
+            return true;
+        }
+        void Swing(float dt)
+        {
+            if(!hit)
+            {
+                Vector3 target=tree.Hinge+Direction*.305f-Player.Eye.transform.position;
+                Player.Face(Vector3.Slerp(Player.Eye.transform.forward,target.normalized,1-Exp(-Time.deltaTime*7.6f)));
+            }
+            swing+=dt/tool.swingTime;
+            if(!hit && swing>=.51f)
+            {
+                hit=true;
+                if(Away>tool.reach+.23f || !Aimed) {swing=-1;return;}
+                int before=State.Cuts;
+                State.Strike(tool.cuts);
+                tree.cutFaces[RoundToInt(before*5f/tool.cuts)].SetActive(false);
+                tree.cutFaces[RoundToInt(State.Cuts*5f/tool.cuts)].SetActive(true);
+                lastProgress=Time.time;
+                shake=.039f+load*.018f;
+                impact=Time.time;
+                fx.Hit(tree.Hinge+Direction*.328f,Direction,State.Cuts);
+                if(State.Fell)
+                {
+                    tree.arrow.gameObject.SetActive(false);
+                    tree.standing.enabled=false;
+                    Aimed=false;
+                    Player.Guided=true;
+                    safeSide=Vector3.Cross(Direction,Vector3.up);
+                    releasePoint=transform.position;
+                    tilt=3.7f;
+                    fx.Play(2,.87f);
+                }
+            }
+            if(swing>=1) swing=-1;
+        }
+        void Fall(float dt)
+        {
+            elapsedFall+=dt;
+            // Accelerate about the cut like a rod about one end.
+            tilt+=dt*(8.75f+149*Sin(Angle*Deg2Rad));
+            Angle=Min(90,Angle+tilt*dt);
+            float flex=Sin(17*elapsedFall)*.83f*Exp(-elapsedFall*3.1f);
+            tree.bole.rotation=Quaternion.AngleAxis(-Angle-flex,safeSide);
+            float a=SmoothStep(0,1,(Angle-53)/37);
+            tree.crown.localScale=Vector3.one*(1-a);
+            tree.bole.position=tree.Hinge+(Vector3.up-tree.bole.up)*.214f
+                +Direction*(.71f*a)-Vector3.up*(.619f*a);
+            if(Angle>29 && tree.notch.gameObject.activeSelf) tree.notch.gameObject.SetActive(false);
+            var goal=tree.transform.position+Direction*3.52f+safeSide*2.06f;
+            var destination=Vector3.Lerp(releasePoint,goal,SmoothStep(0,1,elapsedFall/1.05f));
+            var move=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(destination-transform.position,Vector3.up),dt*5.1f);
+            Player.Body.Move(move-Vector3.up*dt*4);
+            var track=tree.Hinge+tree.bole.up*Lerp(1.45f,1.89f,Angle/90);
+            Player.Face(Vector3.Slerp(Player.Eye.transform.forward,(track-Player.Eye.transform.position).normalized,1-Exp(-dt*5)));
+            if(Angle>=90) FinishFall();
+        }
+        void FinishFall()
+        {
+            State.Landed();
+            LandTime=impact=lastProgress=Time.time;
+            shake=.098f;
+            tree.bole.gameObject.SetActive(false);
+            tree.fertileGround.transform.position=PlotPoint;
+            tree.fertileGround.SetActive(true);
+            Vector3 origin=tree.transform.position;
+            for(int i=0;i<3;i++)
+            {
+                Vector3 p=origin+Direction*(1.27f+1.23f*i);
+                SpawnPiece(log,p,Direction,false);
+            }
+            for(int i=0;i<3;i++)
+            {
+                float s=i==1?.89f:-.85f;
+                Vector3 p=origin+Direction*(1.32f+i*1.23f)+safeSide*s;
+                SpawnPiece(branch,p,Direction+safeSide*Sin(1+i*2)*.63f,true);
+            }
+            fx.Land(origin,Direction);
+        }
+        void SpawnPiece(GameObject template,Vector3 p,Vector3 along,bool small)
+        {
+            if(Physics.Raycast(p+Vector3.up*2,Vector3.down,out var surface,4)) p.y=surface.point.y;
+            p.y+=small?.061f:.229f;
+            var o=Instantiate(template,p,Quaternion.FromToRotation(Vector3.up,along.normalized));
+            var piece=Produce.FromWood(o,small);
+            if(Player.Body.bounds.Intersects(piece.Shape.bounds)) Grip.PreventOverlap(piece);
+        }
+        void LateUpdate()
+        {
+            var eye=Player.Eye.transform;
+            float elapsed=Time.time-impact;
+            if(State.Open && elapsed<.65f)
+            {
+                float impulse=Exp(-elapsed*8f)*Sin(elapsed*32f);
+                eye.localRotation*=Quaternion.Euler(1.08f*impulse,0,.62f*impulse);
+            }
+            if(Player.Guided && State.Open)
+                Player.Face(Vector3.Slerp(eye.forward,(tree.Hinge-eye.position).normalized,1-Exp(-Time.deltaTime*4)));
+            if(elapsed<.43f && shake>0)
+                eye.localPosition=Vector3.up*(1.56f+shake*Exp(-elapsed*10)*Sin(elapsed*54));
+            if(Busy || Player.Guided)
+                Player.Eye.fieldOfView=Lerp(locked,State.Fell?73:62,State.Fell?Clamp01(elapsedFall*1.8f):Clamp01(1-Abs(swing-.5f)*3));
+            float t=Max(0,swing);
+            float up=SmoothStep(0,1,t/.37f)-SmoothStep(0,1,(t-.37f)/.14f);
+            float contact=SmoothStep(0,1,(t-.37f)/.14f)-SmoothStep(0,1,(t-.68f)/.32f);
+            contact*=1-.067f*Exp(-Max(0,t-.51f)*18)*Sin(Max(0,t-.51f)*60);
+            float lower=State.Open?1-SmoothStep(0,1,(Time.time-LandTime-.68f)/.55f):Clamp01(elapsedFall*2);
+            Vector3 rest=new(.184f+.006f*Sin(Player.Phase)*Player.Pace,-.173f+.005f*Sin(2*Player.Phase)*Player.Pace,.283f);
+            Vector3 pose=rest+new Vector3(.047f,.105f,.019f)*up+new Vector3(-.045f,.089f,.014f)*contact-Vector3.up*.32f*lower;
+            var turn=Quaternion.Slerp(Quaternion.Euler(18,-31,-12),Quaternion.Euler(5,-8,-28),up);
+            turn=Quaternion.Slerp(turn,Quaternion.Euler(25,-51,-8),contact);
+            if(contact>0)
+            {
+                var aim=eye.InverseTransformPoint(tree.Hinge+Direction*.31f);
+                var align=aim*(.388f/Max(.4f,aim.z))-turn*new Vector3(-.033f,.449f,.292f)*axe.localScale.x;
+                pose=Vector3.Lerp(pose,align,contact);
+            }
+            if(hit && !State.Fell && t>.51f)
+                turn*=Quaternion.Euler(2.45f*Sin((t-.51f)*54)*Exp(-(t-.51f)*11),0,0);
+            axe.SetLocalPositionAndRotation(pose,turn);
+            if(axe.gameObject.activeSelf==(bool)Grip.Held) axe.gameObject.SetActive(!Grip.Held);
+        }
+
+    }
+}

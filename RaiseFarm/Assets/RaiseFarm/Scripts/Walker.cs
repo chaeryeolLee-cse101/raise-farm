@@ -22,16 +22,26 @@ namespace RaiseFarm
         float pitch=13, vertical, grace, buffered, dip, stride;
         const float EyeHeight=1.56f;
 
+        public bool Guided {get;set;}
+        public void Face(Vector3 direction)
+        {
+            var rotation=Quaternion.LookRotation(direction);
+            pitch=Clamp(Mathf.DeltaAngle(0,rotation.eulerAngles.x),-83,85);
+            transform.rotation=Quaternion.Euler(0,rotation.eulerAngles.y,0);
+            Look(Vector2.zero);
+        }
+
         void Awake()
         {
             Body=GetComponent<CharacterController>();
             Body.height=1.78f; Body.radius=.32f; Body.center=Vector3.up*.89f;
             Body.slopeLimit=49; Body.stepOffset=.29f; Body.skinWidth=.027f; Body.minMoveDistance=0;
-            Eye=new GameObject("Eyes").AddComponent<Camera>();
+            Eye=GetComponentInChildren<Camera>();
+            if(!Eye) Eye=new GameObject("Eyes").AddComponent<Camera>();
             Eye.tag="MainCamera";
             Eye.transform.SetParent(transform,false);
             Eye.transform.localPosition=Vector3.up*EyeHeight;
-            Eye.gameObject.AddComponent<AudioListener>();
+            if(!Eye.GetComponent<AudioListener>()) Eye.gameObject.AddComponent<AudioListener>();
             Eye.nearClipPlane=.035f; Eye.farClipPlane=160; Eye.fieldOfView=65;
             Eye.backgroundColor=Forms.Ink(0x91cde5); Eye.clearFlags=CameraClearFlags.SolidColor;
             Cursor.lockState=CursorLockMode.Locked;
@@ -50,6 +60,7 @@ namespace RaiseFarm
             if(kb.bKey.wasPressedThisFrame) Bob=!Bob;
             Vector2 input=new((kb.dKey.isPressed?1:0)-(kb.aKey.isPressed?1:0),
                               (kb.wKey.isPressed?1:0)-(kb.sKey.isPressed?1:0));
+            if(Guided) {velocity=Vector3.zero;return;}
             if(Active) Look(mouse.delta.ReadValue()*.093f);
             Step(Active?input:Vector2.zero,kb.leftShiftKey.isPressed,Active&&kb.spaceKey.wasPressedThisFrame,Min(Time.deltaTime,.05f));
         }

@@ -13,9 +13,14 @@ namespace RaiseFarm
         bool lifting;
         public int LastUse {get;private set;}=-1;
 
+        Garden garden;
         void Awake()
         {
             walker=GetComponent<Walker>();
+            garden=GetComponent<Garden>();
+        }
+        void Start()
+        {
             eye=walker.Eye.transform;
         }
         void Update()
@@ -23,8 +28,8 @@ namespace RaiseFarm
             Target=null;
             if(!Held && Physics.Raycast(eye.position,eye.forward,out var hit,3))
                 Target=hit.collider.GetComponent<Produce>();
-            if(!walker.Active || Keyboard.current==null || Mouse.current==null) return;
-            if(Keyboard.current.eKey.wasPressedThisFrame && !GetComponent<Garden>().Busy)
+            if(walker.Guided || !walker.Active || Keyboard.current==null || Mouse.current==null) return;
+            if(Keyboard.current.eKey.wasPressedThisFrame && (!garden || !garden.Busy))
             {
                 if(Held) Release(false);
                 else if(Target) Take(Target);
@@ -53,6 +58,11 @@ namespace RaiseFarm
             item.Body.linearVelocity=toss?(eye.forward+Vector3.up*.16f)*(10f/Mathf.Sqrt(1+item.Body.mass*.33f)):Vector3.zero;
             item.Body.angularVelocity=toss?eye.right*(4f/Mathf.Sqrt(item.Body.mass)):Vector3.zero;
             Held=null;
+            StartCoroutine(RestoreContact(item));
+        }
+        public void PreventOverlap(Produce item)
+        {
+            Physics.IgnoreCollision(item.Shape,walker.Body,true);
             StartCoroutine(RestoreContact(item));
         }
         System.Collections.IEnumerator RestoreContact(Produce item)

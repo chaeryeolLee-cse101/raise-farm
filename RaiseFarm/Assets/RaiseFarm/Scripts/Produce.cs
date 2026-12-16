@@ -3,13 +3,26 @@ using static RaiseFarm.Forms;
 using static UnityEngine.Mathf;
 namespace RaiseFarm
 {
-    public enum Kind { Crate, Bucket, Turnip }
+    public enum Kind { Crate, Bucket, Turnip, Log, Branch }
     public sealed class Produce : MonoBehaviour
     {
         public Rigidbody Body {get;private set;}
         public Collider Shape {get;private set;}
         public float Radius {get;private set;}
         public Kind Type {get;private set;}
+        public static Produce FromWood(GameObject go, bool small)
+        {
+            var item=go.AddComponent<Produce>();
+            item.Type=small?Kind.Branch:Kind.Log;
+            item.Shape=go.GetComponent<Collider>();
+            if(item.Shape is CapsuleCollider shaft) shaft.center=Vector3.zero;
+            item.Body=go.AddComponent<Rigidbody>();
+            item.Body.interpolation=RigidbodyInterpolation.Interpolate;
+            item.Body.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
+            item.Body.angularDamping=3;
+            item.Configure(small?.65f:6,small?.51f:.68f,.78f,.015f,new PhysicsMaterial("Wood"));
+            return item;
+        }
         public static Produce Spawn(Kind kind, Vector3 point, float scale=1)
         {
             Forms m=new();
