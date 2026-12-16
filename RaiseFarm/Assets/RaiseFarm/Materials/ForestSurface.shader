@@ -48,6 +48,7 @@ Shader "RaiseFarm/Woodland"
         half4 frag(Out i,FRONT_FACE_TYPE front:FRONT_FACE_SEMANTIC):SV_Target
         {
             float3 w=i.w;
+            if(_ClearedLand>1.5 && w.z>7.02 && abs(w.x)<w.z+6 && (_Kind==1 || _Kind==3 || _Kind==4))discard;
             float3 n=normalize(i.n)*IS_FRONT_VFACE(front,1,-1);
             float2 uv=i.obj.xz+i.obj.y*float2(.47,.81);
             float3 view=_WorldSpaceCameraPos-w;

@@ -10,7 +10,7 @@ namespace RaiseFarm.Forest
         AxeLesson game;
         Journey path;
         Image night;
-        Text recipe,task,land,hint,heading,direction;
+        Text comparison,recipe,task,land,hint,heading,direction;
         Image prompt,dot,goal,progress,sign;
         Font font; Sprite rounded; Transform root;
         static readonly Color Milk=Ink(0xfff3d8), Amber=Ink(0xffce79);
@@ -36,6 +36,8 @@ namespace RaiseFarm.Forest
             task=Caption(box.transform,new(0,6),new(510,44),Milk,25);
             progress=Plate("Cuts",box.transform,new(-207,-22),new(1,4),Amber);
             progress.rectTransform.pivot=new(0,.5f);
+            var panel=Plate("Before and after",root,new(0,-77),new(632,58),Fern);
+            Anchor(panel,.5f,1);comparison=Caption(panel.transform,Vector2.zero,new(620,58),Amber,25);
             var supplies=Plate("Materials",root,new(0,-77),new(581,50),Fern);
             Anchor(supplies,.5f,1);recipe=Caption(supplies.transform,Vector2.zero,new(570,49),Milk,23);
             var acres=Plate("Clearing",root,new(-235,-74),new(390,62),Fern);
@@ -84,6 +86,10 @@ namespace RaiseFarm.Forest
             night.color=new Color(.046f,.058f,.06f,j.Dawn);
             night.enabled=j.Dawn>0;
             bool strong=game.Hints || j.Detailed;
+            comparison.text=j.Comparison;
+            comparison.transform.parent.gameObject.SetActive(j.Ending || j.Task==TaskId.Reveal);
+            dot.transform.parent.Find("Aim border").gameObject.SetActive(!j.Ending);
+            dot.gameObject.SetActive(!j.Ending);
             recipe.text=j.Recipe;recipe.transform.parent.gameObject.SetActive(recipe.text.Length>0);
             string detail=j.ThoughtNow;
             string info=strong?j.Action:"";

@@ -165,7 +165,51 @@ MonoBehaviour:
     tool: 0
     amount: 1
     title: "\uC138 \uBC88\uC9F8 \uAD75\uC740 \uC528 \uACE0\uB974\uAE30"
+  - task: 11
+    tool: 0
+    amount: 3
+    title: "\uB3CC\uAD2D\uC774 \uC7AC\uB8CC \uBAA8\uC73C\uAE30"
+  - task: 12
+    tool: 0
+    amount: 1
+    title: "\uB0A9\uC791\uD55C \uB3CC\uB85C \uAD2D\uC774 \uB9CC\uB4E4\uAE30"
+  - task: 4
+    tool: 3
+    amount: 9
+    title: "\uB3CC\uAD2D\uC774\uB85C \uC138 \uCE78\uC529 \uAC08\uAE30"
+  - task: 5
+    tool: 0
+    amount: 9
+    title: "\uACE0\uB978 \uC528 \uC2EC\uAE30"
+  - task: 6
+    tool: 0
+    amount: 9
+    title: "\uC528\uC557 \uB36E\uAE30"
+  - task: 7
+    tool: 0
+    amount: 1
+    title: "\uAC1C\uC6B8\uC5D0\uC11C \uBB3C \uB728\uAE30"
+  - task: 8
+    tool: 0
+    amount: 9
+    title: "\uBC2D\uC5D0 \uBB3C \uC8FC\uAE30"
+  - task: 9
+    tool: 0
+    amount: 1
+    title: "\uAE30\uB2E4\uB9AC\uAC70\uB098 \uBAA8\uB2E5\uBD88\uC5D0\uC11C \uC790\uAE30"
+  - task: 10
+    tool: 0
+    amount: 9
+    title: "\uC798 \uC5EC\uBB38 \uC774\uC0AD \uAC70\uB450\uAE30"
+  - task: 17
+    tool: 1
+    amount: 1
+    title: "\uBE5B\uC774 \uC0C8\uB294 \uB9C8\uC9C0\uB9C9 \uB098\uBB34 \uBCA0\uAE30"
+  - task: 18
+    tool: 0
+    amount: 1
+    title: "\uC5F0\uAE30\uB97C \uB530\uB77C\uC628 \uC0AC\uB78C\uB4E4"
   - task: 19
     tool: 0
     amount: 1
-    title: "\uC138 \uBC88 \uACE0\uB978 \uC528\uB97C \uC5BB\uC5C8\uC5B4\uC694"
+    title: "\uC800 \uB108\uBA38\uC758 \uB545"

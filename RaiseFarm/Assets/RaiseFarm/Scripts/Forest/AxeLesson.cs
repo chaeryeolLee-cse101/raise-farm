@@ -86,7 +86,7 @@ namespace RaiseFarm.Forest
             }
             if(swing>=0) Swing(dt);
             if(State.Fell && !State.Open) Fall(dt);
-            if(State.Open && Player.Guided && Time.time-LandTime>1.19f) Player.Guided=false;
+            if(State.Open && Player.Guided && (!journey || !journey.Ending) && Time.time-LandTime>1.19f) Player.Guided=false;
             if(State.Fell)
             {
                 float age=State.Open?Time.time-LandTime:0;
@@ -226,7 +226,7 @@ namespace RaiseFarm.Forest
                 float impulse=Exp(-elapsed*8f)*Sin(elapsed*32f);
                 eye.localRotation*=Quaternion.Euler(1.08f*impulse,0,.62f*impulse);
             }
-            if(Player.Guided && State.Open)
+            if(Player.Guided && State.Open && (!journey || !journey.Ending))
                 Player.Face(Vector3.Slerp(eye.forward,(tree.Hinge-eye.position).normalized,1-Exp(-Time.deltaTime*4)));
             if(elapsed<.43f && shake>0)
                 eye.localPosition=Vector3.up*(1.56f+shake*Exp(-elapsed*10)*Sin(elapsed*54));
