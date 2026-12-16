@@ -15,7 +15,7 @@ namespace RaiseFarm.Forest
         public GameObject log,branch;
         public Light fire;
         public Material wood,effect;
-        public Clearing State { get; }=new();
+        public Clearing State { get; private set; }=new();
         public Walker Player {get;private set;}
         public Grip Grip {get;private set;}
         public float Away => Vector3.Distance(transform.position,tree.transform.position);
@@ -28,7 +28,16 @@ namespace RaiseFarm.Forest
         public float Angle {get;private set;}
         public float Opening {get;private set;}
         public Vector3 Direction {get;private set;}
-        public Vector3 PlotPoint => tree.transform.position + 1.26f*Vector3.Cross(Direction,Vector3.up);
+        public Vector3 PlotPoint => journey?plot:tree.transform.position + 1.26f*Vector3.Cross(Direction,Vector3.up);
+        Vector3 plot;
+        public void Prepare(ForestTree elm,Vector3 bed)
+        {
+            tree=elm;plot=bed;
+            State=new Clearing();
+            Angle=tilt=elapsedFall=load=shake=Opening=0;
+            swing=-1;hit=Aimed=TooLarge=false;
+            lastProgress=Time.time;
+        }
         public float SwingPhase => swing;
         public bool Hints {get;private set;}=true;
         public float LandTime {get;private set;}
@@ -114,6 +123,7 @@ namespace RaiseFarm.Forest
         }
         public bool TrySwing()
         {
+            if(journey && (!journey.Chopping || journey.Equipped!=Implement.Axe))return false;
             if(State.Fell || Busy || !Aimed || !InReach || Grip.Held || tree.diameter>tool.maxDiameter) return false;
             swing=0;hit=false;
             locked=Player.Eye.fieldOfView;
@@ -164,7 +174,7 @@ namespace RaiseFarm.Forest
             float flex=Sin(17*elapsedFall)*.83f*Exp(-elapsedFall*3.1f);
             tree.bole.rotation=Quaternion.AngleAxis(-Angle-flex,safeSide);
             float a=SmoothStep(0,1,(Angle-53)/37);
-            tree.crown.localScale=Vector3.one*(1-a);
+            tree.crown.localScale=Vector3.one*(1-a)*(journey?.7f:1);
             tree.bole.position=tree.Hinge+(Vector3.up-tree.bole.up)*.214f
                 +Direction*(.71f*a)-Vector3.up*(.619f*a);
             if(Angle>29 && tree.notch.gameObject.activeSelf) tree.notch.gameObject.SetActive(false);
@@ -183,7 +193,7 @@ namespace RaiseFarm.Forest
             shake=.098f;
             tree.bole.gameObject.SetActive(false);
             tree.fertileGround.transform.position=PlotPoint;
-            tree.fertileGround.SetActive(true);
+            tree.fertileGround.SetActive(!journey);
             Vector3 origin=tree.transform.position;
             for(int i=0;i<3;i++)
             {
@@ -204,6 +214,7 @@ namespace RaiseFarm.Forest
             p.y+=small?.061f:.229f;
             var o=Instantiate(template,p,Quaternion.FromToRotation(Vector3.up,along.normalized));
             var piece=Produce.FromWood(o,small);
+            if(journey)journey.Timber.Add(piece);
             if(Player.Body.bounds.Intersects(piece.Shape.bounds)) Grip.PreventOverlap(piece);
         }
         void LateUpdate()

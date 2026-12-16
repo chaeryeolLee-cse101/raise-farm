@@ -69,7 +69,19 @@ MonoBehaviour:
     tool: 0
     amount: 3
     title: "\uCCAB \uC774\uC0AD \uAC70\uB450\uAE30"
+  - task: 11
+    tool: 0
+    amount: 3
+    title: "\uB3CC\uB3C4\uB07C \uC7AC\uB8CC \uCC3E\uAE30"
+  - task: 12
+    tool: 0
+    amount: 1
+    title: "\uBAA8\uB2E5\uBD88 \uACC1\uC5D0\uC11C \uB3CC\uB3C4\uB07C \uB9CC\uB4E4\uAE30"
+  - task: 13
+    tool: 1
+    amount: 6
+    title: "\uD45C\uC2DC\uB41C \uB098\uBB34 \uBCA0\uAE30"
   - task: 19
     tool: 0
     amount: 1
-    title: "\uCCAB \uC218\uD655\uC744 \uB9C8\uCCE4\uC5B4\uC694"
+    title: "\uC544\uD649 \uCE78\uC744 \uC5F4\uC5C8\uC5B4\uC694"

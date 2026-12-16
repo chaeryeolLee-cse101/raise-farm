@@ -62,7 +62,7 @@ namespace RaiseFarm.Forest
             if(Task==TaskId.Ripen)Say("모닥불 곁에서 자면 내일이 돼.");
             if(Task==TaskId.Reap){Rules.Harvested=0;Say("이삭이 여물었다. 이제 거두자.");}
             if(Task==TaskId.Water)Say("물이 새기 전에 밭으로 가자.");
-            if(Task==TaskId.Complete)Say("여기 나무만 없으면 더 심을 수 있을 텐데.",6);
+            if(Task==TaskId.Complete)Say(Goal.title,5);
             Equipped=Goal.tool;
             OnMilestone();
             Locate();

@@ -102,7 +102,7 @@ namespace RaiseFarm.Forest
         }
         public void Land(Vector3 p,Vector3 d)
         {
-            Play(3,.98f); lift=Time.time;
+            sung=false;Play(3,.98f); lift=Time.time;
             for(int i=0;i<41;i++)
                 Throw(p+d*Random.Range(.8f,4.25f)+Vector3.up*.15f,Random.insideUnitSphere*2.04f+Vector3.up*1.23f,Random.Range(.05f,.14f));
             for(int i=0;i<7;i++)

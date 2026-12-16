@@ -23,6 +23,7 @@ Shader "RaiseFarm/Woodland"
         float _Kind, _Wind;
         CBUFFER_END
         float4 _ForestGap;
+        float _ClearedLand;
         float4 _NewLoam;
         struct In { float3 p:POSITION; float3 n:NORMAL; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         struct Out {float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 obj:TEXCOORD1;half3 n:TEXCOORD2;half3 col:COLOR;};
@@ -105,6 +106,7 @@ Shader "RaiseFarm/Woodland"
             half shade=MainLightRealtimeShadow(sc);
             float radial=length(w.xz-_ForestGap.xz);
             half opening=_ForestGap.w*(1-smoothstep(.62,3.7,radial));
+            opening=max(opening,_ClearedLand*(1-smoothstep(1.9,6.5,length(w.xz-float2(0,1.25))))*.73);
             half skylight=1-smoothstep(.4,9,length(w.xz+float2(1.5,2)));
             half sun=(.08+.96*lace)*(.26+.74*skylight);
             sun=max(sun,opening*(.61+lace*.44));
