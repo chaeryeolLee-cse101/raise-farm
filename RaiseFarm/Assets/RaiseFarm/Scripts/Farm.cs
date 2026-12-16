@@ -12,9 +12,11 @@ namespace RaiseFarm
         public Crop turnip;
         public Walker Player {get;private set;}
         UniversalRenderPipelineAsset profile;
+        RenderPipelineAsset previous;
         void Awake()
         {
             // Keep the project's shared quality asset untouched.
+            previous=QualitySettings.renderPipeline;
             profile=Instantiate((UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline);
             profile.renderScale=1; profile.shadowDistance=29;
             profile.mainLightShadowmapResolution=2048;
@@ -32,7 +34,9 @@ namespace RaiseFarm
             Scenery.Horizon();
             Player=new GameObject("Gardener").AddComponent<Walker>();
             Player.gameObject.layer=LayerMask.NameToLayer("Ignore Raycast");
+            Player.gameObject.AddComponent<Foley>();
             Player.gameObject.AddComponent<Grip>();
+            Player.gameObject.AddComponent<FarmHud>();
             Player.gameObject.AddComponent<Garden>().crop=turnip;
             Produce.Spawn(Kind.Crate,new(-3.75f,.34f,-2.7f));
             Produce.Spawn(Kind.Bucket,new(-3,.26f,-3.15f));
@@ -44,7 +48,7 @@ namespace RaiseFarm
         }
         void OnDestroy()
         {
-            if(QualitySettings.renderPipeline==profile) QualitySettings.renderPipeline=null;
+            if(QualitySettings.renderPipeline==profile) QualitySettings.renderPipeline=previous;
             Destroy(profile);
         }
         public static float Height(float x,float z)

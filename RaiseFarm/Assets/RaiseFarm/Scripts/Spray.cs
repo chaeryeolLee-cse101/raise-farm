@@ -54,9 +54,9 @@ namespace RaiseFarm
         }
         public void Drop(Vector3 start,Vector3 goal)
         {
-            float t=Random.Range(.36f,.5f);
+            float t=Random.Range(.42f,.52f);
             goal+=Vector3.Scale(Random.insideUnitSphere,new(.39f,0,.39f));
-            Emit(start,(goal-start)/t+Vector3.up*(4.905f*t),Random.Range(.009f,.019f),true,.7f);
+            Emit(start,(goal-start)/t+Vector3.up*(4.905f*t),Random.Range(.007f,.014f),true,.7f);
         }
         public void Tick(float dt)
         {

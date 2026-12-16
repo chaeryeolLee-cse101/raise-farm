@@ -18,6 +18,12 @@ namespace RaiseFarm
             hoe.Tube(new(0,.295f,.405f),new(0,.34f,.44f),.036f,.036f,gold);
             hoe.Box(new(0,.348f,.567f),new(.237f,.031f,.211f),metal,Quaternion.Euler(42,0,0));
             hoe.Box(new(0,.267f,.658f),new(.25f,.026f,.045f),edge,Quaternion.Euler(42,0,0));
+            for(int i=0;i<6;i++)
+            {
+                Vector3 a=new(0,-.23f,0),b=new(0,.43f,.51f);
+                float t=.255f+i*.028f;
+                hoe.Tube(Vector3.Lerp(a,b,t),Vector3.Lerp(a,b,t+.026f),.034f,.034f,Ink(i%2==0?0x794033:0x994e31));
+            }
             var sack=new Forms();
             sack.Box(new(0,.035f,0),new(.335f,.42f,.105f),Ink(0xf9d9a2));
             sack.Box(new(0,.201f,0),new(.345f,.083f,.117f),Ink(0x6a994a));
@@ -30,6 +36,8 @@ namespace RaiseFarm
             can.Tube(Vector3.up*.18f,Vector3.up*.183f,.155f,.155f,metal,16);
             can.Tube(new(-.06f,-.09f,.055f),new(-.24f,.135f,.4f),.069f,.028f,teal);
             can.Tube(new(-.231f,.113f,.37f),new(-.26f,.155f,.43f),.031f,.076f,gold);
+            can.Tube(Vector3.down*.185f,Vector3.down*.162f,.202f,.202f,edge,16);
+            can.Tube(Vector3.down*.052f,Vector3.down*.03f,.199f,.199f,Ink(0x8cd8cb),16);
             Vector3 Loop(int i)=>new(.015f,.14f+Sin(i*PI/12)*.196f,.168f*Cos(i*PI/12));
             for(int i=0;i<12;i++) can.Tube(Loop(i),Loop(i+1),.02f,.02f,teal);
             Transform Model(Forms m,string name)
@@ -58,7 +66,7 @@ namespace RaiseFarm
             {
                 float hit=Sin(PI*phase)*(-Sin(phase*PI*2)*35+20);
                 angles=new(hit,-25,14+action*24);
-                pos+=new Vector3(-.072f,.041f,.025f)*action;
+                pos+=new Vector3(-.103f,.094f,.025f)*action;
             }
             else if(tool==Tool.Seed)
             {
@@ -68,9 +76,9 @@ namespace RaiseFarm
             }
             else
             {
-                angles=new(6+action*33,1,action*14);
+                angles=new(4+action*17,1,action*4);
                 pos.y+=.014f;
-                pos+=new Vector3(-.04f,.048f,0)*action;
+                pos+=new Vector3(-.019f,.17f,.072f)*action;
             }
             models[(int)tool].SetLocalPositionAndRotation(pos,Quaternion.Euler(angles));
         }

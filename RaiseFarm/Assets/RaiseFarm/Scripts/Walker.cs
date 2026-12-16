@@ -10,7 +10,12 @@ namespace RaiseFarm
         public Camera Eye { get; private set; }
         public CharacterController Body { get; private set; }
         public bool Bob {get; private set;} = true;
-        public bool Active => Cursor.lockState == CursorLockMode.Locked;
+        int grabbedFrame;
+        public bool Active => Cursor.lockState == CursorLockMode.Locked && Time.frameCount>grabbedFrame;
+        void OnApplicationFocus(bool hasFocus)
+        {
+            if(hasFocus) grabbedFrame=Time.frameCount+2;
+        }
         public float Pace {get; private set;}
         public float Phase {get; private set;}
         Vector3 velocity;
@@ -38,7 +43,10 @@ namespace RaiseFarm
             var mouse=Mouse.current;
             if(kb==null||mouse==null) return;
             if(kb.escapeKey.wasPressedThisFrame) Cursor.lockState=CursorLockMode.None;
-            if(!Active && mouse.leftButton.wasPressedThisFrame) { Cursor.lockState=CursorLockMode.Locked; return; }
+            if(!Active && mouse.leftButton.wasPressedThisFrame)
+            {
+                Cursor.lockState=CursorLockMode.Locked; grabbedFrame=Time.frameCount+1; return;
+            }
             if(kb.bKey.wasPressedThisFrame) Bob=!Bob;
             Vector2 input=new((kb.dKey.isPressed?1:0)-(kb.aKey.isPressed?1:0),
                               (kb.wKey.isPressed?1:0)-(kb.sKey.isPressed?1:0));
@@ -59,7 +67,7 @@ namespace RaiseFarm
             velocity=Vector3.MoveTowards(velocity,wish*(run?6.1f:3.65f),dt*(ground?(axes==Vector2.zero?27:21):8));
             grace=ground?.1f:grace-dt;
             buffered=jump?.12f:buffered-dt;
-            if(ground && vertical<=0) vertical=-4;
+            if(ground && vertical<=0) vertical=-6.4f;
             if(buffered>0 && grace>0) { vertical=6.55f; grace=buffered=0; }
             vertical=Max(vertical-20*dt,-28);
             Vector3 from=transform.position;

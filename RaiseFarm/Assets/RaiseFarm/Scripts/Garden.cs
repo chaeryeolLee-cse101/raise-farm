@@ -23,6 +23,7 @@ namespace RaiseFarm
         public bool Busy => working!=null;
         public bool Ripe => Aim!=null && Aim.stage>=3;
         public Crop crop;
+        Foley sound;
         Walker player;
         Grip grip;
         Transform focus;
@@ -36,6 +37,7 @@ namespace RaiseFarm
 
         void Start()
         {
+            sound=GetComponent<Foley>();
             tint=new MaterialPropertyBlock();
             player=GetComponent<Walker>(); grip=GetComponent<Grip>();
             var parent=new GameObject("Kitchen garden").transform;
@@ -124,7 +126,25 @@ namespace RaiseFarm
         {
             if(grip.Held || grip.Target) return null;
             Transform eye=player.Eye.transform;
-            if(!Physics.Raycast(eye.position,eye.forward,out var hit,3.65f)) return null;
+            const float reach=3.65f;
+            bool blocked=Physics.Raycast(eye.position,eye.forward,out var hit,reach);
+            float nearest=blocked?hit.distance:reach;
+            Bed picked=null;
+            // Foliage is selectable without making a solid obstacle in the row.
+            foreach(var bed in Beds)
+            {
+                if(bed.stage<3) continue;
+                for(int i=0;i<2;i++)
+                {
+                    Vector3 offset=bed.plant.position+Vector3.up*(i*.28f)-eye.position;
+                    float d=Vector3.Dot(offset,eye.forward);
+                    if(d<0 || d>nearest || (offset-eye.forward*d).sqrMagnitude>.056f) continue;
+                    nearest=d;
+                    picked=bed;
+                }
+            }
+            if(picked!=null) return picked;
+            if(!blocked) return null;
             Vector3 p=hit.point;
             if(Abs(p.x)>=2.75f || Abs(p.z)>=2.75f || p.y>.12f || hit.rigidbody!=null) return null;
             return Beds[RoundToInt(p.x/1.1f)+2+5*(RoundToInt(p.z/1.1f)+2)];
@@ -149,9 +169,10 @@ namespace RaiseFarm
             b.tilled.SetActive(false); b.flat.SetActive(true);
             b.dirt.SetPropertyBlock(null);
             b.plant.gameObject.SetActive(false);
-            var root=Produce.Spawn(crop.harvest,b.point+Vector3.up*.34f);
+            var root=Produce.Spawn(crop.harvest,b.point+Vector3.up*.34f,1.55f);
             root.Body.linearVelocity=Vector3.up*3.55f+transform.right*.35f;
             root.Body.angularVelocity=transform.forward*3;
+            sound.Play(Sound.Pull);
             spray.Dig(b.point,14);
             return true;
         }
@@ -162,14 +183,15 @@ namespace RaiseFarm
             if(Current==Tool.Hoe)
             {
                 b.flat.SetActive(false); b.tilled.SetActive(true);
+                sound.Play(Sound.Hoe);
                 spray.Dig(b.point,23);
             }
-            if(Current==Tool.Seed) b.seeds.SetActive(true);
+            if(Current==Tool.Seed) {sound.Play(Sound.Seeds); b.seeds.SetActive(true);}
         }
         void LateUpdate()
         {
             Aim=Select();
-            focus.gameObject.SetActive(Aim!=null);
+            if(focus.gameObject.activeSelf!=(Aim!=null)) focus.gameObject.SetActive(Aim!=null);
             if(Aim!=null) focus.position=Aim.point;
             var k=Keyboard.current;
             if(player.Active && k!=null && Mouse.current!=null && !grip.Held && grip.LastUse!=Time.frameCount)
@@ -185,6 +207,7 @@ namespace RaiseFarm
             tools.Pose(Current,player,!grip.Held,phase,equip);
             if(Busy)
             {
+                if(Current==Tool.Water && phase==0) sound.Play(Sound.Stream);
                 phase+=dt/(Current==Tool.Water?1.42f:.59f);
                 if(Current==Tool.Water && phase>.16f && phase<.69f)
                 {

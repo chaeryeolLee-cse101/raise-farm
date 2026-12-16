@@ -24,7 +24,7 @@ namespace RaiseFarm
             if(!Held && Physics.Raycast(eye.position,eye.forward,out var hit,3))
                 Target=hit.collider.GetComponent<Produce>();
             if(!walker.Active || Keyboard.current==null || Mouse.current==null) return;
-            if(Keyboard.current.eKey.wasPressedThisFrame)
+            if(Keyboard.current.eKey.wasPressedThisFrame && !GetComponent<Garden>().Busy)
             {
                 if(Held) Release(false);
                 else if(Target) Take(Target);
@@ -34,6 +34,7 @@ namespace RaiseFarm
         public void Take(Produce item)
         {
             if(Held || !item) return;
+            GetComponent<Foley>().Play(Sound.Lift);
             Held=item; LastUse=Time.frameCount;
             Physics.IgnoreCollision(item.Shape,walker.Body,true);
             item.gameObject.layer=walker.gameObject.layer;
@@ -46,6 +47,7 @@ namespace RaiseFarm
             var item=Held;
             if(!item) return;
             LastUse=Time.frameCount;
+            if(toss) GetComponent<Foley>().Play(Sound.Toss);
             item.Body.useGravity=true;
             item.gameObject.layer=0;
             item.Body.linearVelocity=toss?(eye.forward+Vector3.up*.16f)*(10f/Mathf.Sqrt(1+item.Body.mass*.33f)):Vector3.zero;

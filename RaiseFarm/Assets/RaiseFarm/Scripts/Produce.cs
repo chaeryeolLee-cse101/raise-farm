@@ -10,7 +10,7 @@ namespace RaiseFarm
         public Collider Shape {get;private set;}
         public float Radius {get;private set;}
         public Kind Type {get;private set;}
-        public static Produce Spawn(Kind kind, Vector3 point)
+        public static Produce Spawn(Kind kind, Vector3 point, float scale=1)
         {
             Forms m=new();
             if(kind==Kind.Crate) Crate(m);
@@ -44,6 +44,9 @@ namespace RaiseFarm
                     item.Body.angularDamping=2.4f;
                     break;
             }
+            go.transform.localScale=Vector3.one*scale;
+            item.Radius*=scale;
+            if(kind==Kind.Turnip) item.Body.centerOfMass=Vector3.down*.066f;
             return item;
         }
         void Configure(float mass,float radius,float friction,float bounce,PhysicsMaterial mat)
