@@ -8,6 +8,8 @@ namespace RaiseFarm.Forest
     public class ForestHud : MonoBehaviour
     {
         AxeLesson game;
+        Journey path;
+        Image night;
         Text task,land,hint,heading,direction;
         Image prompt,dot,goal,progress,sign;
         Font font; Sprite rounded; Transform root;
@@ -15,7 +17,7 @@ namespace RaiseFarm.Forest
         static readonly Color Fern=new(.046f,.076f,.064f,.84f);
         void Start()
         {
-            game=GetComponent<AxeLesson>();
+            game=GetComponent<AxeLesson>();path=GetComponent<Journey>();
             font=Font.CreateDynamicFontFromOSFont(new[]{"Malgun Gothic Bold","Malgun Gothic","맑은 고딕","Noto Sans CJK KR"},32);
             var go=new GameObject("Woodland overlay",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
             go.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
@@ -29,24 +31,25 @@ namespace RaiseFarm.Forest
             disk.Apply();
             rounded=Sprite.Create(disk,new(0,0,64,64),new(.5f,.5f),100,0,SpriteMeshType.FullRect,new(31,31,31,31));
 
-            var box=Plate("Plan",root,new(244,-74),new(404,72),Fern);
+            var box=Plate("Plan",root,new(307,-74),new(530,72),Fern);
             Anchor(box,0,1);
-            task=Caption(box.transform,new(0,6),new(396,44),Milk,25);
-            progress=Plate("Cuts",box.transform,new(-150,-22),new(1,4),Amber);
+            task=Caption(box.transform,new(0,6),new(510,44),Milk,25);
+            progress=Plate("Cuts",box.transform,new(-207,-22),new(1,4),Amber);
             progress.rectTransform.pivot=new(0,.5f);
-            var acres=Plate("Clearing",root,new(-139,-74),new(198,62),Fern);
+            var acres=Plate("Clearing",root,new(-235,-74),new(390,62),Fern);
             Anchor(acres,1,1);
-            land=Caption(acres.transform,new(0,1),new(192,52),Amber,26);
+            land=Caption(acres.transform,new(0,1),new(378,52),Amber,26);
             Plate("Aim border",root,Vector2.zero,new(13,13),Fern);
             dot=Plate("Aim",root,Vector2.zero,new(8,8),Milk);
             prompt=Plate("Action",root,new(0,110),new(380,62),Fern);
             Anchor(prompt,.5f,0);
             hint=Caption(prompt.transform,new(0,1),new(1010,57),Milk,27);
-            sign=Plate("Fall bearing",root,new(0,181),new(304,45),Fern);
+            sign=Plate("Fall bearing",root,new(0,181),new(766,51),Fern);
             Anchor(sign,.5f,0);
-            direction=Caption(sign.transform,Vector2.zero,new(300,45),Amber,23);
+            direction=Caption(sign.transform,Vector2.zero,new(760,50),Amber,23);
             goal=Plate("Objective",root,Vector2.zero,new(34,34),Fern);
             heading=Caption(goal.transform,Vector2.zero,new(75,47),Amber,27);
+            night=Element<Image>("Daybreak",root,Vector2.zero,new(6000,4000));
         }
         void Anchor(Image i,float x,float y)=>i.rectTransform.anchorMax=i.rectTransform.anchorMin=new Vector2(x,y);
         T Element<T>(string id,Transform parent,Vector2 offset,Vector2 size) where T:Graphic
@@ -72,65 +75,43 @@ namespace RaiseFarm.Forest
             return text;
         }
 
-        string Message()
-        {
-            if(game.Grip.Held) return "E  내려놓기     왼쪽 클릭  던지기";
-            if(game.Grip.Target) return game.Grip.Target.Type==Kind.Log?"E  통나무 들기":"E  나뭇가지 들기";
-            if(game.TooLarge) return "이 큰 나무는 더 좋은 도끼가 필요해.";
-            if(game.State.Open)
-            {
-                if(game.Elapsed<5) return "빛이 드네. 여기에도 심을 수 있겠어.";
-                if(game.Elapsed<10 && game.Hints) return "통나무나 가지를 보고 E를 눌러 보세요.";
-                if(game.HintUntil>Time.time) return "그루터기 옆에 땅이 한 칸 생겼어요.  E  통나무 들기";
-                return "";
-            }
-            if(game.State.Fell) return "나무가 넘어간다!";
-            if(game.HintUntil>Time.time || game.Elapsed>30)
-                return "WASD로 다가가 줄기를 보고 왼쪽 버튼을 누르세요.";
-            if(!game.Hints) return "";
-            if(!game.InReach) return "WASD  빛나는 나무로 다가가기     H  도움말";
-            if(!game.Aimed) return "줄기를 바라보세요";
-            return "왼쪽 클릭  한 번 찍기     길게 눌러 계속 베기";
-        }
-        int lastCount=-1;
         void LateUpdate()
         {
-            bool done=game.State.Open;
-            bool strong=game.Hints || game.HintUntil>Time.time;
-            bool preview=strong && !game.State.Fell && game.Aimed && game.InReach;
-            sign.gameObject.SetActive(preview);
-            if(preview)
+            var j=path;
+            if(!j)return;
+            night.color=new Color(.046f,.058f,.06f,j.Dawn);
+            night.enabled=j.Dawn>0;
+            bool strong=game.Hints || j.Detailed;
+            string detail=j.ThoughtNow;
+            string info=strong?j.Action:"";
+            if(j.Chopping && game.State.Fell) info="";
+            if(j.Chopping && !game.State.Fell && game.Aimed && game.InReach)
             {
                 Vector3 dir=game.transform.InverseTransformDirection(game.Direction);
-                direction.text=dir.z<-.7f?"↓  내 쪽으로 넘어져요":dir.z>.7f?"↑  앞쪽으로 넘어져요":
+                detail=dir.z<-.7f?"↓  내 쪽으로 넘어져요":dir.z>.7f?"↑  앞쪽으로 넘어져요":
                     dir.x<0?"←  왼쪽으로 넘어져요":"→  오른쪽으로 넘어져요";
             }
-            string info=Message();
-            if(hint.text!=info){ hint.text=info;prompt.rectTransform.sizeDelta=new(hint.preferredWidth+61,62); }
+            if(j.Ending)info="";
+            sign.gameObject.SetActive(detail.Length>0);
+            direction.text=detail;
+            sign.rectTransform.sizeDelta=new(direction.preferredWidth+62,53);
+            if(hint.text!=info){hint.text=info;prompt.rectTransform.sizeDelta=new(hint.preferredWidth+61,62);}
             prompt.gameObject.SetActive(info.Length!=0);
-            land.text=done?"내 땅  4칸":"내 땅  3칸";
-            if(done || lastCount!=game.State.Cuts) task.text=done?"첫 나무를 베었어요   +1칸":$"첫 나무 베기     {game.State.Cuts} / {game.tool.cuts}";
-            lastCount=game.State.Cuts;
-            progress.rectTransform.sizeDelta=new(300f*game.State.Cuts/game.tool.cuts,5);
-            dot.color=game.Aimed&&game.InReach?Amber:Milk;
-            bool show=strong && ((!game.State.Fell && (!game.Aimed || !game.InReach)) || (done && game.Elapsed>1.26f && game.Elapsed<6.5f));
+            land.text=j.Status;
+            task.text=j.Goal.title+(j.Goal.amount>1?$"     {j.Done} / {j.Goal.amount}":"");
+            float p=j.Chopping?game.State.Cuts/(float)game.tool.cuts:j.Progress;
+            progress.rectTransform.sizeDelta=new(414f*p,5);
+            dot.color=j.Facing&&j.Near?Amber:Milk;
+            bool show=strong && !j.Ending && !(j.Chopping && game.State.Fell);
             goal.gameObject.SetActive(show);
-            if(!show) return;
+            if(!show)return;
             var cam=game.Player.Eye;
-            Vector3 q=cam.WorldToViewportPoint(game.tree.Hinge+Vector3.up*.74f);
-            if(done)
-            {
-                q=cam.WorldToViewportPoint(game.PlotPoint+Vector3.up*.155f);
-                if(q.z<0 || q.x<.03f || q.x>.97f || q.y<.14f || q.y>.94f)
-                {
-                    goal.gameObject.SetActive(false);return;
-                }
-            }
+            Vector3 q=cam.WorldToViewportPoint(j.Target+Vector3.up*.19f);
             bool side=q.z<0 || q.x<.04f || q.x>.96f;
-            bool left=Vector3.Dot(cam.transform.right,game.tree.Hinge-cam.transform.position)<0;
-            heading.text=done?"+1":side?(left?"◀":"▶"):"◆";
-            goal.rectTransform.anchorMin=goal.rectTransform.anchorMax=new(side?(left?.04f:.96f):q.x,side?.5f:Mathf.Clamp(q.y,.15f,.8f));
-            goal.rectTransform.localScale=Vector3.one*((done?1.52f:1f)+.095f*Mathf.Sin(Time.time*3));
+            bool left=Vector3.Dot(cam.transform.right,j.Target-cam.transform.position)<0;
+            heading.text=side?(left?"◀":"▶"):q.y<.14f?"▼":q.y>.84f?"▲":"◆";
+            goal.rectTransform.anchorMin=goal.rectTransform.anchorMax=new(side?(left?.04f:.96f):q.x,side?.5f:Mathf.Clamp(q.y,.19f,.83f));
+            goal.rectTransform.localScale=Vector3.one*((j.Detailed?1.54f:j.Near?.81f:1.1f)+.11f*Mathf.Sin(Time.time*3));
         }
     }
 }

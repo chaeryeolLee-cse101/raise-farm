@@ -36,6 +36,7 @@ namespace RaiseFarm.Forest
         float swing=-1, tilt, load, lastProgress, impact, elapsedFall, shake, locked;
         bool hit;
         Vector3 safeSide, releasePoint;
+        Journey journey;
         ForestEffects fx;
         UniversalRenderPipelineAsset quality;
         RenderPipelineAsset previous;
@@ -44,7 +45,7 @@ namespace RaiseFarm.Forest
 
         void Start()
         {
-            Player=GetComponent<Walker>();Grip=GetComponent<Grip>();
+            journey=GetComponent<Journey>();Player=GetComponent<Walker>();Grip=GetComponent<Grip>();
             Player.Look(new(0,4));
             previous=QualitySettings.renderPipeline;
             quality=Instantiate((UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline);
@@ -69,7 +70,7 @@ namespace RaiseFarm.Forest
             if(playing && Keyboard.current.hKey.wasPressedThisFrame) HintUntil=Time.time+6;
             if(playing && Keyboard.current.f1Key.wasPressedThisFrame) Hints=!Hints;
             float dt=Time.deltaTime;
-            if(!State.Fell)
+            if(!State.Fell && (!journey || journey.Chopping && journey.Equipped==Implement.Axe))
             {
                 Aim(eye);
                 if(playing && Mouse.current.leftButton.isPressed && !Busy) TrySwing();
@@ -220,6 +221,11 @@ namespace RaiseFarm.Forest
                 eye.localPosition=Vector3.up*(1.56f+shake*Exp(-elapsed*10)*Sin(elapsed*54));
             if(Busy || Player.Guided)
                 Player.Eye.fieldOfView=Lerp(locked,State.Fell?73:62,State.Fell?Clamp01(elapsedFall*1.8f):Clamp01(1-Abs(swing-.5f)*3));
+            if(journey && (journey.Equipped!=Implement.Axe || journey.Ending))
+            {
+                if(axe.gameObject.activeSelf)axe.gameObject.SetActive(false);
+                return;
+            }
             float t=Max(0,swing);
             float up=SmoothStep(0,1,t/.37f)-SmoothStep(0,1,(t-.37f)/.14f);
             float contact=SmoothStep(0,1,(t-.37f)/.14f)-SmoothStep(0,1,(t-.68f)/.32f);
