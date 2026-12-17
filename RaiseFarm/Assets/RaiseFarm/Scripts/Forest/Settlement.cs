@@ -16,11 +16,7 @@ namespace RaiseFarm.Forest
         public string Comparison=>"첫날   3칸 · "+Rules.FirstDay+"알       큰 수확   "+Rules.Land+"칸 · "+Rules.Harvested+"알";
         partial void FinaleStart()
         {
-            if(Task==TaskId.Collect && Unlocked==2)
-            {
-                for(int i=3;i<6;i++)supplies[i].gameObject.SetActive(true);
-                Say("세 칸씩 팔 수 있다면… 납작한 돌을 자루에 묶어 보자.",5);
-            }
+            if(Task==TaskId.Complete)Settle();
             if(Task==TaskId.Reveal)Say("나무 사이로 빛이 새어 나와. 저 너머엔 뭐가 있을까?",6);
             if(Task!=TaskId.Arrival)return;
             arrival=Time.time;

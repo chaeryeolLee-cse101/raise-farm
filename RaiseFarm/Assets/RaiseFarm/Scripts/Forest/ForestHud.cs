@@ -5,7 +5,7 @@ using static RaiseFarm.Forms;
 namespace RaiseFarm.Forest
 {
     [DefaultExecutionOrder(80)]
-    public class ForestHud : MonoBehaviour
+    public partial class ForestHud : MonoBehaviour
     {
         AxeLesson game;
         Journey path;
@@ -53,6 +53,7 @@ namespace RaiseFarm.Forest
             direction=Caption(sign.transform,Vector2.zero,new(760,50),Amber,23);
             goal=Plate("Objective",root,Vector2.zero,new(34,34),Fern);
             heading=Caption(goal.transform,Vector2.zero,new(75,47),Amber,27);
+            CreateJournal();
             night=Element<Image>("Daybreak",root,Vector2.zero,new(6000,4000));
         }
         void Anchor(Image i,float x,float y)=>i.rectTransform.anchorMax=i.rectTransform.anchorMin=new Vector2(x,y);
@@ -83,6 +84,7 @@ namespace RaiseFarm.Forest
         {
             var j=path;
             if(!j)return;
+            ShowJournal();
             night.color=new Color(.046f,.058f,.06f,j.Dawn);
             night.enabled=j.Dawn>0;
             bool strong=game.Hints || j.Detailed;
@@ -109,11 +111,11 @@ namespace RaiseFarm.Forest
             if(hint.text!=info){hint.text=info;prompt.rectTransform.sizeDelta=new(hint.preferredWidth+61,62);}
             prompt.gameObject.SetActive(info.Length!=0);
             land.text=j.Status;
-            task.text=j.Goal.title+(j.Goal.amount>1?$"     {j.Done} / {j.Goal.amount}":"");
+            task.text=j.Objective+(j.Goal.amount>1?$"     {j.Done} / {j.Goal.amount}":"");
             float p=j.Chopping?game.State.Cuts/(float)game.tool.cuts:j.Progress;
             progress.rectTransform.sizeDelta=new(414f*p,5);
             dot.color=j.Facing&&j.Near?Amber:Milk;
-            bool show=strong && !j.Ending && !(j.Chopping && game.State.Fell);
+            bool show=strong && j.RevealDirection && !j.Ending && !(j.Chopping && game.State.Fell);
             goal.gameObject.SetActive(show);
             if(!show)return;
             var cam=game.Player.Eye;

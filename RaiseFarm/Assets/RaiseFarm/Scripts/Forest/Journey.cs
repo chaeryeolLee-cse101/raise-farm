@@ -48,6 +48,7 @@ namespace RaiseFarm.Forest
             axe=GetComponent<AxeLesson>(); Player=GetComponent<Walker>();
             sound=GetComponent<Foley>();
             gathering=new Gathering(axe.wood);
+            BeginDiscovery();
             Enter();
         }
         public void Say(string s,float seconds=3.3f){Thought=s;speechUntil=Time.time+seconds;}
@@ -66,6 +67,7 @@ namespace RaiseFarm.Forest
             if(Task==TaskId.Complete)Say("저 넓은 땅을 다 밭으로 만들 수 있을까?",60);
             Equipped=Goal.tool;
             OnMilestone();
+            CheckSupplies();
             Locate();
         }
         partial void OnMilestone();
@@ -81,9 +83,10 @@ namespace RaiseFarm.Forest
         {
             if(!Player.enabled)return;
             var k=Keyboard.current;var m=Mouse.current;
+            if(Browse(k,m))return;
             float dt=Time.deltaTime;
             bool active=Player.Active && k!=null && m!=null && !Player.Guided;
-            if(active && !Ending && !axe.Busy)
+            if(active && !Ending && !axe.Busy && !Reaching)
             {
                 int old=(int)Equipped,choice=old;
                 if(k.digit1Key.wasPressedThisFrame)choice=0;
@@ -98,6 +101,8 @@ namespace RaiseFarm.Forest
         }
         public void Act(float dt,bool use,bool press,float motion)
         {
+            if(BookOpen)return;
+            NextNotice();
             double now=Time.timeAsDouble+Rules.Offset;
             Dawn=MoveTowards(Dawn,0,dt*.86f);
             if(WaterLeft>0 && Time.time>drainAt)
@@ -114,8 +119,10 @@ namespace RaiseFarm.Forest
             gathering.Tick(dt,Player,WaterLeft>0);
             Locate();
             AnimateExtra(dt);
+            if(Reaching){AnimateReach(dt);return;}
             Pose(dt);
             if(axe.Grip.LastUse==Time.frameCount || axe.Grip.Held || Player.Guided || Time.time<lockUntil || Ending || Task==TaskId.Complete)return;
+            if(press && Focus!=null){ReachFor(Focus);return;}
             if(press && Task==TaskId.Gather && gathering.Pick(Player.transform.position))
             {
                 Rules.Handful++;Done=Rules.Handful;Last=Time.time;sound.Play(Sound.Seeds);
@@ -252,15 +259,21 @@ namespace RaiseFarm.Forest
                 {
                     TaskId.Gather=>"개울가 금빛 이삭까지 WASD로 이동 후 왼쪽 길게",
                     TaskId.Fetch=>"개울에 다가가 물을 보고 왼쪽 길게",
-                    TaskId.Collect=>Done==0?"개울가에서 돌 찾기  ·  가까이 가서 E":Done==1?"움막 옆에서 자루 찾기  ·  가까이 가서 E":"그루터기 옆에서 덩굴 찾기  ·  가까이 가서 E",
                     TaskId.Select=>"움막 앞 받침대에서 굵은 씨 고르기  ·  E",
                     TaskId.Fell or TaskId.Reveal=>"표시된 나무의 줄기에 다가가 왼쪽 길게",
                     _=>Refill?"개울에서 물을 다시 떠 오세요  ·  왼쪽 길게":"화살표를 따라 금빛 표시로 가세요   ·   WASD  이동     Shift  달리기"
                 };
             }
-            if(axe.Grip.Target && !axe.Grip.Held && !Player.Guided)label="E  나무 들기";
+            if(LookingForParts)
+                label=RevealDirection?"표시된 재료 근처에서 E로 줍기":
+                    (Book.Knows(Wanted)?"주변 둘러보기     Tab  제작 수첩     H  도움말":"주변의 재료를 찾아보세요     H  도움말");
+            Focus=LookForSite();
+            if(Focus!=null)label="E  "+catalog.NameOf(Focus.kind)+" 줍기";
+            if(axe.Grip.Held)label="E  내려놓기     왼쪽 클릭  던지기";
+            else if(axe.Grip.Target && !Player.Guided)label="E  나무 들기";
             Action=label;
-            bool guide=!Ending && (axe.Hints || Detailed);
+            bool guide=!Ending && RevealDirection && (axe.Hints || Detailed);
+            if(Focus!=null){point=Focus.Center;guide=true;}
             Shader.SetGlobalVector("_GuideAt",new Vector4(point.x,point.y,point.z,guide?(Detailed?.45f:.20f):0));
         }
         void Pose(float dt)

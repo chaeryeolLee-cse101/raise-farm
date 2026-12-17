@@ -74,12 +74,13 @@ namespace RaiseFarm.Forest
         }
         void Update()
         {
+            if(journey && journey.BookOpen)return;
             var eye=Player.Eye.transform;
             bool playing=Player.Active && Mouse.current!=null && Keyboard.current!=null;
             if(playing && Keyboard.current.hKey.wasPressedThisFrame) HintUntil=Time.time+6;
             if(playing && Keyboard.current.f1Key.wasPressedThisFrame) Hints=!Hints;
             float dt=Time.deltaTime;
-            if(!State.Fell && (!journey || journey.Chopping && journey.Equipped==Implement.Axe))
+            if(!State.Fell && (!journey || journey.Chopping && !journey.Reaching && journey.Equipped==Implement.Axe))
             {
                 Aim(eye);
                 if(playing && Mouse.current.leftButton.isPressed && !Busy) TrySwing();
@@ -224,6 +225,7 @@ namespace RaiseFarm.Forest
         }
         void LateUpdate()
         {
+            if(journey && journey.BookOpen)return;
             var eye=Player.Eye.transform;
             float elapsed=Time.time-impact;
             if(State.Open && elapsed<.65f)
@@ -237,7 +239,7 @@ namespace RaiseFarm.Forest
                 eye.localPosition=Vector3.up*(1.56f+shake*Exp(-elapsed*10)*Sin(elapsed*54));
             if(Busy || Player.Guided)
                 Player.Eye.fieldOfView=Lerp(locked,State.Fell?73:62,State.Fell?Clamp01(elapsedFall*1.8f):Clamp01(1-Abs(swing-.5f)*3));
-            if(journey && (journey.Equipped!=Implement.Axe || journey.Ending))
+            if(journey && (journey.Reaching || journey.Equipped!=Implement.Axe || journey.Ending))
             {
                 if(axe.gameObject.activeSelf)axe.gameObject.SetActive(false);
                 return;

@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f0d0884128558b47ba76c8d4d8da00f, type: 3}
+  m_Name: Field recipes
+  m_EditorClassIdentifier: Assembly-CSharp::RaiseFarm.Forest.RecipeCatalog
+  eraNames:
+  - "\uC6D0\uC2DC \uB18D\uACBD \uC2DC\uB300"
+  - "\uC815\uCC29 \uB18D\uACBD \uC2DC\uB300"
+  supplyNames:
+  - "\uB0A0\uCE74\uB85C\uC6B4 \uB3CC"
+  - "\uB098\uBB34 \uC790\uB8E8"
+  - "\uB369\uAD74"
+  - "\uACE7\uC740 \uAC00\uC9C0"
+  - "\uB0A9\uC791\uD55C \uB3CC"
+  - "\uB9C8\uB978 \uBC15"
+  - "\uCC30\uD759"
+  - "\uAC08\uB300"
+  - "\uC57C\uC0DD \uC0BC"
+  - "\uD070 \uC870\uAC1C\uAECD\uB370\uAE30"
+  entries:
+  - key: 1
+    title: "\uB4A4\uC9C0\uAC1C"
+    purpose: "\uC528\uC557\uC774 \uB4E4\uC5B4\uAC08 \uAD6C\uBA4D\uC744 \uB0C5\uB2C8\uB2E4."
+    method: "\uBC2D\uC744 \uB354 \uB113\uD78C \uB4A4 \uBC14\uC704\uC640 \uBAA8\uB2E5\uBD88\uC5D0\uC11C\n\uAC00\uC9C0\uB97C
+      \uB2E4\uB4EC\uC5B4 \uC644\uC131\uD569\uB2C8\uB2E4."
+    era: 0
+    usableTool: 1
+    main: 03000000
+    extras: 
+  - key: 0
+    title: "\uB3CC\uB3C4\uB07C"
+    purpose: "\uB098\uBB34\uB97C \uBCA0\uC5B4 \uC0C8 \uBC2D\uC744 \uB9C8\uB828\uD569\uB2C8\uB2E4."
+    method: "\uCCAB \uC218\uD655\uC744 \uB9C8\uCE5C \uB4A4 \uBAA8\uB2E5\uBD88\uC5D0\uC11C\n\uB3C4\uAD6C\uB97C
+      \uC644\uC131\uD569\uB2C8\uB2E4."
+    era: 0
+    usableTool: 1
+    main: 00000000
+    extras: 0100000002000000
+  - key: 2
+    title: "\uB3CC\uAD2D\uC774"
+    purpose: "\uD55C \uBC88\uC5D0 \uC138 \uCE78\uC758 \uD759\uC744 \uAC11\uB2C8\uB2E4."
+    method: "\uC88B\uC740 \uC528\uB97C \uC138 \uBC88 \uACE0\uB978 \uB4A4\n\uBAA8\uB2E5\uBD88\uC5D0\uC11C
+      \uC644\uC131\uD569\uB2C8\uB2E4."
+    era: 0
+    usableTool: 1
+    main: 04000000
+    extras: 0100000002000000
+  - key: 3
+    title: "\uBC27\uC904"
+    purpose: "\uC9D0\uC744 \uBB36\uACE0 \uC190\uC7A1\uC774\uB97C \uACE0\uC815\uD569\uB2C8\uB2E4."
+    method: "\uAE34 \uB369\uAD74\uC744 \uC5EC\uB7EC \uAC00\uB2E5\uC73C\uB85C \uB098\uB204\uACE0\n\uD568\uAED8
+      \uAF2C\uC544 \uD55C \uC904\uB85C \uB9CC\uB4ED\uB2C8\uB2E4."
+    era: 0
+    usableTool: 0
+    main: 02000000
+    extras: 
+  - key: 4
+    title: "\uBC14\uAD6C\uB2C8"
+    purpose: "\uD769\uC5B4\uC9C0\uB294 \uB09F\uC54C\uC744 \uBAA8\uC544 \uB461\uB2C8\uB2E4."
+    method: "\uB465\uADFC \uBC14\uB2E5\uBD80\uD130 \uB369\uAD74\uC744 \uC5EE\uC5B4\n\uAC00\uC7A5\uC790\uB9AC\uB97C
+      \uC138\uC6C1\uB2C8\uB2E4."
+    era: 0
+    usableTool: 0
+    main: 02000000
+    extras: 
+  - key: 5
+    title: "\uBB3C\uD1B5"
+    purpose: "\uAC1C\uC6B8\uBB3C\uC744 \uB2F4\uC544 \uB098\uB985\uB2C8\uB2E4."
+    method: "\uC18D\uC774 \uBE48 \uBC15\uC774\uB098 \uC624\uBAA9\uD55C \uC870\uAC1C\uAECD\uB370\uAE30\uC5D0\n\uBB3C\uC744
+      \uB2F4\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    era: 0
+    usableTool: 0
+    main: 0500000009000000
+    extras: 
+  - key: 6
+    title: "\uD1A0\uAE30"
+    purpose: "\uB09F\uC54C\uC744 \uC2B5\uAE30\uC5D0\uC11C \uC9C0\uCF1C \uC90D\uB2C8\uB2E4."
+    method: "\uCC30\uD759\uC73C\uB85C \uADF8\uB987\uC744 \uBE5A\uACE0 \uB9D0\uB9B0
+      \uB4A4\n\uBD88\uC5D0 \uAD6C\uC6CC \uB2E8\uB2E8\uD558\uAC8C \uB9CC\uB4ED\uB2C8\uB2E4."
+    era: 0
+    usableTool: 0
+    main: 06000000
+    extras: 
+  - key: 7
+    title: "\uB3D7\uC790\uB9AC"
+    purpose: "\uCD95\uCD95\uD55C \uD759 \uC704\uC5D0 \uAE54\uACE0 \uC274 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    method: "\uB9D0\uB9B0 \uAC08\uB300\uB97C \uB098\uB780\uD788 \uB193\uACE0\n\uAC00\uB85C\uB85C
+      \uD55C \uC904\uC529 \uC5EE\uC2B5\uB2C8\uB2E4."
+    era: 0
+    usableTool: 0
+    main: 07000000
+    extras: 
+  - key: 8
+    title: "\uC2E4"
+    purpose: "\uC12C\uC720\uB97C \uBAA8\uC544 \uAE38\uAC8C \uC774\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    method: "\uC57C\uC0DD \uC0BC\uC758 \uAECD\uC9C8\uC5D0\uC11C \uAC00\uB294 \uC12C\uC720\uB97C
+      \uBF51\uC544\n\uD55C \uBC29\uD5A5\uC73C\uB85C \uAF2C\uC544 \uC787\uC2B5\uB2C8\uB2E4."
+    era: 0
+    usableTool: 0
+    main: 08000000
+    extras: 
+  - key: 9
+    title: "\uAC08\uB300 \uC9C0\uBD95"
+    purpose: "\uBE57\uBB3C\uC774 \uC6C0\uB9C9 \uBC16\uC73C\uB85C \uD750\uB974\uAC8C
+      \uD569\uB2C8\uB2E4."
+    method: "\uAC08\uB300 \uB2E4\uBC1C\uC744 \uCC98\uB9C8\uBD80\uD130 \uACB9\uCCD0
+      \uC62C\uB824\n\uD2C8\uC744 \uB36E\uC2B5\uB2C8\uB2E4."
+    era: 1
+    usableTool: 0
+    main: 07000000
+    extras: 
+  - key: 10
+    title: "\uCC9C"
+    purpose: "\uBAB8\uC744 \uAC10\uC2F8\uACE0 \uC9D0\uC744 \uC300 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    method: "\uC0BC\uC5D0\uC11C \uC5BB\uC740 \uC2E4\uC744 \uC138\uB85C\uB85C \uD33D\uD33D\uD788
+      \uB2F9\uAE30\uACE0\n\uAC00\uB85C\uC2E4\uC744 \uC5C7\uAC08\uB824 \uB123\uC5B4
+      \uC9ED\uB2C8\uB2E4."
+    era: 1
+    usableTool: 0
+    main: 08000000
+    extras: 

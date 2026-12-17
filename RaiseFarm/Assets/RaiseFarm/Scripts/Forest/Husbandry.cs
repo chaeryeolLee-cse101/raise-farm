@@ -13,7 +13,7 @@ namespace RaiseFarm.Forest
         {
             if(Task==TaskId.Dig && Rules.Land>3 && Goal.tool==Implement.Hand)
                 Say("이렇게 넓은 땅을 손으로 다 팔 수 있을까?");
-            if(Task==TaskId.Branch)Say("더 편한 방법이 없을까? 곧은 가지로 땅을 찔러 보자.",5);
+            if(Task==TaskId.Branch && !Book.Knows(RecipeKey.Dibble))Say("매번 손으로 파려니 힘드네.",5);
             if(Task==TaskId.Temper)Say("뾰족해진 끝을 불에 그을려 굳히자.");
             if(Task==TaskId.Select)
             {
@@ -26,7 +26,6 @@ namespace RaiseFarm.Forest
         }
         partial void ToolTarget(ref Vector3 point,ref string label)
         {
-            if(Task==TaskId.Branch){point=rod.position;label="E  장작 옆 곧은 가지 줍기";}
             if(Task==TaskId.Sharpen){point=honing.position+Vector3.up*.2f;label="왼쪽 길게  바위에 끝 갈기";}
             if(Task==TaskId.Temper){point=fire.position;label="왼쪽 길게  불에 끝 굳히기";}
             if(Task==TaskId.Select)
@@ -37,15 +36,11 @@ namespace RaiseFarm.Forest
         }
         partial void ToolAction(bool use,bool press,float dt)
         {
-            if(Task==TaskId.Branch && press)
-            {
-                rod.gameObject.SetActive(false);sound.Play(Sound.Lift);Advance();
-            }
             if(Task==TaskId.Sharpen && use && Hold(dt,2.12f))
             {
                 gathering.Soil(honing.position+Vector3.up*.3f,7);sound.Play(Sound.Hoe);Advance();
             }
-            if(Task==TaskId.Temper && use && Hold(dt,1.65f))
+            if(Task==TaskId.Temper && use && Hold(dt,1.65f) && Book.TryCraft(RecipeKey.Dibble))
             {
                 Unlocked=2;Say("뒤지개가 완성됐다. 한 번에 푹 찔러 보자.");
                 sound.Play(Sound.Pull);Advance();
@@ -63,9 +58,9 @@ namespace RaiseFarm.Forest
             FinaleTick(dt);
             bool making=Task==TaskId.Sharpen || Task==TaskId.Temper;
             bool stick=Equipped==Implement.Stick || making;
-            bool show=stick || Equipped==Implement.Hoe;
+            bool show=!Reaching && (stick || Equipped==Implement.Hoe);
             if(hoe)hoe.gameObject.SetActive(!stick && show && !axe.Grip.Held && !Ending);
-            dibble.gameObject.SetActive(stick && !axe.Grip.Held && !Ending);
+            dibble.gameObject.SetActive(stick && show && !axe.Grip.Held && !Ending);
             sleeve.gameObject.SetActive(show && !Ending && !axe.Grip.Held);
             if(!show || Ending)return;
             var t=stick?dibble:hoe;
