@@ -6,14 +6,14 @@
 | 도구 점검 | 통과 | dda2e7c initial.png, single.json, import.txt |
 | Tripo 연결·모델 교체 | 막힘 | Evidence/tripo_plan.md |
 | 한 번에 돌리는 검증 | 통과 | dda2e7c Verify.ps1, Evidence/test_results/foundation.json |
-| 봇 | 하는 중 | cropProof 재생 입력 0회, 백그라운드 원인 진단 |
+| 봇 | 통과 | 6d34a5b pilot1, f2a1c13 SameInputBotReplaysAndMatchesNormalSpeed, PilotOnlyUsesTemporaryFocusSettingsAndRestores · pilotRestore2.json |
 | 기준선 | 통과 | c3fe5ea BaselineProof.MeasuredDaysAndSevenViews, baselineLocal.json, Evidence/baseline.md |
 | 저장과 이어하기 | 통과 | a82dc91 FullSceneArchiveEra0~6, ArchiveCases, Evidence/archive · archive1.json |
-| 시대마다 다른 농사 | 하는 중 | 청동기 수확부터 실제 사용 횟수 재검증 |
-| 전투에 선택지 | 안 함 | 재검사 통과 취소 · 첫 실전에서 받아치기 0 |
+| 시대마다 다른 농사 | 통과 | c292a2c farm1, f2a1c13 EachAgeCropPlantedAndReapedInOneCampaign · pilotRestore2.json · farming.md, usage.csv |
+| 전투에 선택지 | 하는 중 | 첫 판과 농사 재검사 판에서 받아치기 미사용. 거리·방향 관찰 후 새 입력 경로로 재검사. |
 | 수확이 선택으로 이어짐 | 통과 | 4506027 Reward00~17ChangesAnAction, ThreeOptionsSaveAndRepeat, NoBranchDominatesBoth, Evidence/rewards.md · gifts2.json |
 | 시대가 바뀌면 세상이 바뀜 | 통과 | 8566098 EvolutionStopsTimeIsSkippableAndListsUnlocks 등 3건, Evidence/eras/diff.md · epoch3.json |
-| 미래 시대 이후의 목표 | 안 함 | cropProof 시작 화면에 멈춤. 입력 복구 후 재검증 |
+| 미래 시대 이후의 목표 | 통과 | 12128f9 ending1, f2a1c13 TrueCampaignFromTitleToLastRaid · pilotRestore2.json 및 PlayMode.xml |
 | 처음 하는 사람도 헤매지 않음 | 통과 | 7c56f77 LessonsFollowWorkOnlyThenRetire 등 5건 · Evidence/ui/sizes.csv와 14장, ending.png · welcome.json |
 | 안 죽고 잘 돈다 | 통과 | 90eaf27 EveryReferenceAndShaderSurvivesAllAges, ThirtyDaysBothWithAndWithoutTenReloads, WindowsReleaseRunsTwoMinutesAtFullHD · Evidence/build.md, Builds/Windows/RaiseFarm.exe · endurance.json |
 | 겉모습과 움직임 | 통과 | 0e4555b TravelMatchesPlantedFeetAtWalkFlankAndRun, NoBindPoseTurnSnapsOrMissingHitAndFall · Evidence/looks/inspection.md · motion.json |
@@ -69,3 +69,4 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 12:12 | 재검사 4·5 | 쇠촉·회전·도전 과제·통계·날씨 각각 한 줄만 바꿨을 때 지정한 검사 1개만 실패, 68개 성공. 5회 모두 바이트 복원. XML과 JSON 각 69개, 건너뛰기 0개. 시작 대비 git blob 및 SHA-256 일치. 9.6에 따라 농사부터 재검사.
 12:19 | 농사 재검증 도중 회귀 | cropProof 68/70, 농사 일곱 시대는 통과했지만 SameInputBotReplaysAndMatchesNormalSpeed와 TrueCampaignFromTitleToLastRaid에서 입력 0. Unity foreground false, editor focus도 OS가 거절. 가상 장치 연결 중 메모리에서만 백그라운드 이벤트를 허용하고 원복하기로 함. 수치 변경 없음. 두 번째 실전도 막기·받아치기 0, 다음 전투 검증 전 관찰.
 12:21 | 봇 두 번째 실패 | pilotRestore 56/71. InputManager.settings가 HideAndDontSave 상태의 원본을 즉시 삭제해 다음 연결부터 MissingReferenceException. 마지막 방법으로 소유권을 바꾸는 동안만 임시 원본을 보존하고 마친 뒤 참조와 표시 플래그 모두 비교.
+12:24 | 봇·농사 재검증 | 71/71 f2a1c13. 포커스 없는 편집기에서도 일반과 가속 각 10알·7입력, 임시 설정 원복. 새 엔딩 2일 661알 149입력. 농사 재생에서 나무 1그루와 시대별 파종→수확 모두 관측. 다음 전투.

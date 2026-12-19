@@ -166,44 +166,58 @@ try{
             else if(w.SnaresPlaced==0 && s.Food>=s.BuildCost(true))bot.TestKey=Key.X;
         }
         if(s.Dark && !didDodge && s.Remaining<37 && !w.Calm){bot.TestKey=Key.LeftCtrl;didDodge=true;}
-        if(s.Dark && !w.Calm && s.Day<=2 && guards.Add(s.Day) && (w.Parries==0 || !count.ContainsKey("guard.covered"))){
-            // Before attacking, meet the first animal, hold LT through a blow,
-            // then release it until just before the next announced strike.
+        if(s.Dark && !w.Calm && guards.Add(s.Day) &&
+            (w.Parries==0 || !count.ContainsKey("guard.covered") || heard[13]==0)){
+            // Walk toward the attacker, as in the Full pilot. A short, timed
+            // press follows the held guard. Keep the same mouse sensitivity.
             bot.TestKey=Key.None;
-            bot.Disconnect();bot.Connect("Idle",423);bot.ConnectPad();
-            Time.captureDeltaTime=.05f;Time.timeScale=1;
+            bot.Disconnect();bot.Connect("Idle",423);
+            Time.captureDeltaTime=1f/60;Time.timeScale=3;
             double entered=Time.timeAsDouble;
             var swing=typeof(Raider).GetField("wind",BindingFlags.Instance|BindingFlags.NonPublic);
-            bool held=count.ContainsKey("guard.covered");
-            bool injured=false;
-            while(s.Dark && Time.timeAsDouble-entered<13 && (!held || w.Parries==0 || !injured)){
-                Raider nearest=null;float distance=float.MaxValue;
-                foreach(var candidate in w.Enemies){
-                    if(!candidate || candidate.Dead || !candidate.gameObject.activeInHierarchy)continue;
-                    var xy=candidate.transform.position-w.transform.position;xy.y=0;
-                    if(xy.magnitude>=distance)continue;
-                    nearest=candidate;distance=xy.magnitude;
+            var aimed=typeof(Raider).GetField("aimingAtPlayer",BindingFlags.Instance|BindingFlags.NonPublic);
+            bool held=count.ContainsKey("guard.covered"),injured=heard[13]>0;
+            Vector2 mouseDelta=Vector2.zero;
+            void Aim(){
+                if(InputState.currentUpdateType==InputUpdateType.Dynamic)
+                    InputSystem.QueueDeltaStateEvent(FarmPilot.Pointer.delta,mouseDelta);
+            }
+            InputSystem.onBeforeUpdate+=Aim;
+            try{
+                while(s.Dark && Time.timeAsDouble-entered<17 && (!held || w.Parries==0 || !injured)){
+                    Raider target=null;float best=float.MaxValue;
+                    foreach(var a in w.Enemies){
+                        if(!a || a.Dead || !a.gameObject.activeInHierarchy)continue;
+                        var diff=a.transform.position-body.position;diff.y=0;
+                        float cost=diff.magnitude;
+                        if((bool)aimed.GetValue(a) && (float)swing.GetValue(a)>0)cost-=8;
+                        if(cost>=best)continue;
+                        target=a;best=cost;
+                    }
+                    mouseDelta=Vector2.zero;bot.TestKey=Key.None;bot.HoldBlock=false;
+                    if(target){
+                        var diff=target.transform.position-body.position;diff.y=0;
+                        var wanted=Quaternion.LookRotation(target.Aim-w.Eye.position).eulerAngles;var now=w.Eye.eulerAngles;
+                        var degrees=new Vector2(Mathf.DeltaAngle(now.y,wanted.y),Mathf.DeltaAngle(wanted.x,now.x));
+                        mouseDelta=Vector2.ClampMagnitude(degrees,19.5f)/(.093f*w.J.Player.Sensitivity);
+                        if(Mathf.Abs(degrees.x)<25)bot.TestKey=diff.magnitude>1.39f?Key.W:diff.magnitude<.77f?Key.S:Key.None;
+                        float tell=(float)swing.GetValue(target);
+                        bot.HoldBlock=!held || (w.Parries==0 && tell>0 && tell<=.135f);
+                    }
+                    int health=s.Health,parries=w.Parries;
+                    await Frame();
+                    if(s.Health==health-2 && w.Blocking){
+                        held=true;Add("guard.covered");Log("block");
+                    }
+                    if(w.Parries>parries)Log("parry");
+                    if(s.Health<health-2){injured=true;Log("hurt");}
                 }
-                var frame=new GamepadState();
-                if(nearest){
-                    var wanted=Quaternion.LookRotation(nearest.Aim-w.Eye.position).eulerAngles;var now=w.Eye.eulerAngles;
-                    var aim=new Vector2(Mathf.DeltaAngle(now.y,wanted.y),Mathf.DeltaAngle(wanted.x,now.x));
-                    frame.rightStick=Vector2.ClampMagnitude(aim*.12f,1);
-                    if(distance>1.22f && Mathf.Abs(aim.x)<32)frame.leftStick=Vector2.up;
-                    float tell=(float)swing.GetValue(nearest);
-                    if(!held || (w.Parries==0 && tell>0 && tell<=.135f))frame.leftTrigger=1;
-                }
-                bot.PadState=frame;
-                int health=s.Health,parries=w.Parries;
-                await Frame();
-                if(s.Health==health-2 && w.Blocking){
-                    held=true;Add("guard.covered");Log("block");
-                }
-                if(w.Parries>parries)Log("parry");
-                if(s.Health<health-2){injured=true;Log("hurt");}
+            }finally{
+                InputSystem.onBeforeUpdate-=Aim;
+                bot.HoldBlock=false;bot.TestKey=Key.None;
             }
             bot.Disconnect();bot.Connect("Full",423);
-            Time.captureDeltaTime=1f/80;Time.timeScale=8;
+            Time.captureDeltaTime=1f/80;if(!w.Gifts && !w.EndScreen)Time.timeScale=8;
         }
         int before=0;var water=w.J.WaterLeft;
         if(s.Weather==FieldWeather.Drizzle && s.AgeIndex==0)
