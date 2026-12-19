@@ -101,6 +101,7 @@ namespace RaiseFarm.Forest
         }
         void ShowDefences()
         {
+            FitDefences();
             for(int i=0;i<4;i++){
                 walls[i].SetActive(State.wall[i]>0);
                 stakes[i].SetActive(State.trap[i]>0);

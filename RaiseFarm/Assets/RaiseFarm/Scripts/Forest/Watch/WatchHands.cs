@@ -64,7 +64,7 @@ namespace RaiseFarm.Forest
             if(w.Armed)
             {
                 task=TaskId.Craft;
-                w.CombatPose(dt,use,active && mouse.rightButton.isPressed);
+                if(w.Freeze<=0)w.CombatPose(dt,use,active && mouse.rightButton.isPressed);
                 text=w.Info;
                 Near=Facing=w.Sighted;
             }

@@ -16,11 +16,16 @@ namespace RaiseFarm.Forest
         readonly List<int> all=new();
         readonly int[] offsets={-1,1,width,-width};
         Vector3 center;
+        int reachable;
+        Collider player;
+        Transform house;
+        readonly RaycastHit[] sweep=new RaycastHit[12];
         public int Count=>all.Count;
         public Vector3 Point(int cell)=>center+new Vector3(cell%width-mid,0,cell/width-mid)*step;
         public int Next(int cell)=>toward[cell];
         public void Map(Transform depot,Collider body)
         {
+            player=body;house=depot;
             center=depot.position;center.y=0;
             System.Array.Fill(toward,-1);
             all.Clear();foreach(var sector in edges)sector.Clear();
@@ -47,7 +52,29 @@ namespace RaiseFarm.Forest
                     all.Add(cell);edges[FarmWatch.Bearing(p-center)].Add(cell);
                 }
             }
+            reachable=count;
             if(all.Count==0 && count>1)all.Add(queue[count-1]);
+        }
+        public bool Passable(Vector3 from,Vector3 to)
+        {
+            Vector3 move=to-from;move.y=0;
+            if(move.sqrMagnitude<.00001f)return true;
+            int n=Physics.CapsuleCastNonAlloc(from+Vector3.up*.48f,from+Vector3.up*1.34f,.245f,
+                move.normalized,sweep,move.magnitude,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+            for(int i=0;i<n;i++){
+                var c=sweep[i].collider;
+                if(c && c!=player && c.transform!=house && !(c is MeshCollider && c.bounds.size.x>28))return false;
+            }
+            return true;
+        }
+        public int Closest(Vector3 at)
+        {
+            int result=origin;float d=float.MaxValue;
+            for(int i=0;i<reachable;i++){
+                float sq=(at-Point(queue[i])).sqrMagnitude;
+                if(sq<d && sq<4 && Passable(at,Point(queue[i]))){result=queue[i];d=sq;}
+            }
+            return result;
         }
         public int Spawn(int seed,int direction)
         {

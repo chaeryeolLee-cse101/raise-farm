@@ -1,0 +1,16 @@
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:34:15)
+Palisade0 5022 verts 4356 tris
+Snare0 3382 verts 2376 tris
+Palisade1 5022 verts 4356 tris
+Snare1 3382 verts 2376 tris
+Palisade2 2574 verts 2484 tris
+Snare2 3382 verts 2376 tris
+Palisade3 4158 verts 3060 tris
+Snare3 3382 verts 2376 tris
+Palisade4 4590 verts 3276 tris
+Snare4 3694 verts 2760 tris
+Palisade5 5976 verts 3744 tris
+Snare5 3694 verts 2760 tris
+Palisade6 6192 verts 3852 tris
+Snare6 3694 verts 2760 tris
+Info: Saved as "Annex.blend"

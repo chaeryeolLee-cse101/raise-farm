@@ -43,7 +43,7 @@ def tex():
     grain=save('RivenGrain',timber,mottled,fiber)
     save('RivenNormal',.5+.73*(np.roll(height,1,1)-np.roll(height,-1,1)),.5+.55*(np.roll(height,1,0)-np.roll(height,-1,0)),x*0+.97)
     return grain
-texture=tex()
+texture=None if '--annex' in sys.argv else tex()
 X=V((1,0,0));Y=V((0,1,0));Z=V((0,0,1));O=V((0,0,0))
 def xyz(v):return V((v[0],v[2],v[1]))
 def rgb(c):
@@ -190,6 +190,19 @@ b=nt.nodes.new('ShaderNodeTexImage');b.image=texture;b.location=(-720,-40)
 mixnode=nt.nodes.new('ShaderNodeMixRGB');mixnode.blend_type='MULTIPLY';mixnode.inputs[0].default_value=.41;mixnode.location=(-270,190)
 grey=nt.nodes.new('ShaderNodeRGBToBW');grey.location=(-400,-90)
 nt.links.new(b.outputs[0],grey.inputs[0]);nt.links.new(grey.outputs[0],mixnode.inputs[2]);nt.links.new(a.outputs[0],mixnode.inputs[1]);nt.links.new(mixnode.outputs[0],bsdf.inputs['Base Color'])
+if '--annex' in sys.argv:
+    import runpy
+    build_extra=runpy.run_path(str(Path(__file__).with_name('annex.py')))['build']
+    build_extra(globals(),sys.argv[sys.argv.index('--annex')+1])
+    with (out/'Annex.meshpack').open('wb') as f:
+        f.write(struct.pack('<i',len(parts)))
+        for title,count,data,ix in parts:
+            f.write(title.encode('ascii').ljust(40,b'\0'))
+            f.write(struct.pack('<ii',count,len(ix)));f.write(data);f.write(np.array(ix,dtype='<i4').tobytes())
+    print('\n'.join(result))
+    bpy.context.preferences.filepaths.save_version=0
+    bpy.ops.wm.save_as_mainfile(filepath=str(out/'Annex.blend'),compress=True)
+    raise SystemExit(0)
 # Raised timber crib. Leave the centre open so the stored food is seen from the path.
 begin('Granary 0')
 for x in [-1,1]:

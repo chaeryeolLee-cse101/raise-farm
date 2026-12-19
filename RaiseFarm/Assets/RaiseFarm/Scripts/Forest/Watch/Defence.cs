@@ -14,13 +14,14 @@ namespace RaiseFarm.Forest
         public bool Blocking {get;private set;}
         public Raider Mark {get;private set;}
         public bool Sighted=>Mark!=null && !Mark.Dead;
-        public bool Cleared=>Spawned==State.Wave && State.Kills==Spawned;
+        public bool Cleared=>Spawned==State.Wave && Resolved==Spawned;
         public float Cross {get;private set;}
         float spawnAt,shotAt,strike=-1,damageAt;
         bool delivered;
         AudioSource speaker;
         AudioClip whoosh,hit,danger,volley;
-        LineRenderer trail;
+        LineRenderer trail,incoming;
+        float incomingUntil;
         Transform muzzle;
         float traceLife;
         public int EnRoute=>State.Wave-State.Kills;
@@ -36,6 +37,10 @@ namespace RaiseFarm.Forest
             trail.positionCount=2;trail.startWidth=.013f;trail.endWidth=.004f;
             trail.sharedMaterial=data.tracer;trail.enabled=false;
             trail.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            incoming=new GameObject("Incoming shot").AddComponent<LineRenderer>();
+            incoming.positionCount=2;incoming.startWidth=.024f;incoming.endWidth=.008f;
+            incoming.sharedMaterial=data.tracer;incoming.enabled=false;
+            incoming.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             muzzle=weapon.Find("Muzzle");
         }
         static AudioClip Noise(string title,float length,float tone,float hiss,float bend)
@@ -55,11 +60,12 @@ namespace RaiseFarm.Forest
         }
         void DisposeDefence()
         {
+            if(incoming)Destroy(incoming.gameObject);if(trail)Destroy(trail.gameObject);
             if(whoosh)Destroy(whoosh);if(hit)Destroy(hit);if(danger)Destroy(danger);if(volley)Destroy(volley);
         }
         void BeginRaid()
         {
-            Spawned=0;spawnAt=1.2f;damageAt=0;
+            Spawned=Resolved=TimedKills=0;EliminationSeconds=0;spawnAt=1.2f;damageAt=0;
             if(Calm)return;
             paths.Map(depot,J.Player.Body);
             speaker.PlayOneShot(danger,.93f);
@@ -67,9 +73,11 @@ namespace RaiseFarm.Forest
         void EndRaid()
         {
             foreach(var r in pack)if(r)r.gameObject.SetActive(false);
+            incoming.enabled=false;
+            winding=heavy=false;loaded=0;shove=Vector3.zero;
             Mark=null;Blocking=false;strike=-1;trail.enabled=false;muzzle.gameObject.SetActive(false);weapon.gameObject.SetActive(false);
         }
-        void Spawn()
+        internal Raider Spawn()
         {
             int n=Spawned++;
             bool heavy=n==State.Wave-1 || n%4==2;
@@ -82,12 +90,13 @@ namespace RaiseFarm.Forest
                 mob=Instantiate(data.invaders[(int)kind]).GetComponent<Raider>();
                 pack.Add(mob);
             }
-            int cell=paths.Spawn(n+State.Day*5,(State.Day+n*3)%4);
+            int cell=paths.Spawn(n+State.Day*5+RaidSeed,(State.Day+n*3+RaidSeed)%4);
             mob.Wake(RoundToInt(age.life*(heavy?1.29f:1)),
                 age.speed*(heavy?.86f:1)*(State.Event==RaidKind.Mist?1.1f:1),
                 cell,paths.Point(cell));
             mob.transform.rotation=Quaternion.LookRotation((depot.position-mob.transform.position).normalized.sqrMagnitude>.1f?
                 (depot.position-mob.transform.position).normalized:Vector3.forward);
+            return mob;
         }
         static float Flat(Vector3 v)=>Sqrt(v.x*v.x+v.z*v.z);
         bool ClearRay(Vector3 origin,Vector3 dest)
@@ -98,6 +107,7 @@ namespace RaiseFarm.Forest
         void Raid(float dt)
         {
             if(Calm)return;
+            if(incoming.enabled && Time.time>incomingUntil)incoming.enabled=false;
             spawnAt-=dt;
             if(Spawned<State.Wave && spawnAt<=0)
             {
@@ -108,16 +118,16 @@ namespace RaiseFarm.Forest
             {
                 if(!r.gameObject.activeSelf)continue;
                 if(r.Dead){r.Animate(dt,false);continue;}
+                if(Flee(r,dt))continue;
                 Vector3 pos=r.transform.position;
                 var home=depot.position-pos;
                 var player=transform.position-pos;
                 float d=Flat(home),dist=Flat(player);
                 int side=Bearing(-home);
                 bool barricade=State.wall[side]>0;
-                bool shot=r.Flying || r.kind==RaiderKind.Gunner;
+                bool shot=r.Ranged;
                 if(d<2.06f && State.trap[side]>0 && r.stagger<=0){
-                    State.trap[side]--;
-                    Hurt(r,State.Damage*2);r.stagger=1.05f;
+                    Snare(r,side);
                     if(r.Dead)continue;
                 }
                 bool attackPlayer=dist<(shot?4.9f:1.52f) && ClearRay(r.Aim,Eye.position);
@@ -132,20 +142,25 @@ namespace RaiseFarm.Forest
                         if(r.wind<=0)
                         {
                             int power=9+State.AgeIndex*2;
+                            if(shot){
+                                incoming.SetPosition(0,r.Aim);
+                                incoming.SetPosition(1,r.aimingAtPlayer?Eye.position-Vector3.up*.31f:depot.position+Vector3.up*.87f);
+                                incoming.enabled=true;incomingUntil=Time.time+.137f;
+                                speaker.PlayOneShot(volley,.38f);
+                            }
                             if(r.aimingAtPlayer)
                             {
                                 if(dist<(shot?6.2f:1.97f) && Time.time>=damageAt && ClearRay(r.Aim,Eye.position))
                                 {
-                                    bool parry=Blocking && Vector3.Dot(transform.forward,-player.normalized)>.35f;
-                                    State.TakeHit(parry?2:power+3,false);HitFlash=parry?.25f:1;damageAt=Time.time+.48f;
-                                    speaker.PlayOneShot(hit,.66f);
+                                    ReceiveBlow(r,power+3);damageAt=Time.time+.48f;
                                 }
                             }
-                            else if(barricade)State.wall[side]=Max(0,State.wall[side]-power);
-                            else {State.TakeHit(power,true);speaker.PlayOneShot(hit,.36f);}
+                            else if(r.kind==RaiderKind.Scout && !barricade && State.Food>0)Plunder(r);
+                            else HitHome(side,power);
                             r.delay=shot?2.63f:1.65f;
                         }
                     }
+                    else if(!attackPlayer && !attackStore && Flank(r,player,dt,ref face))moving=true;
                     else if(attackPlayer || attackStore)
                     {
                         face=attackPlayer?player:home;
@@ -153,7 +168,10 @@ namespace RaiseFarm.Forest
                     }
                     else
                     {
-                        if(Flat(paths.Point(r.cell)-pos)<.08f)r.cell=paths.Next(r.cell);
+                        if(Flat(paths.Point(r.cell)-pos)<.08f){
+                            if(r.kind==RaiderKind.Scout && r.route.Peek()!=r.cell)r.route.Push(r.cell);
+                            r.cell=paths.Next(r.cell);
+                        }
                         var to=paths.Point(r.cell);
                         face=to-pos;
                         var travel=Vector3.MoveTowards(pos,to,dt*r.pace);
@@ -173,7 +191,7 @@ namespace RaiseFarm.Forest
             enemy.hit=1;enemy.wind=0;enemy.delay=.27f;enemy.stagger=.19f;
             enemy.warning.SetActive(false);
             speaker.PlayOneShot(hit,.75f);Cross=1;
-            if(enemy.Dead)State.Defeat();
+            if(enemy.Dead){State.Defeat();KillRecord(enemy);}
         }
         Raider Closest(float reach,bool ranged)
         {
@@ -200,11 +218,16 @@ namespace RaiseFarm.Forest
             bool spear=age.style==WeaponKind.Spear;
             weapon.gameObject.SetActive(!J.axe.Grip.Held);
             Mark=Closest(age.reach,ranged);
+            BeginTiming(Mark);
+            AimCharge(use,guard,dt);
             Blocking=guard && !use && strike<0;
             Cross=MoveTowards(Cross,0,dt*5);
-            if(use && Time.time>=shotAt && strike<0)
+            if((use || Charge>=1) && Time.time>=shotAt && strike<0)
             {
-                shotAt=Time.time+age.interval;
+                heavy=Charge>=1;
+                if(heavy)Charges++;
+                loaded=0;winding=false;
+                shotAt=Time.time+age.interval+(heavy?.17f:0);
                 strike=0;delivered=false;
                 speaker.PlayOneShot(gun?volley:whoosh,.66f);
             }
@@ -217,7 +240,7 @@ namespace RaiseFarm.Forest
                 if(!delivered && strike>=(gun?.04f:.48f))
                 {
                     delivered=true;
-                    if(Sighted)Hurt(Mark,State.Damage);
+                    if(Sighted)Impact(Mark,State.Damage,heavy);
                     if(ranged)
                     {
                         var end=Eye.position+Eye.forward*age.reach;
@@ -255,8 +278,10 @@ namespace RaiseFarm.Forest
                 p=ranged?new Vector3(.088f,-.16f,.42f):new Vector3(.255f,-.16f,.37f);
                 turn=ranged?Quaternion.Euler(-1,-7,0):Quaternion.Euler(12,-16,59);
             }
+            if(winding){p+=new Vector3(.04f,.065f,-.145f)*Charge;turn*=Quaternion.Euler(-25*Charge,0,13*Charge);}
             weapon.SetLocalPositionAndRotation(p,J.Player.Wrist*turn);
-            Info=Blocking?"정면 방어 중":"왼쪽 길게  "+age.weapon+" 공격     오른쪽  방어";
+            Info=Blocking?"정면 방어 중":winding?"모아치기   "+RoundToInt(Charge*100)+"%":
+                Sighted && Mark.Machine?"약점  ·  몸체 위쪽 조준     Ctrl  피하기":"왼쪽  공격    오른쪽  방어    C 길게  모아치기    "+(DodgeReady>0?"회피 "+DodgeReady.ToString("0.0")+"초":"Ctrl  피하기");
         }
     }
 }

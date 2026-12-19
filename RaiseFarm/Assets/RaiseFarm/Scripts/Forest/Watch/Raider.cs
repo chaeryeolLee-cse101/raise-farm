@@ -12,6 +12,14 @@ namespace RaiseFarm.Forest
         internal int hp,maxHp,cell;
         internal float pace,hit,wind,delay,stagger,stride,down;
         internal bool aimingAtPlayer;
+        internal int flank,carry;
+        internal float flankTime,open,engaged;
+        internal bool retreat;
+        internal readonly System.Collections.Generic.Stack<int> route=new();
+        public bool Machine=>Flying || kind==RaiderKind.Walker;
+        public bool Ranged=>Machine || kind==RaiderKind.Gunner;
+        public bool Shielded=>(kind==RaiderKind.Knight || kind==RaiderKind.Soldier) && open<=0;
+        public Vector3 Weak=>Aim+Vector3.up*(Flying?.275f:.34f);
         public bool Dead=>hp<=0;
         public float Fraction=>hp/(float)maxHp;
         public bool Beast=>kind==RaiderKind.Wolf || kind==RaiderKind.Boar;
@@ -21,6 +29,8 @@ namespace RaiseFarm.Forest
         {
             hp=maxHp=health;cell=route;pace=speed;wind=stagger=hit=down=0;delay=.42f;
             transform.position=pos;transform.localScale=Vector3.one;
+            carry=0;retreat=false;flank=Beast?(route%2==0?-1:1):0;flankTime=open=0;engaged=-1;
+            this.route.Clear();this.route.Push(cell);
             gameObject.SetActive(true);warning.SetActive(false);
             Animate(0,false);
         }
@@ -33,7 +43,7 @@ namespace RaiseFarm.Forest
                 if(down>=.72f)gameObject.SetActive(false);
                 return;
             }
-            delay-=dt;stagger-=dt;hit=MoveTowards(hit,0,dt*4);
+            delay-=dt;stagger-=dt;open-=dt;hit=MoveTowards(hit,0,dt*4);
             if(moving)stride+=dt*pace*(Beast?6.9f:5.3f);
             float step=moving?Sin(stride):0;
             float lunge=wind>0?SmoothStep(0,1,1-wind/.61f):0;

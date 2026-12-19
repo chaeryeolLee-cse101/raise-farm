@@ -30,7 +30,7 @@ namespace RaiseFarm.Forest
         public Transform Eye=>J.Player.Eye.transform;
         public string Info,Message;
         public float MessageUntil,Flash,HitFlash;
-        public int DayYield;
+        public int DayYield,LastHealth,LastHome;
         public float Daylight {get;private set;}
         public string NameOf(int i)=>data.crops[State.cultivar[i]].name;
         public string Forecast=>data.forecasts[(int)State.Event];
@@ -137,6 +137,7 @@ namespace RaiseFarm.Forest
         }
         internal void InputAndTime(float dt,Keyboard keys,bool active)
         {
+            Motion(dt,keys,active);
             Flash=MoveTowards(Flash,0,dt*3.1f);HitFlash=MoveTowards(HitFlash,0,dt*3.2f);
             Side=Bearing(transform.position-depot.position);
             if(active && keys.hKey.wasPressedThisFrame)Help=!Help;
@@ -149,6 +150,8 @@ namespace RaiseFarm.Forest
                 }
                 if(!State.Dark)
                 {
+                    if(keys.zKey.wasPressedThisFrame)Place(false);
+                    if(keys.xKey.wasPressedThisFrame)Place(true);
                     if(keys.digit1Key.wasPressedThisFrame)Modes(0);
                     if(keys.digit2Key.wasPressedThisFrame)Modes(1);
                     if(keys.digit3Key.wasPressedThisFrame)Modes(2);
@@ -183,12 +186,13 @@ namespace RaiseFarm.Forest
                 Notice(Calm?"고요한 밤  ·  오늘은 바람 소리뿐이다.":Forecast+"    "+State.Age.threat+"    저장고를 지키세요.",3.3f);
             }
             Growth();
-            if(State.Dark)Raid(dt);
+            if(State.Dark && Freeze<=0)Raid(dt);
             if(State.Dark && (State.Due || State.Breached || (!Calm && Cleared)))
             {
                 bool lost=State.Breached;
                 bool rest=Calm;
                 int down=State.Kills;
+                LastHealth=State.Health;LastHome=State.Integrity;
                 State.Dawn();EndRaid();
                 Mode=savedMode==1 && J.Rules.Land<9?1:0;
                 Notice(lost?"새벽  ·  저장고에서 "+State.Loss+"알을 잃었다. 땅과 발전 점수는 그대로다.":

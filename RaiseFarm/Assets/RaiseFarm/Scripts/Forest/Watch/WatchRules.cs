@@ -13,7 +13,8 @@ namespace RaiseFarm.Forest
         public int Forge {get;private set;}
         public int Day=>farm.Day;
         public bool Dark {get;private set;}
-        public float Remaining {get;private set;}
+        double secondsLeft;
+        public float Remaining {get=>(float)secondsLeft;private set=>secondsLeft=value;}
         public int Health {get;private set;}
         public int Integrity {get;private set;}
         public int Kills {get;private set;}
@@ -37,7 +38,7 @@ namespace RaiseFarm.Forest
             plan=data;farm=field;farm.Stored=data.startFood;
             Remaining=data.daySeconds;Health=data.playerLife;Integrity=data.baseLife;
         }
-        public void Tick(float dt){Remaining=Math.Max(0,Remaining-dt);}
+        public void Tick(float dt){secondsLeft=Math.Max(0,secondsLeft-dt);}
         public void CallDusk(){if(!Dark)Remaining=Math.Min(Remaining,6);}
         public void BeginNight()
         {

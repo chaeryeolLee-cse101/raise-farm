@@ -28,6 +28,7 @@ namespace RaiseFarm.Forest
         Journey j;
         int goal=-1;
         bool fetching,left,right;
+        float obscured;
         KeyboardState keys;
         MouseState pointer;
         System.Random random;
@@ -153,7 +154,32 @@ namespace RaiseFarm.Forest
                 if(Vector3.Distance(wait,w.Eye.position)>1.38f)Aim(wait,.87f);
                 return;
             }
-            float angle=Aim(best.Aim,s.Age.reach>5?5.4f:1.28f);
+            bool full=Policy==Role.Full;
+            float angle=Aim(full && best.Machine?best.Weak:best.Aim,s.Age.reach>5?5.4f:1.28f);
+            float distance=Vector3.Distance(w.Eye.position,best.Aim);
+            // Step clear of a trunk (or back out of a target's chest) if
+            // holding a straight line has failed to acquire a clear target.
+            obscured=angle<15 && w.Mark!=best && distance<s.Age.reach?obscured+Time.deltaTime:0;
+            if(obscured>.25f || distance<1.4f){
+                keys.Set(Key.W,false);
+                keys.Press(distance<1.4f?Key.S:(preference==1?Key.A:Key.D));
+                if(obscured>1.2f){preference=1-preference;obscured=0;}
+            }
+            if(full){
+                if(best.aimingAtPlayer && best.wind>0 && best.wind<=.18f){
+                    if(best.Ranged && w.DodgeReady<=0)Press(Key.LeftCtrl);
+                    else right=true;
+                    return;
+                }
+                if(distance<s.Age.reach+1.92f){
+                    if(best.Fraction*s.Age.life*1.29f<s.Damage && !best.Shielded)left=angle<10;
+                    else {
+                        if(!keyboard.cKey.isPressed)Presses++;
+                        keys.Press(Key.C);
+                    }
+                }
+                return;
+            }
             right=best.aimingAtPlayer && best.wind>0 && best.wind<.34f;
             left=!right && angle<11 && Vector3.Distance(w.Eye.position,best.Aim)<s.Age.reach;
         }

@@ -35,8 +35,8 @@ namespace RaiseFarm.Forest
             comparison.transform.parent.gameObject.SetActive(false);
             badge.rectTransform.anchoredPosition=new(-200,-120);
             badge.rectTransform.sizeDelta=new(338,43);
-            watchHelp=Plate("Field manual",root,new(0,0),new(828,552),new Color(.023f,.045f,.046f,.968f));
-            how=Caption(watchHelp.transform,Vector2.zero,new(745,511),Milk,25);
+            watchHelp=Plate("Field manual",root,new(0,0),new(870,650),new Color(.023f,.045f,.046f,.968f));
+            how=Caption(watchHelp.transform,Vector2.zero,new(805,610),Milk,25);
             how.alignment=TextAnchor.MiddleLeft;
             how.lineSpacing=1.27f;
             for(int i=0;i<enemyMarks.Length;i++){
@@ -90,8 +90,15 @@ namespace RaiseFarm.Forest
             bool help=w.Help && !bookOpen;
             bool quiet=bookOpen || help;
             watchHelp.gameObject.SetActive(help);
-            lesson.gameObject.SetActive(!quiet && !s.Dark && Time.time<w.TechniqueUntil);
-            if(lesson.gameObject.activeSelf)techText.text=w.Tip;
+            bool learn=Time.time<w.TechniqueUntil;
+            bool tactics=s.Dark && !w.Calm && s.Remaining>d.nightSeconds-7;
+            bool build=!s.Dark && (w.Alert || Vector3.Distance(path.transform.position,w.depot.position)<2.25f ||
+                (s.Day==1 && s.Remaining<97 && s.Remaining>89));
+            lesson.gameObject.SetActive(!quiet && (tactics || !s.Dark && (learn || build)));
+            if(lesson.gameObject.activeSelf){
+                techText.text=tactics?w.DefenceTip:learn?w.Tip:
+                    w.SideName+"    Z 울타리 "+d.fenceCost+"알    X 덫 "+d.trapCost+"알    저장고를 중심으로 설치";
+            }
             if(help)
             {
                 how.text="<color=#FFD394><b>내 농장   /   "+s.Age.name+" 시대</b></color>     H  닫기\n"+
@@ -101,7 +108,9 @@ namespace RaiseFarm.Forest
                 "E  재료 줍기   Tab  수첩과 일시 정지   C  도구 제작\n"+
                 "G  다음 시대   R  무기 강화   F  식사 "+d.mealCost+"알\n"+
                 "수확으로 점수를 모으세요. 낟알을 써도 점수는 남아요.\n"+
-                "N  해질녘으로   3  무기   왼쪽  공격   오른쪽  정면 방어\n"+
+                "저장고 기준 내 방향  Z 울타리 "+d.fenceCost+"알   X 덫 "+d.trapCost+"알\n"+
+                "N 해질녘  3 무기  왼쪽 공격  오른쪽 방어  맞기 직전 받기\n"+
+                "C 길게 방패 깨기   Ctrl 피하기   기계는 위쪽 약점\n"+
                 "밤에는 저장고와 내 몸을 지키세요. 새벽에 회복합니다.\n"+
                 "<color=#BDDCA8>"+w.Forecast+"    "+s.Age.threat+"    "+s.Wave+"기    도움말을 보는 동안에도 시간이 흘러요.</color>";
             }
@@ -162,7 +171,7 @@ namespace RaiseFarm.Forest
                 bool left=Vector3.Dot(cam.transform.right,e.Aim-cam.transform.position)<0;
                 var ui=enemyMarks[n];ui.gameObject.SetActive(true);
                 ui.rectTransform.anchorMin=ui.rectTransform.anchorMax=new Vector2(off?(left?.044f:.956f):p.x,off?.31f+.043f*(left?atLeft++:atRight++):Clamp(p.y,.18f,.8f));
-                enemyText[n].text=(off?(left?"◀ ":"▶ "):"")+(e.wind>0?"위험":RoundToInt(100*e.Fraction)+"%");
+                enemyText[n].text=(off?(left?"◀ ":"▶ "):"")+(e.wind>0?"위험":e.retreat?"도주":e.Shielded?"방패":RoundToInt(100*e.Fraction)+"%");
                 enemyText[n].color=e.wind>0?Color.white:Cinder;
                 ui.color=e.wind>0?new Color(.71f,.16f,.044f,.95f):new Color(.092f,.04f,.026f,.79f);
                 n++;
