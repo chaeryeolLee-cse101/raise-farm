@@ -64,6 +64,12 @@ namespace RaiseFarm.Forest
                 foreach(var suffix in new[]{".L",".R"}){
                     Transform B(string joint)=>Array.Find(bones,b=>b.name==joint+suffix);
                     var hub=B("hand");
+                    if(suffix==".L"){
+                        var index=B("f_index.03").GetChild(0);
+                        var thumb=B("thumb.03").GetChild(0);
+                        float separation=Vector3.Distance(index.position,thumb.position);
+                        RequireMotion(separation>.011f && separation<.026f,"open or crossed support grip "+separation);
+                    }
                     RequireMotion(Vector3.Distance(hub.position,HandSocket+weapon.up*(suffix==".L"?SupportDistance:0))<.105f,"wrist beyond grip");
                     foreach(string joint in new[]{"thumb.02","thumb.03","f_index.03","f_pinky.03"}){
                         float gap=Vector3.Cross(B(joint).position-weapon.position,weapon.up).magnitude;
@@ -97,6 +103,30 @@ namespace RaiseFarm.Forest
                 }
                 RequireMotion(Vector3.Distance(first.position,prev.position)<.0001f &&
                     Quaternion.Angle(first.rotation,prev.rotation)<.1f,kind+" recovery");
+                if(kind==ActionKind.StoneSpear){
+                    var rest=WeaponMotion.Sample(kind,0,false);
+                    RequireMotion(Vector3.Distance(first.position,rest.position)<.0001f &&
+                        Quaternion.Angle(first.rotation,rest.rotation)<.1f,"spear changed pose on target acquisition");
+                    var tip=HandTip(rest);
+                    var loaded=HandTip(WeaponMotion.Sample(kind,.286f,false));
+                    RequireMotion(tip.y<-.09f && loaded.x>.27f && loaded.y>0,"cast obstructs reticle");
+                    Vector3 HandTip(Pose pose)=>pose.position+pose.rotation*Vector3.up*(gear.shape.bounds.max.y+SpearGrip);
+                }
+                if(kind is ActionKind.Sword or ActionKind.Sabre or ActionKind.LongBlade){
+                    // A smooth normalized path can still snap with a short weapon
+                    // period. Compare wrist rotations in actual attack time.
+                    foreach(bool reverse in new[]{false,true}){
+                        Quaternion Wrist(float phase)=>WeaponMotion.Sample(kind,phase,false,reverse).rotation*
+                            Quaternion.Euler(0,WeaponMotion.CutRoll(phase),0);
+                        var wrist=Wrist(0);
+                        int ticks=Mathf.CeilToInt(36*gear.period);
+                        for(int tick=1;tick<=ticks;tick++){
+                            var next=Wrist(Mathf.Min(1,tick/(36*gear.period)));
+                            RequireMotion(Quaternion.Angle(wrist,next)<22,kind+" wrist jump "+tick);
+                            wrist=next;
+                        }
+                    }
+                }
                 if(WeaponMotion.CanLink(kind)){
                     var left=WeaponMotion.Sample(kind,0,false,true);
                     var outwards=WeaponMotion.Sample(kind,.62f,false,true);

@@ -19,7 +19,7 @@ Shader "RaiseFarm/ForagerSkin"
         TEXTURE2D(_SkinGrain); SAMPLER(sampler_SkinGrain);
         float4 _Shaft, _Along;
         float4 _Fingers[20];
-        float _Wet,_Dirt;
+        float _Wet,_Dirt,_BothHands;
         float4 _HearthHour;
         struct In {float3 p:POSITION;float3 n:NORMAL;float2 uv:TEXCOORD0;float2 crease:TEXCOORD2;};
         struct Out {float4 p:SV_POSITION;float3 w:TEXCOORD0;half3 n:TEXCOORD1;float2 uv:TEXCOORD2;float2 crease:TEXCOORD3;half shade:TEXCOORD4;};
@@ -32,7 +32,7 @@ Shader "RaiseFarm/ForagerSkin"
             float occlusion=0;
             [unroll] for(int k=0;k<20;k++)
             {
-                if(k>=10 && _Wet<.01)break;
+                if(k>=10 && _BothHands<.5)break;
                 float3 delta=_Fingers[k].xyz-o.w;
                 float r=_Fingers[k].w;
                 float inv=rsqrt(dot(delta,delta)+.000009);

@@ -146,7 +146,7 @@ namespace RaiseFarm.Forest
             if(moving && !reverseCut && WeaponMotion.CanLink(kind) && use && t>=.58f && strike<.58f)
                 linked=true;
             if(!use || !moving && Time.time>shotAt+.1f)linked=false;
-            linkWeight=linked?(moving?Ease(t,.615f,.953f):1):MoveTowards(linkWeight,0,dt*5);
+            linkWeight=linked?(moving?Ease(t,.6f,.876f):1):MoveTowards(linkWeight,0,dt*5);
             PoseWeapon(kind,t,moving);
 
             if(moving){
@@ -214,17 +214,17 @@ namespace RaiseFarm.Forest
                 if(kind is ActionKind.StoneSpear or ActionKind.Lance or ActionKind.BronzePike){
                     bool cast=kind==ActionKind.StoneSpear && (!thrusting || spent);
                     PalmRoll=cast?-68-81*Ease(phase,.07f,.342f):-68+12*Sin(PI*phase);
-                    SupportDistance=cast?.345f:.345f-.097f*Ease(phase,.27f,.53f)*(1-Ease(phase,.56f,.9f));
+                    SupportDistance=cast?.35f:.35f-.097f*Ease(phase,.27f,.53f)*(1-Ease(phase,.56f,.9f));
                     if(cast){
                         // Unhook the fingertips before pulling the front hand away.
-                        LoosenSupport=Ease(phase,0,.097f);
-                        OpenSupport=Ease(phase,.049f,.226f);
-                        GuideHand=1-Ease(phase,.27f,.441f);
-                        FingerRelease=Ease(phase,.367f,.502f);
-                        FollowThrough=Ease(phase,.433f,.622f);
-                        RelaxHand=Ease(phase,.545f,.911f);
+                        LoosenSupport=Ease(phase,0,.109f);
+                        OpenSupport=Ease(phase,.051f,.253f);
+                        GuideHand=1-Ease(phase,.253f,.408f);
+                        FingerRelease=Ease(phase,.361f,.513f);
+                        FollowThrough=Ease(phase,.429f,.687f);
+                        RelaxHand=Ease(phase,.59f,.933f);
                     }
-                }else PalmRoll=kind==ActionKind.Shield?-8:9-16*Sin(PI*phase);
+                }else PalmRoll=kind==ActionKind.Shield?-8:WeaponMotion.CutRoll(phase);
                 float load=winding?Charge:moving?loadedAtStart*(1-Ease(t,0,.285f)):0;
                 if(load>0){
                     p+=new Vector3(.039f,.047f,-.069f)*load;

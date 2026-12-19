@@ -13,6 +13,7 @@ namespace RaiseFarm.Forest
         {
             internal readonly float t;
             internal readonly Vector3 hand,angles;
+            internal Key(float time,Key source){t=time;hand=source.hand;angles=source.angles;}
             internal Key(float time,float x,float y,float z,float pitch,float yaw,float roll)
             {
                 t=time;hand=new(x,y,z);angles=new(pitch,yaw,roll);
@@ -20,69 +21,102 @@ namespace RaiseFarm.Forest
         }
 
 
+        // The elbow leads the cutting edge out of the right corner. Let the
+        // blade fall past the wrist before the hand recovers below the cut.
+        static readonly Key axeRest=new(0,.235f,-.229f,.47f, 16,-32,-22);
         static readonly Key[] chop={
-            new(0,.235f,-.229f,.47f, 16,-32,-22),
-            new(.145f,.321f,-.154f,.358f, 2,-25,-33),
-            new(.244f,.392f,-.076f,.329f, 1,-10,-42),
-            new(.327f,.404f,-.079f,.365f, 27,-19,-31),
-            new(.44f,.299f,-.153f,.497f, 60,-43,5),
-            new(.552f,.094f,-.171f,.578f, 71,-47,15),
-            new(.676f,-.049f,-.162f,.572f, 69,-46,16),
-            new(.779f,-.003f,-.202f,.527f, 62,-38,12),
-            new(.909f,.184f,-.254f,.456f, 42,-35,1),
-            new(1,.235f,-.229f,.47f, 16,-32,-22)
+            axeRest,
+            new(.115f,.292f,-.198f,.395f, 7,-28,-32),
+            new(.225f,.374f,-.113f,.335f, 6,-16,-37),
+            new(.299f,.409f,-.082f,.353f, 20,-18,-30),
+            new(.370f,.389f,-.131f,.408f, 39,-29,-16),
+            new(Contact,.300f,-.177f,.509f, 58,-41,2),
+            new(.54f,.135f,-.173f,.608f, 75,-50,22),
+            new(.63f,.014f,-.139f,.625f, 76,-52,31),
+            new(.688f,-.005f,-.147f,.587f, 73,-51,30),
+            new(.797f,.066f,-.236f,.488f, 55,-43,14),
+            new(.911f,.204f,-.261f,.445f, 29,-35,-13),
+            new(1,axeRest)
         };
+        // The shortest blade period is 340 ms. Keep the reach in the
+        // forearm and spread the wrist turn across the approach and exit.
+        static readonly Key bladeRest=new(0,.215f,-.244f,.478f, 32,-21,-22);
         static readonly Key[] slash={
-            new(0,.215f,-.244f,.478f, 32,-21,-22),
-            new(.18f,.353f,-.107f,.36f, 23,-9,-37),
-            new(.268f,.342f,-.068f,.416f, 39,-12,-29),
-            new(.44f,.193f,-.122f,.522f, 67,-23,1),
-            new(.61f,-.073f,-.175f,.572f, 80,-36,23),
-            new(.73f,-.052f,-.23f,.521f, 73,-31,20),
-            new(.888f,.138f,-.264f,.461f, 52,-25,-3),
-            new(1,.215f,-.244f,.478f, 32,-21,-22)
+            bladeRest,
+            new(.128f,.301f,-.176f,.392f, 26,-16,-29),
+            new(.211f,.345f,-.128f,.362f, 30,-12,-29),
+            new(.327f,.313f,-.082f,.433f, 46,-15,-21),
+            new(Contact,.202f,-.116f,.567f, 65,-22,-10),
+            new(.544f,.032f,-.154f,.611f, 76,-29,1),
+            new(.642f,-.061f,-.172f,.561f, 75,-34,9),
+            new(.762f,-.009f,-.242f,.465f, 60,-30,-3),
+            new(.903f,.159f,-.264f,.437f, 39,-23,-18),
+            new(1,bladeRest)
         };
+        static readonly Key torchRest=new(0,.226f,-.223f,.455f, 14,-20,-12);
         static readonly Key[] sweep={
-            new(0,.226f,-.223f,.455f, 14,-20,-12),
-            new(.19f,.369f,-.157f,.374f, 16,5,-36),
-            new(.316f,.335f,-.133f,.424f, 33,0,-23),
-            new(.44f,.16f,-.146f,.549f, 59,-20,3),
-            new(.615f,-.162f,-.145f,.576f, 61,-43,19),
-            new(.753f,-.071f,-.225f,.523f, 46,-38,15),
-            new(.9f,.157f,-.278f,.464f, 31,-28,-3),
-            new(1,.226f,-.223f,.455f, 14,-20,-12)
+            torchRest,
+            new(.163f,.329f,-.188f,.377f, 10,-7,-27),
+            new(.261f,.349f,-.123f,.366f, 22,-2,-24),
+            new(.351f,.305f,-.089f,.431f, 41,-10,-14),
+            new(Contact,.194f,-.116f,.552f, 60,-20,0),
+            new(.546f,.008f,-.162f,.606f, 69,-33,16),
+            new(.652f,-.131f,-.204f,.541f, 59,-44,24),
+            new(.757f,-.074f,-.262f,.456f, 47,-38,16),
+            new(.9f,.161f,-.273f,.437f, 23,-27,-5),
+            new(1,torchRest)
         };
-        // The wrist loads below the opposite shoulder on a held attack.
+        // The axe uses a shorter, heavier backhand. The blade and torch
+        // start farther across the body and unwind through a wider arc.
+        static readonly Key[] returnChop={
+            new(0,-.076f,-.235f,.452f, 50,-47,32),
+            new(.161f,-.121f,-.216f,.395f, 40,-54,42),
+            new(.27f,-.110f,-.161f,.423f, 46,-45,39),
+            new(.365f,-.041f,-.126f,.520f, 62,-26,22),
+            new(Contact,.085f,-.122f,.602f, 72,-8,1),
+            new(.558f,.278f,-.142f,.565f, 70,12,-22),
+            new(.679f,.366f,-.204f,.441f, 48,8,-38),
+            new(.843f,.279f,-.248f,.407f, 22,-23,-33),
+            new(1,axeRest)
+        };
         static readonly Key[] returning={
-            new(0,-.128f,-.221f,.43f, 47,-39,27),
-            new(.22f,-.158f,-.144f,.412f, 52,-39,32),
-            new(.33f,-.104f,-.116f,.493f, 63,-25,22),
-            new(.44f,.033f,-.108f,.581f, 72,-2,2),
-            new(.6f,.252f,-.077f,.526f, 58,18,-11),
-            new(.731f,.331f,-.135f,.456f, 36,7,-22),
-            new(1,.221f,-.236f,.461f, 23,-26,-22)
+            new(0,-.095f,-.214f,.449f, 58,-31,10),
+            new(.159f,-.133f,-.167f,.409f, 51,-36,13),
+            new(.265f,-.096f,-.14f,.461f, 56,-28,9),
+            new(Contact,.045f,-.107f,.59f, 72,-8,0),
+            new(.553f,.221f,-.103f,.568f, 69,4,-8),
+            new(.681f,.326f,-.144f,.462f, 53,7,-17),
+            new(.843f,.282f,-.234f,.427f, 36,-10,-24),
+            new(1,bladeRest)
         };
+        // The tip rests below the reticle. Both attacks share the same
+        // starting socket so changing target distance cannot change the grip.
+        static readonly Key spearRest=new(0,.252f,-.337f,.238f, 82.4f,-9,0);
         static readonly Key[] thrust={
-            new(0,.262f,-.267f,.244f, 78,-11,0),
-            new(.217f,.334f,-.213f,.175f, 76,-17,0),
-            new(.311f,.315f,-.171f,.227f, 79,-14,0),
-            new(.44f,.215f,-.124f,.393f, 84,-10,0),
-            new(.538f,.167f,-.087f,.478f, 86,-8,0),
-            new(.737f,.192f,-.191f,.403f, 83,-9,0),
-            new(1,.262f,-.267f,.244f, 78,-11,0)
+            spearRest,
+            new(.151f,.304f,-.274f,.181f, 80,-14,-2),
+            new(.261f,.331f,-.218f,.165f, 76,-16,-4),
+            new(.35f,.292f,-.152f,.262f, 81,-13,-2),
+            new(.44f,.213f,-.122f,.400f, 84,-10,0),
+            new(.542f,.158f,-.089f,.492f, 86,-8,1),
+            new(.671f,.162f,-.142f,.440f, 86,-8,0),
+            new(.851f,.215f,-.309f,.273f, 84,-9,0),
+            new(1,spearRest)
         };
         static readonly Key[] cast={
-            new(0,.262f,-.267f,.244f, 78,-11,0),
-            new(.114f,.31f,-.156f,.213f, 67,-16,0),
-            new(.219f,.315f,.062f,.222f, 70,-17,0),
-            new(.295f,.318f,.148f,.182f, 82,-14,0),
-            new(.348f,.281f,.123f,.303f, 86,-12,0),
+            spearRest,
+            new(.088f,.284f,-.288f,.229f, 82,-8,1),
+            new(.161f,.349f,-.117f,.188f, 83,-3,2),
+            new(.238f,.383f,.055f,.138f, 87,4.5f,1),
+            new(.286f,.389f,.069f,.145f, 87,4.5f,0),
+            new(.321f,.381f,.075f,.167f, 87.5f,4,0),
+            new(.361f,.295f,.068f,.358f, 89,-2,0),
             new(Release,.163f,.006f,.6f, 91,-8,0),
-            new(.485f,.143f,-.028f,.647f, 97,-4,0),
-            new(.617f,.132f,-.007f,.595f, 103,1,0),
-            new(.753f,.117f,-.001f,.556f, 110,5,0),
-            new(.865f,.124f,-.056f,.501f, 116,6,0),
-            new(1,.192f,-.332f,.384f, 96,4,0)
+            new(.485f,.145f,-.027f,.673f, 98,-5,1),
+            new(.605f,.126f,-.014f,.618f, 105,0,2),
+            new(.725f,.123f,-.003f,.559f, 110,5,0),
+            new(.841f,.142f,-.061f,.482f, 115,7,-2),
+            new(1,.212f,-.345f,.363f, 96,4,0)
         };
         static readonly Key[] bash={
             new(0,.254f,-.274f,.441f, 9,-29,-18),
@@ -105,6 +139,7 @@ namespace RaiseFarm.Forest
             return Vector3.LerpUnclamped(b,c,u*u*(3-2*u))+span*u*f*(f*first-u*last);
         }
 
+        internal static float CutRoll(float phase)=>9-16*Sin(PI*phase);
         internal static bool Driven(ActionKind kind)=>kind is ActionKind.Axe or ActionKind.Torch or ActionKind.Sword or
             ActionKind.Sabre or ActionKind.LongBlade or ActionKind.Lance or ActionKind.BronzePike or ActionKind.StoneSpear or ActionKind.Shield;
         internal static bool CanLink(ActionKind kind)=>kind is ActionKind.Axe or ActionKind.Torch or
@@ -119,13 +154,13 @@ namespace RaiseFarm.Forest
                 _=>slash
             };
             var rest=keys[0];
-            if(reverse)keys=returning;
+            if(reverse)keys=kind==ActionKind.Axe?returnChop:returning;
             int i=0;
             while(i<keys.Length-2 && progress>keys[i+1].t)i++;
             var a=keys[Max(0,i-1)];var b=keys[i];var c=keys[i+1];var d=keys[Min(i+2,keys.Length-1)];
             if(reverse){
-                if(c.t==1)c=new(1,rest.hand.x,rest.hand.y,rest.hand.z,rest.angles.x,rest.angles.y,rest.angles.z);
-                if(d.t==1)d=new(1,rest.hand.x,rest.hand.y,rest.hand.z,rest.angles.x,rest.angles.y,rest.angles.z);
+                if(c.t==1)c=new(1,rest);
+                if(d.t==1)d=new(1,rest);
             }
             float u=InverseLerp(b.t,c.t,progress),l=b.t-a.t,s=c.t-b.t,r=d.t-c.t;
             return new Pose(Curve(a.hand,b.hand,c.hand,d.hand,l,s,r,u),

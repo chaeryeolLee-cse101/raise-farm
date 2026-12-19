@@ -16,6 +16,7 @@ namespace RaiseFarm.Forest
         static readonly int GripCenter=Shader.PropertyToID("_Shaft");
         static readonly int GripAxis=Shader.PropertyToID("_Along");
         static readonly int Fingers=Shader.PropertyToID("_Fingers");
+        static readonly int BothHands=Shader.PropertyToID("_BothHands");
         static readonly int Soil=Shader.PropertyToID("_Dirt");
         static readonly int Wet=Shader.PropertyToID("_Wet");
         readonly Vector4[] fingers=new Vector4[20];
@@ -126,7 +127,7 @@ namespace RaiseFarm.Forest
             else
             {
                 if(guide)left.Wrap(eye,watch.HandSocket+weapon.up*watch.SupportDistance,weapon.up,.021f,
-                    shaft:weapon,roll:111,open:watch.LoosenSupport,follow:watch.OpenSupport,spear:true);
+                    shaft:weapon,roll:108,open:watch.LoosenSupport,follow:watch.OpenSupport,spear:true);
                 else if(point)left.Sight(eye,watch.GuideHand);
                 else left.Park(eye);
                 if(bare)
@@ -152,7 +153,9 @@ namespace RaiseFarm.Forest
                     right.Wrap(eye,tool.TransformPoint(0,0,-.013f),tool.forward,.021f,true);
             }
             right.Occluders(fingers,0);
-            if(guide || point || cup || log || paired)left.Occluders(fingers,10);
+            bool showLeft=guide || point || cup || log || paired;
+            if(showLeft)left.Occluders(fingers,10);
+            properties.SetFloat(BothHands,showLeft?1:0);
             properties.SetVectorArray(Fingers,fingers);
             properties.SetFloat(Soil,journey.dirt);
             properties.SetFloat(Wet,cup?(journey.WaterLeft>0?1:.38f):log?.015f:0);
@@ -307,23 +310,26 @@ namespace RaiseFarm.Forest
                 if(shaft)forward=shaft.TransformDirection(Quaternion.Euler(0,roll,0)*Vector3.forward);
                 bool support=shaft && side<0;
                 var palm=Quaternion.LookRotation(forward,Vector3.Cross(support?-axis:axis,forward));
-                var grip=new Vector3(0,-radius-.0125f,.075f);
+                // Bring the supporting palm up to the wood. The rear hand
+                // keeps its deeper socket for the overarm release.
+                var grip=support?new Vector3(0,-radius-.0095f,.068f):new Vector3(0,-radius-.0125f,.075f);
                 var wrist=center-palm*grip;
                 if(open>0){
-                    lighting.SetVector(GripCenter,Vector4.zero);
+                    lighting.SetVector(GripCenter,new Vector4(center.x,center.y,center.z,radius*(1-follow)));
                     var release=support?eye.rotation*SightRotation(1):
-                        eye.rotation*Quaternion.Euler(-52-10*relax,-19-9*relax,3+14*relax);
+                        eye.rotation*Quaternion.Euler(-32-9*relax,-16-12*relax,16+13*relax);
                     palm=Quaternion.Slerp(palm,release,follow);
                     var free=support?eye.TransformPoint(GuideWrist):center+eye.TransformDirection(.034f,-.053f,-.077f);
                     wrist=Vector3.Lerp(wrist,free,follow);
                     if(support){
                         // Drop below the haft before moving sideways into the sighting pose.
-                        wrist+=eye.TransformDirection(.048f,-.105f,-.014f)*(4*follow*(1-follow));
-                        relax=SmoothStep(0,1,InverseLerp(.39f,.99f,follow));
+                        wrist+=eye.TransformDirection(.022f,-.114f,-.018f)*(4*follow*(1-follow));
+                        relax=SmoothStep(0,1,InverseLerp(.26f,.91f,follow));
                     }
                 }
                 Place(eye,wrist,palm);
 
+                if(support && cuff)cuff.position-=cuff.forward*(.021f*(1-follow));
                 if(open>0)center=wrist+palm*grip;
                 // Each phalanx is a chord around the shaft, with a soft pad at
                 // each end. Keep the length of the imported bone exactly intact.
@@ -333,18 +339,23 @@ namespace RaiseFarm.Forest
                     var j=joints[d,k];
                     var offset=Quaternion.Inverse(palm)*(j.bone.position-center);
                     float start=Max(.003f,Sqrt(offset.y*offset.y+offset.z*offset.z));
-                    float pad=.0115f-.00075f*k-.0012f*Max(0,d-2);
+                    float pad=(support?.0102f:.0115f)-.00075f*k-.0012f*Max(0,d-2);
                     float finish=radius+pad;
-                    float dx=(1.5f-d)*.0021f*(support?-1:1);
+                    float dx=(1.5f-d)*(support?-.0012f:.0021f);
                     float length2=j.direction.sqrMagnitude-dx*dx;
                     float theta=Atan2(offset.z,offset.y)+Acos(Clamp((start*start+finish*finish-length2)/(2*start*finish),-.999f,.999f));
                     Aim(d,k,palm,new Vector3(dx,finish*Cos(theta)-offset.y,finish*Sin(theta)-offset.z));
                 }
-                if(spear){
+                if(support){
+                    // Oppose the index finger without crossing its distal joint.
+                    Thumb(palm,new(.022f,-.022f,.003f),new(.002f,-.034f,.013f),
+                        new(-.006f,-.004f,.022f),27);
+                }
+                else if(spear){
                     // Keep the thumb on the outside of the shaft.
                     // The proximal thumb travels tangentially, then folds in.
-                    Thumb(palm,new(-side*.019f,-.024f,.009f),new(side*.008f,-.034f,.010f),
-                        new(side*.012f,-.008f,.019f),-36*side);
+                    Thumb(palm,new(-side*.019f,-.024f,.009f),new(-side*.004f,-.033f,.014f),
+                        new(side*.013f,-.014f,.018f),-21*side);
                 }
                 else Thumb(palm,new(-.019f,-.024f,.002f),new(.012f,-.024f,.018f),
                     new(.021f,-.005f,.013f),-36);
@@ -360,8 +371,8 @@ namespace RaiseFarm.Forest
                 else{
                     for(int d=0;d<4;d++)
                         for(int k=0;k<3;k++){
-                            float bend=(8+d*3+k*(12+2*d)+relax*(9+13*k+2*d))*Deg2Rad;
-                            Aim(d,k,palm,new Vector3((d-1.5f)*(.124f-.049f*relax),-Sin(bend),Cos(bend)));
+                            float bend=(8+d*4+k*(11+2*d)+relax*(7+12*k+3*d))*Deg2Rad;
+                            Aim(d,k,palm,new Vector3((d-1.5f)*(.085f-.034f*relax),-Sin(bend),Cos(bend)));
                         }
                     OpenThumb(palm,SmoothStep(0,1,InverseLerp(.21f,.77f,follow)));
                 }
@@ -375,8 +386,8 @@ namespace RaiseFarm.Forest
 
             // The other hand sights ahead of the throw. Fold the smaller
             // fingers towards the palm as the arm drops clear of the shaft.
-            static readonly Vector3 GuideWrist=new(-.153f,-.203f,.543f);
-            static Quaternion SightRotation(float lift)=>Quaternion.Euler(17-25*lift,29-18*lift,110-68*lift);
+            static readonly Vector3 GuideWrist=new(-.146f,-.295f,.546f);
+            static Quaternion SightRotation(float lift)=>Quaternion.Euler(13-20*lift,20+15*lift,77-29*lift);
             public void Sight(Transform eye,float lift)
             {
                 var at=Vector3.Lerp(new Vector3(-.261f,-.435f,.317f),GuideWrist,lift);
@@ -389,7 +400,7 @@ namespace RaiseFarm.Forest
             {
                 for(int d=0;d<4;d++)
                 for(int k=0;k<3;k++){
-                    float curl=Lerp(d==0?7+7*k:10+3*d+10*k,d==0?12+8*k:28+6*d+29*k,relaxed);
+                    float curl=Lerp(d==0?12+9*k:14+4*d+17*k,d==0?13+9*k:29+6*d+30*k,relaxed);
                     float angle=(curl+14*(1-lift))*Deg2Rad;
                     Aim(d,k,palm,new Vector3((1.5f-d)*.061f,-Sin(angle),Cos(angle)));
                 }

@@ -174,6 +174,11 @@ namespace RaiseFarm.Forest
                         "오늘 밤  "+w.Forecast+"     "+s.Age.threat+"    "+(s.Cost>0?"R  강화 "+s.Cost+"알":"강화 완료")+"    N  해질녘";
                 direction.text=FarmInput.Hints(detail);
                 sign.rectTransform.sizeDelta=new(direction.preferredWidth+58,49);
+                // Leave the lower centre clear for the spear and the return cut.
+                float margin=((RectTransform)root).rect.width*.5f-40;
+                float Inset(Image plate)=>d.Five && w.Armed?Min(0,plate.rectTransform.sizeDelta.x*.5f-margin):0;
+                sign.rectTransform.anchoredPosition=new(Inset(sign),142);
+                prompt.rectTransform.anchoredPosition=new(Inset(prompt),79);
             }
             sign.gameObject.SetActive(!quiet && !focus && direction.text.Length>0);
             prompt.gameObject.SetActive(!quiet && !focus && hint.text.Length>0);
