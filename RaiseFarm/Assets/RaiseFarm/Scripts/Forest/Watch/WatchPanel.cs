@@ -170,7 +170,7 @@ namespace RaiseFarm.Forest
                 if(detail.Length==0 && !s.Dark && w.Armed)detail=(d.Five?w.ToolName:s.Age.weapon)+"  +"+s.Forge+"    공격력 "+(d.Five?Mathf.RoundToInt(w.HandArm.power*(1+.25f*s.Forge)):s.Damage)+"    1  농사    2  개간";
                 if(detail.Length==0 && game.Hints)
                     detail=s.Dark?(w.Calm?"하늘이 밝아질 때까지 쉬어 가자.":s.Age.threat+"    붉은 표식이 공격할 때 정면을 막으세요."):
-                        w.Alert?w.Forecast+"    "+s.Age.threat+"   ·   해가 지면 무기를 듭니다":
+                        w.Alert?w.Forecast+"    "+s.Age.threat+(d.Five?"   ·   3 · 4 · 5  무기 선택":"   ·   해가 지면 무기를 듭니다"):
                         "오늘 밤  "+w.Forecast+"     "+s.Age.threat+"    "+(s.Cost>0?"R  강화 "+s.Cost+"알":"강화 완료")+"    N  해질녘";
                 direction.text=FarmInput.Hints(detail);
                 sign.rectTransform.sizeDelta=new(direction.preferredWidth+58,49);

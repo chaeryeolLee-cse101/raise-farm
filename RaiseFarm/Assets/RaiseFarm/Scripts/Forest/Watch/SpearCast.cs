@@ -20,6 +20,12 @@ namespace RaiseFarm.Forest
         Vector3 impactTip,groundTip,impactAxis;
         bool InFlight=>elapsed<travel || dropTime<dropDuration;
         internal Vector3 HandSocket=>HandArm.kind==ActionKind.StoneSpear?weapon.TransformPoint(0,-SpearGrip,0):weapon.position;
+        internal float RelaxHand {get;private set;}
+        internal bool FrontGrip=>HandArm.kind is ActionKind.StoneSpear or ActionKind.BronzePike or ActionKind.Lance;
+        internal float LoosenSupport {get;private set;}
+        internal float OpenSupport {get;private set;}
+        internal float SupportDistance {get;private set;}
+        internal float GuideHand {get;private set;}
         internal float FollowThrough {get;private set;}
         internal float FingerRelease {get;private set;}
         internal float PalmRoll {get;private set;}
@@ -63,6 +69,24 @@ namespace RaiseFarm.Forest
             travel=Clamp(distance/15f,.105f,.62f);
             initialVelocity=(contact-origin)/travel-Physics.gravity*(travel*.5f);
             SpearLanded=true;weapon.gameObject.SetActive(false);
+        }
+
+        // As the spear leaves the palm its butt still travels between the
+        // fingers. Guide the hidden hand socket along the live shaft for
+        // those first centimetres, then ease back onto the authored path.
+        void GuideRelease()
+        {
+            if(!thrown || elapsed>=.09f || elapsed>=travel)return;
+            var socket=HandSocket;
+            var axis=thrown.up;
+            float behind=projectile.shape.bounds.min.y-Vector3.Dot(socket-thrown.position,axis);
+            float weight=(1-Ease(behind,.055f,.59f))*(1-Ease(elapsed,.042f,.09f));
+            if(weight<=0)return;
+            var offset=Vector3.ProjectOnPlane(thrown.position-socket,axis);
+            var align=Quaternion.FromToRotation(weapon.up,axis);
+            // Camera turns and very close obstacles must not drag the arm.
+            weapon.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.RotateTowards(Quaternion.identity,align,10),weight)*weapon.rotation;
+            weapon.position=socket+Vector3.ClampMagnitude(offset,.066f)*weight+weapon.up*SpearGrip;
         }
 
         void SetSpearTip(Vector3 tip,Vector3 axis)

@@ -33,10 +33,10 @@ namespace RaiseFarm.Forest
         int spawnCursor;
         float elapsedNight;
         void StartInvasion(){
-            spawnCursor=0;elapsedNight=0;ResetArsenal();ResetSites();
+            spawnCursor=0;elapsedNight=0;ResetArsenal(keepSlot:true);ResetSites();
             if(State.ForecastRaid)Notice("낯선 무기를 든 자가 밤에 찾아옵니다.");
         }
-        void AfterInvasion(){ResetArsenal();LeaveTower();}
+        void AfterInvasion(){ResetArsenal(keepSlot:true);LeaveTower();}
         Raider NewFoe(int n)
         {
             var a=State.Craft;

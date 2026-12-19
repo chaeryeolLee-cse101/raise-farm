@@ -294,7 +294,9 @@ namespace RaiseFarm.Forest
         {
             bool visible=Task!=TaskId.Sharpen && Task!=TaskId.Temper && !axe.Grip.Held && !Ending && Equipped==Implement.Hand;
             if(hand.gameObject.activeSelf!=visible)hand.gameObject.SetActive(visible);
-            bool cupped=visible && (Task==TaskId.Fetch || Task==TaskId.Water);
+            bool fieldIdle=watch && watch.data.Five && !working;
+            bool cupped=visible && !fieldIdle && (Task==TaskId.Fetch || Task==TaskId.Water);
+            if(!cupped && water.gameObject.activeSelf)water.gameObject.SetActive(false);
             secondHand.gameObject.SetActive(cupped);
             if(!visible){ready=reach=brush=clench=0;return;}
             bool strip=Task==TaskId.Gather || Task==TaskId.Reap;
@@ -305,7 +307,7 @@ namespace RaiseFarm.Forest
             float close=SmoothStep(0,1,(p-.29f)/.25f);
             float lift=SmoothStep(0,1,(p-.49f)/.38f);
             float draw=SmoothStep(0,1,(p-.78f)/.22f);
-            ready=Lerp(ready,(Near&&Facing || Focus!=null)?1:0,1-Exp(-dt*6));
+            ready=Lerp(ready,!fieldIdle && (Near&&Facing || Focus!=null)?1:0,1-Exp(-dt*6));
             reach=Lerp(reach,to-.44f*lift-.56f*draw,ease);
             clench=Lerp(clench,close-draw,ease);
             brush=Lerp(brush,lift-draw,ease);

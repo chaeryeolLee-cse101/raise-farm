@@ -86,7 +86,9 @@ namespace RaiseFarm.Forest
             bool releasing=!carrying && grasp>0;
             skin.enabled=bare || tool!=null || carrying || releasing;
             if(rightCuff)rightCuff.gameObject.SetActive(skin.enabled);
-            if(leftCuff)leftCuff.gameObject.SetActive(paired || cup || log || (releasing && wasLog));
+            bool guide=weapon && five && watch.FrontGrip && watch.OpenSupport<1;
+            bool point=weapon && five && watch.FrontGrip && watch.GuideHand>0;
+            if(leftCuff)leftCuff.gameObject.SetActive(point || guide || paired || cup || log || (releasing && wasLog));
             if(!skin.enabled)return;
             properties.SetVector(GripCenter,Vector4.zero);
             if(carrying)
@@ -123,7 +125,10 @@ namespace RaiseFarm.Forest
             }
             else
             {
-                left.Park(eye);
+                if(guide)left.Wrap(eye,watch.HandSocket+weapon.up*watch.SupportDistance,weapon.up,.021f,
+                    shaft:weapon,roll:111,open:watch.LoosenSupport,follow:watch.OpenSupport,spear:true);
+                else if(point)left.Sight(eye,watch.GuideHand);
+                else left.Park(eye);
                 if(bare)
                 {
                     right.Free(eye,hand,journey.palmCurl,journey.contactWeight,journey.handRake);
@@ -135,7 +140,7 @@ namespace RaiseFarm.Forest
                     }
                 }
                 else if(weapon && five && watch.DirectedGrip)
-                    right.Wrap(eye,watch.HandSocket,weapon.up,.019f,shaft:weapon,roll:watch.PalmRoll,open:watch.FingerRelease,follow:watch.FollowThrough);
+                    right.Wrap(eye,watch.HandSocket,weapon.up,watch.FrontGrip?.021f:.019f,shaft:weapon,roll:watch.PalmRoll,open:watch.FingerRelease,follow:watch.FollowThrough,relax:watch.RelaxHand,spear:watch.FrontGrip);
                 else if(weapon)right.Wrap(eye,weapon.position,weapon.up,.019f);
                 else if(tool==axe)
                     right.Wrap(eye,tool.TransformPoint(-.018f,.133f,.0056f),tool.up,.014f);
@@ -147,7 +152,7 @@ namespace RaiseFarm.Forest
                     right.Wrap(eye,tool.TransformPoint(0,0,-.013f),tool.forward,.021f,true);
             }
             right.Occluders(fingers,0);
-            if(cup || log || paired)left.Occluders(fingers,10);
+            if(guide || point || cup || log || paired)left.Occluders(fingers,10);
             properties.SetVectorArray(Fingers,fingers);
             properties.SetFloat(Soil,journey.dirt);
             properties.SetFloat(Wet,cup?(journey.WaterLeft>0?1:.38f):log?.015f:0);
@@ -283,7 +288,7 @@ namespace RaiseFarm.Forest
                 Aim(4,2,palm,tipDir,twist);
             }
 
-            public void Wrap(Transform eye,Vector3 center,Vector3 axis,float radius,bool spike=false,bool bough=false,Transform shaft=null,float roll=0,float open=0,float follow=0)
+            public void Wrap(Transform eye,Vector3 center,Vector3 axis,float radius,bool spike=false,bool bough=false,Transform shaft=null,float roll=0,float open=0,float follow=0,float relax=0,bool spear=false)
             {
                 lighting.SetVector(GripCenter,new Vector4(center.x,center.y,center.z,radius));
                 lighting.SetVector(GripAxis,axis);
@@ -300,13 +305,22 @@ namespace RaiseFarm.Forest
                 // A spear can pass directly along the forearm. Its authored
                 // roll remains well-defined even with zero projected length.
                 if(shaft)forward=shaft.TransformDirection(Quaternion.Euler(0,roll,0)*Vector3.forward);
-                var palm=Quaternion.LookRotation(forward,Vector3.Cross(axis,forward));
+                bool support=shaft && side<0;
+                var palm=Quaternion.LookRotation(forward,Vector3.Cross(support?-axis:axis,forward));
                 var grip=new Vector3(0,-radius-.0125f,.075f);
                 var wrist=center-palm*grip;
                 if(open>0){
                     lighting.SetVector(GripCenter,Vector4.zero);
-                    palm=Quaternion.Slerp(palm,eye.rotation*Quaternion.Euler(10,-37,55),follow);
-                    wrist=Vector3.Lerp(wrist,center+eye.TransformDirection(.038f,-.041f,-.07f),follow);
+                    var release=support?eye.rotation*SightRotation(1):
+                        eye.rotation*Quaternion.Euler(-52-10*relax,-19-9*relax,3+14*relax);
+                    palm=Quaternion.Slerp(palm,release,follow);
+                    var free=support?eye.TransformPoint(GuideWrist):center+eye.TransformDirection(.034f,-.053f,-.077f);
+                    wrist=Vector3.Lerp(wrist,free,follow);
+                    if(support){
+                        // Drop below the haft before moving sideways into the sighting pose.
+                        wrist+=eye.TransformDirection(.048f,-.105f,-.014f)*(4*follow*(1-follow));
+                        relax=SmoothStep(0,1,InverseLerp(.39f,.99f,follow));
+                    }
                 }
                 Place(eye,wrist,palm);
 
@@ -321,33 +335,73 @@ namespace RaiseFarm.Forest
                     float start=Max(.003f,Sqrt(offset.y*offset.y+offset.z*offset.z));
                     float pad=.0115f-.00075f*k-.0012f*Max(0,d-2);
                     float finish=radius+pad;
-                    float dx=(1.5f-d)*.0021f;
+                    float dx=(1.5f-d)*.0021f*(support?-1:1);
                     float length2=j.direction.sqrMagnitude-dx*dx;
                     float theta=Atan2(offset.z,offset.y)+Acos(Clamp((start*start+finish*finish-length2)/(2*start*finish),-.999f,.999f));
                     Aim(d,k,palm,new Vector3(dx,finish*Cos(theta)-offset.y,finish*Sin(theta)-offset.z));
                 }
-                Thumb(palm,new(-.019f,-.024f,.002f),new(.012f,-.024f,.018f),
+                if(spear){
+                    // Keep the thumb on the outside of the shaft.
+                    // The proximal thumb travels tangentially, then folds in.
+                    Thumb(palm,new(-side*.019f,-.024f,.009f),new(side*.008f,-.034f,.010f),
+                        new(side*.012f,-.008f,.019f),-36*side);
+                }
+                else Thumb(palm,new(-.019f,-.024f,.002f),new(.012f,-.024f,.018f),
                     new(.021f,-.005f,.013f),-36);
-                if(open>0)Unfurl(palm,open);
+                if(open>0)Unfurl(palm,open,relax,follow);
             }
 
             readonly Quaternion[,] curled=new Quaternion[5,3];
-            void Unfurl(Quaternion palm,float amount)
+            void Unfurl(Quaternion palm,float amount,float relax,float follow)
             {
                 for(int d=0;d<5;d++)
                     for(int k=0;k<3;k++)curled[d,k]=joints[d,k].bone.localRotation;
-                for(int d=0;d<4;d++)
-                    for(int k=0;k<3;k++){
-                        float bend=(6+d*4+k*(10+3*d))*Deg2Rad;
-                        Aim(d,k,palm,new Vector3((d-1.5f)*.121f,-Sin(bend),Cos(bend)));
-                    }
-                Thumb(palm,new(-.67f,-.41f,.68f),new(-.61f,-.33f,.72f),new(-.18f,-.24f,.91f),-12);
+                if(side<0)PointFingers(palm,1,relax);
+                else{
+                    for(int d=0;d<4;d++)
+                        for(int k=0;k<3;k++){
+                            float bend=(8+d*3+k*(12+2*d)+relax*(9+13*k+2*d))*Deg2Rad;
+                            Aim(d,k,palm,new Vector3((d-1.5f)*(.124f-.049f*relax),-Sin(bend),Cos(bend)));
+                        }
+                    OpenThumb(palm,SmoothStep(0,1,InverseLerp(.21f,.77f,follow)));
+                }
                 for(int d=0;d<5;d++)
                     for(int k=0;k<3;k++){
                         var joint=joints[d,k].bone;
                         float u=SmoothStep(0,1,InverseLerp(.044f*(d==4?0:d+1),1,amount));
                         joint.localRotation=Quaternion.Slerp(curled[d,k],joint.localRotation,u);
                     }
+            }
+
+            // The other hand sights ahead of the throw. Fold the smaller
+            // fingers towards the palm as the arm drops clear of the shaft.
+            static readonly Vector3 GuideWrist=new(-.153f,-.203f,.543f);
+            static Quaternion SightRotation(float lift)=>Quaternion.Euler(17-25*lift,29-18*lift,110-68*lift);
+            public void Sight(Transform eye,float lift)
+            {
+                var at=Vector3.Lerp(new Vector3(-.261f,-.435f,.317f),GuideWrist,lift);
+                var palm=eye.rotation*SightRotation(lift);
+                Place(eye,eye.TransformPoint(at),palm);
+                PointFingers(palm,lift);
+            }
+
+            void PointFingers(Quaternion palm,float lift,float relaxed=1)
+            {
+                for(int d=0;d<4;d++)
+                for(int k=0;k<3;k++){
+                    float curl=Lerp(d==0?7+7*k:10+3*d+10*k,d==0?12+8*k:28+6*d+29*k,relaxed);
+                    float angle=(curl+14*(1-lift))*Deg2Rad;
+                    Aim(d,k,palm,new Vector3((1.5f-d)*.061f,-Sin(angle),Cos(angle)));
+                }
+                OpenThumb(palm,relaxed);
+            }
+
+            void OpenThumb(Quaternion palm,float relaxed)
+            {
+                // Abduct the thumb away from the shaft before folding it back in.
+                Thumb(palm,Vector3.Lerp(new(-side*.86f,-.25f,-.30f),new(-side*.70f,-.42f,.65f),relaxed),
+                    Vector3.Lerp(new(-side*.85f,-.31f,-.18f),new(-side*.58f,-.32f,.72f),relaxed),
+                    Vector3.Lerp(new(-side*.91f,-.20f,.24f),new(-side*.18f,-.30f,.92f),relaxed),-15*side);
             }
 
             public void Free(Transform eye,Transform target,float flex,float digging,HandRake stroke)

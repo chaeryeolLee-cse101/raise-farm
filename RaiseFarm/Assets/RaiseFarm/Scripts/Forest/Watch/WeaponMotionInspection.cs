@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace RaiseFarm.Forest
 {
@@ -9,6 +11,70 @@ namespace RaiseFarm.Forest
         static void RequireMotion(bool ok,string detail)
         {
             if(!ok)throw new InvalidOperationException(detail);
+        }
+
+        // Exercise the real input loop. The camera crosses three different
+        // prompts without a click, then the same targets receive a click.
+        public System.Collections.IEnumerator CheckManualEquipment()
+        {
+            var bot=gameObject.AddComponent<FarmPilot>();
+            bot.Connect("Idle",501);
+            bool held=false;
+            void Input(){
+                if(held && InputState.currentUpdateType==InputUpdateType.Dynamic)
+                    InputSystem.QueueStateEvent(FarmPilot.Pointer,new MouseState().WithButton(MouseButton.Left,true));
+            }
+            InputSystem.onBeforeUpdate+=Input;
+            try{
+                NewFarm();Time.captureDeltaTime=1f/36;
+                var r=CaptureFarm();r.water=1;r.lesson=5;
+                r.beds[0].phase=Phase.Ground;r.beds[1].phase=Phase.Buried;r.beds[2].phase=Phase.Ripe;
+                State.Restore(r);J.RestoreClearing(r);SetEra();
+                foreach(int i in new[]{0,2,-1,1}){
+                    Vector3 p=i<0?J.creek.position:J.beds[i].transform.position;
+                    J.Player.Body.enabled=false;transform.position=new Vector3(p.x,0,p.z-1.53f);J.Player.Body.enabled=true;
+                    Physics.SyncTransforms();
+                    J.Player.Face(p+Vector3.up*.17f-Eye.position);
+                    bot.TestKey=Key.W;
+                    for(int f=0;f<8;f++){
+                        yield return null;
+                        RequireMotion(!Armed && !J.secondHand.gameObject.activeInHierarchy &&
+                            !J.water.gameObject.activeInHierarchy && !J.hoe.gameObject.activeInHierarchy,"passive draw "+i);
+                    }
+                    bot.TestKey=Key.None;
+                    var expected=i switch{0=>TaskId.Dig,2=>TaskId.Reap,-1=>TaskId.Fetch,_=>TaskId.Water};
+                    RequireMotion(J.Task==expected,"prompt "+expected+" got "+J.Task);
+                    held=true;
+                    yield return null;yield return null;
+                    bool cup=i==1 || i<0;
+                    RequireMotion(J.secondHand.gameObject.activeInHierarchy==cup &&
+                        J.hoe.gameObject.activeInHierarchy!=cup,"explicit work "+i);
+                    held=false;
+                    yield return null;yield return null;
+                    RequireMotion(!J.secondHand.gameObject.activeSelf && !J.hoe.gameObject.activeSelf && !J.water.gameObject.activeSelf,"released "+i);
+                }
+                State.CallDusk();State.Tick(7);
+                yield return null;yield return null;
+                RequireMotion(State.Dark && !Armed && !Shooting,"automatic draw at dusk");
+                bot.TestKey=Key.Digit4;yield return null;yield return null;
+                RequireMotion(Shooting && SelectedArm==1,"explicit draw at night");
+                bot.TestKey=Key.W;yield return null;yield return null;
+                RequireMotion(Shooting && SelectedArm==1,"walking unequipped weapon");
+                var bones=J.liveHands.GetComponentsInChildren<Transform>(true);
+                foreach(var suffix in new[]{".L",".R"}){
+                    Transform B(string joint)=>Array.Find(bones,b=>b.name==joint+suffix);
+                    var hub=B("hand");
+                    RequireMotion(Vector3.Distance(hub.position,HandSocket+weapon.up*(suffix==".L"?SupportDistance:0))<.105f,"wrist beyond grip");
+                    foreach(string joint in new[]{"thumb.02","thumb.03","f_index.03","f_pinky.03"}){
+                        float gap=Vector3.Cross(B(joint).position-weapon.position,weapon.up).magnitude;
+                        RequireMotion(gap>.025f && gap<.047f,joint+suffix+" off shaft "+gap);
+                    }
+                }
+                State.Tick(99);yield return null;yield return null;
+                RequireMotion(!State.Dark && Armed && SelectedArm==1,"dawn changed slot");
+            }finally{
+                InputSystem.onBeforeUpdate-=Input;bot.Disconnect();Time.captureDeltaTime=0;
+            }
         }
 
         public void CheckGripPaths()
@@ -31,6 +97,14 @@ namespace RaiseFarm.Forest
                 }
                 RequireMotion(Vector3.Distance(first.position,prev.position)<.0001f &&
                     Quaternion.Angle(first.rotation,prev.rotation)<.1f,kind+" recovery");
+                if(WeaponMotion.CanLink(kind)){
+                    var left=WeaponMotion.Sample(kind,0,false,true);
+                    var outwards=WeaponMotion.Sample(kind,.62f,false,true);
+                    var last=WeaponMotion.Sample(kind,1,false,true);
+                    RequireMotion(left.position.x<0 && outwards.position.x>0 &&
+                        Vector3.Distance(last.position,first.position)<.001f &&
+                        Quaternion.Angle(first.rotation,last.rotation)<.1f,kind+" backhand");
+                }
                 RequireMotion(when>.25f && when<.62f,kind+" peak speed "+when);
             }
             RequireMotion(count==9,"arsenal coverage");

@@ -137,7 +137,7 @@ namespace RaiseFarm.Forest
             if(State.Dark && mode!=2)return;
             if(J.axe.Busy || J.Reaching || J.axe.Grip.Held || J.Player.Guided)return;
             if(mode==1 && J.Rules.Land>=9){Notice("아홉 칸이 모두 열렸어요.");return;}
-            if(Mode==2 && mode!=2){trail.enabled=false;strike=-1;Blocking=false;Mark=null;}
+            if(Mode==2 && mode!=2){ReleaseChain();trail.enabled=false;strike=-1;Blocking=false;Mark=null;}
             Mode=mode;
         }
         internal void InputAndTime(float dt,Keyboard keys,bool active)
@@ -188,7 +188,8 @@ namespace RaiseFarm.Forest
             if(!State.Dark && State.Due && !J.axe.Busy && !J.Reaching && !J.Player.Guided)
             {
                 if(J.axe.Grip.Held)J.axe.Grip.Release(false);
-                State.BeginNight();Lesson=5;PlayMotif();SaveNow();savedMode=Mode;Mode=2;
+                State.BeginNight();Lesson=5;PlayMotif();SaveNow();
+                if(!data.Five){savedMode=Mode;Mode=2;}
                 BeginRaid();
                 Notice(Calm?"고요한 밤  ·  오늘은 바람 소리뿐이다.":Forecast+"    "+State.Age.threat+"    저장고를 지키세요.",3.3f);
             }
@@ -201,7 +202,7 @@ namespace RaiseFarm.Forest
                 int down=State.Kills;
                 LastHealth=State.Health;LastHome=State.Integrity;
                 State.Dawn();EndRaid();PlayMotif();
-                Mode=savedMode==1 && J.Rules.Land<9?1:0;
+                if(!data.Five)Mode=savedMode==1 && J.Rules.Land<9?1:0;
                 Notice(lost?"새벽  ·  저장고에서 "+State.Loss+"알을 잃었다. 땅과 발전 점수는 그대로다.":
                     (rest?"평온한 아침":"방어 성공    "+down+"기 저지")+"    어제 수확 "+DayYield+"알",4);
                 DayYield=0;Emit(Chirp.Dawn);Repair();

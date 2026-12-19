@@ -54,7 +54,7 @@ namespace RaiseFarm.Forest
             {
                 working=false;Earthwork(dt);AnimateReach(dt);return;
             }
-            Focus=!w.Armed && !w.Axing?LookForSite():null;
+            Focus=!w.Armed && !w.Axing && !state.Dark?LookForSite():null;
             var eye=Player.Eye.transform;
             Row=-1;Near=Facing=false;
             var task=TaskId.Dig;
@@ -69,6 +69,14 @@ namespace RaiseFarm.Forest
                 if(w.Freeze<=0)w.CombatPose(dt,use,active && FarmInput.Guard);
                 text=w.Info;
                 Near=Facing=w.Sighted;
+            }
+            else if(data.Five && state.Dark)
+            {
+                // Night restricts work without equipping a combat weapon.
+                task=TaskId.Craft;
+                if(w.Axing)implement=Implement.Axe;
+                var kit=state.Craft.kit;
+                text=FarmInput.UsingPad?"방향키 →  무기 들기":"무기 선택    3 "+kit[0].label+"    4 "+kit[1].label+"    5 "+kit[2].label;
             }
             else if(w.Axing)
             {
@@ -148,14 +156,17 @@ namespace RaiseFarm.Forest
             if(data.Five && !w.Armed && !w.Axing && Row>=0 && !axe.Grip.Held)
                 w.FieldAction(task,ref implement,ref seconds,ref text);
             w.Step=new Goal(task,"농장",1,implement);
-            if(Equipped!=implement){Equipped=drawn=implement;equipAge=0;impulse=0;}
-            equipAge+=dt;
             if(job!=Row || readyTask!=(int)task){job=Row;readyTask=(int)task;work=Progress=0;}
             if(axe.Grip.Held)text="E  내려놓기    왼쪽  던지기";
             Action=text;
             bool farm=w.Mode==0 && (Row>=0 || task==TaskId.Fetch);
             working=use && farm && Time.time>=replantAt;
             if(!working && task!=TaskId.Dig)work=Progress=0;
+            // A hint can change as the camera passes another row. Only a
+            // real work stroke should draw its corresponding tool.
+            if(data.Five && w.Mode==0 && !working)implement=Implement.Hand;
+            if(Equipped!=implement){Equipped=drawn=implement;equipAge=0;impulse=0;}
+            equipAge+=dt;
             Shader.SetGlobalVector("_GuideAt",new Vector4(Target.x,Target.y,Target.z,
                 w.Armed || Reaching || working?0:w.Axing?.23f:Row>=0?.075f:.15f));
             w.cultivator.gameObject.SetActive(implement==Implement.Hoe && state.AgeIndex>0);

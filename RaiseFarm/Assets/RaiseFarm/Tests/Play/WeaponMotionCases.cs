@@ -14,6 +14,14 @@ public partial class LiveFarm
         LogAssert.NoUnexpectedReceived();
     }
 
+    [UnityTest] public IEnumerator WalkingAndDuskRespectManualEquipment()
+    {
+        yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/RaiseFarm/Scenes/FiveSeasons.unity",new LoadSceneParameters(LoadSceneMode.Single));
+        yield return null;
+        yield return (IEnumerator)Call(Watch,"CheckManualEquipment");
+        LogAssert.NoUnexpectedReceived();
+    }
+
     [UnityTest] public IEnumerator MeleeGripTravelAndRecovery()=>WeaponCase("CheckGripPaths");
     [UnityTest] public IEnumerator ReplayCannotReplaceAnotherSave()=>WeaponCase("CheckReplayArchive");
     [UnityTest] public IEnumerator WeaponContactsAt30Hz()=>WeaponCase("CheckWeaponContact",30);

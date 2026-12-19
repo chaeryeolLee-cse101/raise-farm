@@ -204,6 +204,10 @@ namespace RaiseFarm.Forest
                 if(Vector3.Distance(wait,w.Eye.position)>1.38f)Aim(wait,.87f);
                 return;
             }
+            if(w.data.Five && !w.Armed){
+                Press(Key.Digit3);
+                return;
+            }
             bool full=Policy==Role.Full;
             if(full && w.data.Five){
                 int slot=IntendedArm(best);

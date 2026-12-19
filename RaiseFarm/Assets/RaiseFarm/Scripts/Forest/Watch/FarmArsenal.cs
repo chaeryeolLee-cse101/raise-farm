@@ -26,7 +26,9 @@ namespace RaiseFarm.Forest
         readonly List<float> flight=new();
 
         bool thrusting,swished,connected;
-        float guardWeight,loadedAtStart;
+        float guardWeight,loadedAtStart,linkWeight;
+        bool linked,reverseCut;
+        void ReleaseChain(){linked=reverseCut=false;linkWeight=0;}
         string SiteHelp=>State.AgeIndex switch{
             0=>"불로 밀어내고 구덩이로 몰아요. 돌창은 E로 회수해요.",
             1=>"방패로 받아치고 달아나는 도둑을 잡으세요. 화살은 E로 회수해요.",
@@ -34,9 +36,11 @@ namespace RaiseFarm.Forest
             3=>"Z로 망루를 짓고 같은 방향에서 다시 Z로 화살을 채워요.",
             _=>"5 낮에 묻기 · 밤에 기폭   Z 대포 3발   R 장전"
         };
-        void ResetArsenal(){
-            LeaveTower();ClearCast();guardWeight=0;
-            shieldCracks=0;shieldBroken=false;SelectedArm=0;Primed=true;Loading=0;ChargesLeft=3;System.Array.Clear(readyAt,0,3);shotAt=0;SpearLanded=false;Quiver=8;
+        void ResetArsenal(bool keepSlot=false){
+            LeaveTower();ClearCast();ReleaseChain();guardWeight=0;
+            shieldCracks=0;shieldBroken=false;
+            if(!keepSlot)SelectedArm=0;
+            Primed=true;Loading=0;ChargesLeft=3;System.Array.Clear(readyAt,0,3);shotAt=0;SpearLanded=false;Quiver=8;
             foreach(var item in loose)if(item)Destroy(item.gameObject);
             loose.Clear();launch.Clear();landing.Clear();flight.Clear();
             loaded=0;winding=false;strike=-1;Blocking=false;
@@ -48,7 +52,7 @@ namespace RaiseFarm.Forest
             Modes(2);
             if(!Armed)return;
             if(slot!=SelectedArm){
-                strike=-1;winding=false;loaded=0;Blocking=false;SelectedArm=slot;
+                strike=-1;winding=false;loaded=0;Blocking=false;ReleaseChain();SelectedArm=slot;
                 shotAt=Max(Time.time+.12f,readyAt[slot]);
             }
             blade.sharedMesh=HandArm.shape;
@@ -117,6 +121,9 @@ namespace RaiseFarm.Forest
             Cross=MoveTowards(Cross,0,dt*5);
             if(gun && FarmInput.Pressed(Key.R))StartReload();
             if(!empty && (!gun || Primed) && (use || Charge>=1) && strike<0 && Time.time>=shotAt){
+                reverseCut=linked && WeaponMotion.CanLink(kind);
+                linked=false;
+                if(reverseCut)linkWeight=0;
                 heavy=Charge>=1 || CounterReady;CounterReady=false;
                 if(heavy)Charges++;
                 loadedAtStart=Charge;swished=connected=false;loaded=0;winding=false;thrusting=isSpear && Sighted && Vector3.Distance(Eye.position,Mark.Aim)<JabReach;
@@ -126,12 +133,20 @@ namespace RaiseFarm.Forest
             bool moving=strike>=0;
             bool throwing=isSpear && !thrusting;
             bool driven=WeaponMotion.Driven(kind);
-            float t=moving?Clamp01(strike+dt/Min(.84f,g.period)):0;
+            // Let the empty arm finish its deceleration during the spear cooldown.
+            float duration=throwing?g.period:Min(.84f,g.period);
+            float t=moving?Clamp01(strike+dt/duration):0;
             float impact=throwing?WeaponMotion.Release:driven?WeaponMotion.Contact:gun?.045f:ranged?.27f:.44f;
             if(moving && driven && !swished && t>=impact-.145f){
                 Emit(Chirp.Attack,whoosh);swished=true;
             }
             guardWeight=MoveTowards(guardWeight,Blocking?1:0,dt*9.5f);
+            // On a continuous attack carry the hand into the next cut.
+            // A released button leaves a short, interruptible return to rest.
+            if(moving && !reverseCut && WeaponMotion.CanLink(kind) && use && t>=.58f && strike<.58f)
+                linked=true;
+            if(!use || !moving && Time.time>shotAt+.1f)linked=false;
+            linkWeight=linked?(moving?Ease(t,.615f,.953f):1):MoveTowards(linkWeight,0,dt*5);
             PoseWeapon(kind,t,moving);
 
             if(moving){
@@ -178,24 +193,36 @@ namespace RaiseFarm.Forest
             var angle=new Vector3(16,-18,-15);
             var turn=Quaternion.Euler(angle);
             float swing=Sin(PI*t);
-            FingerRelease=FollowThrough=0;PalmRoll=0;
+            LoosenSupport=OpenSupport=GuideHand=FingerRelease=FollowThrough=RelaxHand=0;PalmRoll=0;
             if(WeaponMotion.Driven(kind)){
-                var sample=WeaponMotion.Sample(kind,phase,thrusting && moving);
+                var sample=WeaponMotion.Sample(kind,phase,thrusting && moving,reverseCut && moving);
                 p=sample.position;turn=sample.rotation;
                 if(moving && connected){
                     // Contact checks the wrist. Keep some follow-through, then
                     // blend back into the recovery without replaying the cut.
-                    var stop=WeaponMotion.Sample(kind,WeaponMotion.Contact+.036f,thrusting);
-                    float brake=.8f*Ease(t,.46f,.54f)*(1-Ease(t,.6f,.9f));
+                    var stop=WeaponMotion.Sample(kind,WeaponMotion.Contact+.036f,thrusting,reverseCut);
+                    float resistance=kind is ActionKind.Shield or ActionKind.StoneSpear or ActionKind.Lance or ActionKind.BronzePike?.73f:.26f;
+                    float brake=resistance*Ease(t,.454f,.555f)*(1-Ease(t,.59f,.81f));
                     p=Vector3.Lerp(p,stop.position,brake);
                     turn=Quaternion.Slerp(turn,stop.rotation,brake);
                 }
+                if(linkWeight>0){
+                    var next=WeaponMotion.Sample(kind,0,false,true);
+                    p=Vector3.Lerp(p,next.position,linkWeight);
+                    turn=Quaternion.Slerp(turn,next.rotation,linkWeight);
+                }
                 if(kind is ActionKind.StoneSpear or ActionKind.Lance or ActionKind.BronzePike){
                     bool cast=kind==ActionKind.StoneSpear && (!thrusting || spent);
-                    PalmRoll=-118-(cast?31*Ease(phase,.08f,.36f):0);
+                    PalmRoll=cast?-68-81*Ease(phase,.07f,.342f):-68+12*Sin(PI*phase);
+                    SupportDistance=cast?.345f:.345f-.097f*Ease(phase,.27f,.53f)*(1-Ease(phase,.56f,.9f));
                     if(cast){
-                        FingerRelease=Ease(phase,.411f,.607f);
-                        FollowThrough=Ease(phase,.451f,.757f);
+                        // Unhook the fingertips before pulling the front hand away.
+                        LoosenSupport=Ease(phase,0,.097f);
+                        OpenSupport=Ease(phase,.049f,.226f);
+                        GuideHand=1-Ease(phase,.27f,.441f);
+                        FingerRelease=Ease(phase,.367f,.502f);
+                        FollowThrough=Ease(phase,.433f,.622f);
+                        RelaxHand=Ease(phase,.545f,.911f);
                     }
                 }else PalmRoll=kind==ActionKind.Shield?-8:9-16*Sin(PI*phase);
                 float load=winding?Charge:moving?loadedAtStart*(1-Ease(t,0,.285f)):0;
@@ -222,6 +249,7 @@ namespace RaiseFarm.Forest
             turn=J.Player.Wrist*turn;
             if(kind==ActionKind.StoneSpear)p+=turn*Vector3.up*SpearGrip;
             weapon.SetLocalPositionAndRotation(p+J.Player.Sway*.72f,turn);
+            if(spent && moving)GuideRelease();
         }
         static bool Live(Raider r)=>r && r.gameObject.activeSelf && !r.Dead;
         void Repel(Raider r)
