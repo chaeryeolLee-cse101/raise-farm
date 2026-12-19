@@ -10,7 +10,7 @@
 | 기준선 | 통과 | c3fe5ea BaselineProof.MeasuredDaysAndSevenViews, baselineLocal.json, Evidence/baseline.md |
 | 저장과 이어하기 | 통과 | a82dc91 FullSceneArchiveEra0~6, ArchiveCases, Evidence/archive · archive1.json |
 | 시대마다 다른 농사 | 통과 | c292a2c farm1, f2a1c13 EachAgeCropPlantedAndReapedInOneCampaign · pilotRestore2.json · farming.md, usage.csv |
-| 전투에 선택지 | 하는 중 | 첫 판과 농사 재검사 판에서 받아치기 미사용. 거리·방향 관찰 후 새 입력 경로로 재검사. |
+| 전투에 선택지 | 통과 | c149f47 raid3 · 6de06c7 FoughtWithTimedAndHeldGuardInOneCampaign, guardCampaign.json · combat.md, session.csv |
 | 수확이 선택으로 이어짐 | 통과 | 4506027 Reward00~17ChangesAnAction, ThreeOptionsSaveAndRepeat, NoBranchDominatesBoth, Evidence/rewards.md · gifts2.json |
 | 시대가 바뀌면 세상이 바뀜 | 통과 | 8566098 EvolutionStopsTimeIsSkippableAndListsUnlocks 등 3건, Evidence/eras/diff.md · epoch3.json |
 | 미래 시대 이후의 목표 | 통과 | 12128f9 ending1, f2a1c13 TrueCampaignFromTitleToLastRaid · pilotRestore2.json 및 PlayMode.xml |
@@ -18,7 +18,7 @@
 | 안 죽고 잘 돈다 | 통과 | 90eaf27 EveryReferenceAndShaderSurvivesAllAges, ThirtyDaysBothWithAndWithoutTenReloads, WindowsReleaseRunsTwoMinutesAtFullHD · Evidence/build.md, Builds/Windows/RaiseFarm.exe · endurance.json |
 | 겉모습과 움직임 | 통과 | 0e4555b TravelMatchesPlantedFeetAtWalkFlankAndRun, NoBindPoseTurnSnapsOrMissingHitAndFall · Evidence/looks/inspection.md · motion.json |
 | 시대별 농장 풍경 | 통과 | 4e05298 NineBlenderSetsAndNewClearingsEveryAge, PanoramasCoverAllSevenAges, Evidence/eras/yard.md · diff.md · yard.json |
-| 소리 | 안 함 | 재검사 통과 취소 · 첫 실전에서 막기·받아치기 음원 0 |
+| 소리 | 하는 중 | 대습격과 끝없는 밤을 거친 판의 18개 효과음 재생 검증 |
 | 균형 측정표 | 통과 | 3696537 ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent · Evidence/balance.md · rates2.json |
 | 도전 과제 20개 | 통과 | 9c0f056 TwentyAchievementsHaveDistinctRulesNotifyAndPersist · Evidence/ui/medal.png, medals.png · badges.json |
 | 통계 화면 | 통과 | ada0e9b LedgerKeepsThreeTotalsAcrossDaysAndReload · Evidence/ui/ledger.png · ledger2.json |
@@ -70,3 +70,4 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 12:19 | 농사 재검증 도중 회귀 | cropProof 68/70, 농사 일곱 시대는 통과했지만 SameInputBotReplaysAndMatchesNormalSpeed와 TrueCampaignFromTitleToLastRaid에서 입력 0. Unity foreground false, editor focus도 OS가 거절. 가상 장치 연결 중 메모리에서만 백그라운드 이벤트를 허용하고 원복하기로 함. 수치 변경 없음. 두 번째 실전도 막기·받아치기 0, 다음 전투 검증 전 관찰.
 12:21 | 봇 두 번째 실패 | pilotRestore 56/71. InputManager.settings가 HideAndDontSave 상태의 원본을 즉시 삭제해 다음 연결부터 MissingReferenceException. 마지막 방법으로 소유권을 바꾸는 동안만 임시 원본을 보존하고 마친 뒤 참조와 표시 플래그 모두 비교.
 12:24 | 봇·농사 재검증 | 71/71 f2a1c13. 포커스 없는 편집기에서도 일반과 가속 각 10알·7입력, 임시 설정 원복. 새 엔딩 2일 661알 149입력. 농사 재생에서 나무 1그루와 시대별 파종→수확 모두 관측. 다음 전투.
+14:58 | 전투 실전 | 72/72 6de06c7. 가상 패드 시야가 늑대를 따라가지 못해 마우스로 추적. 막기 1, 받아치기 1, 방패 파괴 3. 12:31 검증 완료 뒤 14:57 재개 시 편집기 종료 확인. 동일 버전으로 다시 열고 30초 후 첫 재접속 성공, 오류 0. 다음은 소리.
