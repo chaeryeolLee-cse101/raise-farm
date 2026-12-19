@@ -6,8 +6,8 @@
 | 도구 점검 | 통과 | dda2e7c initial.png, single.json, import.txt |
 | Tripo 연결·모델 교체 | 막힘 | Evidence/tripo_plan.md |
 | 한 번에 돌리는 검증 | 통과 | dda2e7c Verify.ps1, Evidence/test_results/foundation.json |
-| 봇 | 하는 중 |  |
-| 기준선 | 안 함 |  |
+| 봇 | 통과 | 6d34a5b SameInputBotReplaysAndMatchesNormalSpeed pilot1.json · replay.csv |
+| 기준선 | 하는 중 |  |
 | 저장과 이어하기 | 안 함 |  |
 | 시대마다 다른 농사 | 안 함 |  |
 | 전투에 선택지 | 안 함 |  |
@@ -35,3 +35,5 @@
 09:11 | 되돌릴 지점 | 변경 전 컴파일 오류 0, WatchChecks 123/123, WoodlandProps 121개 이상 0 | b3255fe | 도구와 검증
 09:14 | 도구·검증 | FBX 로컬 단위와 배율 대신 실제 렌더러 크기로 1m·12면을 확인하고 상자를 삭제. TestRunner 중복 참조 제거 후 실제 장면을 여는 검사 포함 3/3. Tripo 무료 잔액 조회 수단 없음. 유료 가능성 있는 대체 생성은 배제.
 09:15 | 도구·검증 | dda2e7c | 컴파일 오류 0, 전체 3/3 | 다음은 실제 입력 봇
+09:17 | 봇 | 실제 입력 장치를 가상 키보드·마우스로 대체하고 게임의 이동과 행동 함수는 공유. 순간 이동·수치 직접 대입은 제외 | 6d34a5b 4/4, 12초에 일반·가속 모두 10알 42점, 가속 재현. 오디오 스레드 일시 지연 경고 1개 | 다음은 기준선
+Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 발견했다. 직접 다루는 모든 출력은 프로젝트 안으로 제한한다.

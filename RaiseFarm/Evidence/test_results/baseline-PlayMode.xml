@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 09:20:53Z" end-time="2026-12-19 09:21:16Z" duration="22.2147348">
+  <test-suite type="TestSuite" id="1008" name="RaiseFarm" fullname="RaiseFarm" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 09:20:53Z" end-time="2026-12-19 09:21:16Z" duration="22.214735" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1004" name="RaiseFarm.PlayTests.dll" fullname="C:/UnityProjects/raise-farm/RaiseFarm/Library/ScriptAssemblies/RaiseFarm.PlayTests.dll" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 09:20:53Z" end-time="2026-12-19 09:21:16Z" duration="22.206018" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="14868" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="LiveFarm" fullname="LiveFarm" classname="LiveFarm" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 09:20:53Z" end-time="2026-12-19 09:21:16Z" duration="22.203567" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1002" name="RealFarmLoadsWatchAndSharesField" fullname="LiveFarm.RealFarmLoadsWatchAndSharesField" methodname="RealFarmLoadsWatchAndSharesField" classname="LiveFarm" runstate="Runnable" seed="295431834" result="Passed" start-time="2026-12-19 09:20:53Z" end-time="2026-12-19 09:20:55Z" duration="1.435857" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1003" name="SameInputBotReplaysAndMatchesNormalSpeed" fullname="LiveFarm.SameInputBotReplaysAndMatchesNormalSpeed" methodname="SameInputBotReplaysAndMatchesNormalSpeed" classname="LiveFarm" runstate="Runnable" seed="224092608" result="Passed" start-time="2026-12-19 09:20:55Z" end-time="2026-12-19 09:21:16Z" duration="20.755794" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[replay 0 units=10 presses=7 score=42 elapsed=11.996
+replay 1 units=10 presses=7 score=42 elapsed=1.970
+replay 2 units=10 presses=7 score=42 elapsed=1.976
+replay 3 units=0 presses=0 score=0 elapsed=2.695
+Saving results to: C:\UnityProjects\raise-farm\RaiseFarm\Evidence\test_results\baseline-PlayMode.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

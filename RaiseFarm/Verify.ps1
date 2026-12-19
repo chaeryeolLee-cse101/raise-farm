@@ -28,6 +28,8 @@ if ($compile.compilationFailed -or $compile.failed -or $before.groundTruth.compi
     Save-Result (Read-Unity console get --level warn --tail 80) '-diagnostics'
     throw 'Compilation failed'
 }
+[IO.File]::WriteAllText("$PSScriptRoot/Temp/raise-farm-verify.txt",$Run)
+try {
 $job=Read-Unity test run --mode all --async-tests true --timeout 2100
 $id=$job.operation.id
 if(!$id){throw 'Unity did not start tests'}
@@ -40,6 +42,9 @@ do {
 } while($result.status -eq 'running')
 $all=Read-Unity test status --id $id --detail full
 Save-Result $all ''
+} finally {
+    Remove-Item -LiteralPath "$PSScriptRoot/Temp/raise-farm-verify.txt" -ErrorAction SilentlyContinue
+}
 Wait-Ready
 $end=Read-Unity console status
 Save-Result $end.groundTruth '-console'
