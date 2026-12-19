@@ -60,6 +60,12 @@ namespace RaiseFarm.Forest
                 }
                 RefreshCrop(i);changed++;
             }
+            if(changed>0 && action==TaskId.Reap && State.Has(4)){
+                for(int i=0;i<s.farm.Land;i++){
+                    if(s.farm.rows[i].Phase!=Phase.Ripe || Vector3.Distance(J.beds[row].transform.position,J.beds[i].transform.position)>2.25f)continue;
+                    Pick(i);changed++;break;
+                }
+            }
             return changed;
         }
     }

@@ -27,7 +27,7 @@ namespace RaiseFarm.Forest
         public bool Due=>Remaining<=0;
         public RaidKind Event=>plan.calendar[(Day-1)%plan.calendar.Length];
         public int Wave=>Event==RaidKind.Rest?0:Age.raid+(Event==RaidKind.Siege?3:0);
-        public int Damage=>Age.power+(int)Math.Round(Age.power*Forge*.25);
+        public int Damage=>Age.power+(Has(6)?7:0)+(int)Math.Round(Age.power*Forge*.25);
         public int Cost=>Forge<plan.temperCost.Length?plan.temperCost[Forge]:0;
         public int Food=>farm.Stored;
         public int[] cultivar=new int[9];
@@ -51,7 +51,10 @@ namespace RaiseFarm.Forest
         {
             if(!Dark)return;
             if(baseHit)Integrity=Math.Max(0,Integrity-amount);
-            else Health=Math.Max(0,Health-amount);
+            else {
+                Health=Math.Max(0,Health-(Has(11)?Math.Max(1,amount-3):amount));
+                if(Health>0 && Health<=24 && Has(10))Heal();
+            }
         }
         public bool Breached=>Integrity==0 || Health==0;
         public void Dawn()
@@ -87,9 +90,10 @@ namespace RaiseFarm.Forest
         public bool Harvest(int row)
         {
             if(Dark || row<0 || row>=farm.Land || farm.rows[row].Phase!=Phase.Ripe)return false;
-            var crop=plan.crops[cultivar[row]];
-            farm.rows[row].Clear();farm.Stored+=crop.goods;farm.Harvested+=crop.goods;
-            Score+=crop.points;Total+=crop.points;return true;
+            int goods=NextYield(row),points=PointsFor(row);
+            farm.rows[row].Clear();if(Has(1))farm.rows[row].Dig();
+            farm.Stored+=goods;farm.Harvested+=goods;
+            Reaped++;Score+=points;Total+=points;return true;
         }
     }
 }

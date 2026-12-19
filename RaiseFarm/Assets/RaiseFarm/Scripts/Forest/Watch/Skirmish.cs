@@ -34,8 +34,9 @@ namespace RaiseFarm.Forest
         {
             if(side<0||side>3||State.Dark)return false;
             var list=trap?State.trap:State.wall;
-            if(list[side]>0 || !State.Spend(trap?data.trapCost:data.fenceCost))return false;
-            list[side]=trap?1:48+4*State.AgeIndex;
+            if(list[side]>0 || !State.Spend(State.BuildCost(trap)))return false;
+            list[side]=trap?(State.Has(13)?2:1):WallLife;
+            if(!trap && State.Has(14) && list[(side+2)%4]==0)list[(side+2)%4]=WallLife;
             if(trap)SnaresPlaced++;else WallsPlaced++;
             J.Chime();ShowDefences();return true;
         }
@@ -65,7 +66,7 @@ namespace RaiseFarm.Forest
         {
             if(!State.Dark || Time.time<dodgeAgain || J.Player.Guided)return false;
             shift=direction.normalized;
-            dodgeLeft=.32f;dodgeAgain=Time.time+1.65f;Dodges++;
+            dodgeLeft=.32f;dodgeAgain=Time.time+1.65f;CounterReady=State.Has(7);Dodges++;
             speaker.PlayOneShot(whoosh,.72f);
             return true;
         }
@@ -111,6 +112,7 @@ namespace RaiseFarm.Forest
             bool front=Vector3.Dot(transform.forward,(r.transform.position-transform.position).normalized)>.32f;
             if(Blocking && front && Time.time-raised<.2f){
                 r.stagger=1.34f;r.open=2;r.wind=0;r.warning.SetActive(false);
+                if(State.Has(8))Hurt(r,Max(1,State.Damage/2));
                 Parries++;Cross=1;Feedback(false);Notice("받아치기  ·  지금 공격하세요",1.1f);
                 return;
             }
@@ -119,9 +121,12 @@ namespace RaiseFarm.Forest
             shove=Vector3.ProjectOnPlane(transform.position-r.transform.position,Vector3.up).normalized*(covered?.89f:3.26f);
             HitFlash=covered?.22f:1;Feedback(true);
         }
-        internal void HitHome(int side,int damage)
+        internal void HitHome(int side,int damage,Raider attacker=null)
         {
-            if(State.wall[side]>0)State.wall[side]=Max(0,State.wall[side]-damage);
+            if(State.wall[side]>0){
+                State.wall[side]=Max(0,State.wall[side]-damage);
+                if(attacker && State.Has(17))Hurt(attacker,State.Damage);
+            }
             else State.TakeHit(damage,true);
             speaker.PlayOneShot(hit,.37f);
         }
@@ -184,6 +189,10 @@ namespace RaiseFarm.Forest
             }
             Hurt(r,amount);
             if(strong)r.stagger=Max(r.stagger,.81f);
+            if(strong && State.Has(9))foreach(var e in pack){
+                if(e!=r && e.gameObject.activeSelf && !e.Dead && Vector3.Distance(e.Aim,r.Aim)<2.2f)
+                    Hurt(e,Max(1,amount/2));
+            }
             Feedback(false);
         }
         void AimCharge(bool use,bool guard,float dt)

@@ -18,6 +18,7 @@ namespace RaiseFarm.Forest
         public int Blocks {get;private set;}
         public int Frames {get;private set;}
         public bool HoldEra,NoForge;
+        public int GiftBranch=-1;
         public static FarmPilot Active {get;private set;}
         public static Keyboard Keys=>Active?Active.keyboard:Keyboard.current;
         public static Mouse Pointer=>Active?Active.mouse:Mouse.current;
@@ -72,6 +73,10 @@ namespace RaiseFarm.Forest
         void Decide()
         {
             if(w.AtTitle){Press(w.ConfirmNew?Key.Enter:Key.N);return;}
+            if(w.Gifts){
+                int branch=GiftBranch<0?(s.Day-2)%3:GiftBranch;
+                Press(branch==0?Key.Digit1:branch==1?Key.Digit2:Key.Digit3);return;
+            }
             if(j.Player.Guided || j.Reaching)return;
             if(s.Dark){
                 goal=-1;fetching=false;

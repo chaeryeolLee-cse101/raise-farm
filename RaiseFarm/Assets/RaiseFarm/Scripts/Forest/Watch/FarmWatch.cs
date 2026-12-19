@@ -110,10 +110,11 @@ namespace RaiseFarm.Forest
         public void Pick(int i)
         {
             var item=data.crops[State.cultivar[i]];
+            int goods=State.NextYield(i),points=State.PointsFor(i);
             if(!State.Harvest(i))return;
-            DayYield+=item.goods;
+            DayYield+=goods;
             Flash=1;
-            Notice(item.name+"  +"+item.goods+"알     발전  +"+item.points+"점"+(State.CanAdvance?"     G  시대 발전":""),2.6f);
+            Notice(item.name+"  +"+goods+"알     발전  +"+points+"점"+(State.CanAdvance?"     G  시대 발전":""),2.6f);
             RefreshCrop(i);
         }
         void Growth()
@@ -197,7 +198,9 @@ namespace RaiseFarm.Forest
                 Mode=savedMode==1 && J.Rules.Land<9?1:0;
                 Notice(lost?"새벽  ·  저장고에서 "+State.Loss+"알을 잃었다. 땅과 발전 점수는 그대로다.":
                     (rest?"평온한 아침":"방어 성공    "+down+"기 저지")+"    어제 수확 "+DayYield+"알",4);
-                DayYield=0;J.Chime();SaveDawn();
+                DayYield=0;J.Chime();Repair();
+                if(!lost)OfferGifts();
+                SaveDawn();
             }
             Lighting(dt);
         }
@@ -218,7 +221,7 @@ namespace RaiseFarm.Forest
         }
         void OnDestroy()
         {
-            ResumeTime();if(AtTitle)Time.timeScale=1;
+            ResumeTime();if(AtTitle || Gifts)Time.timeScale=1;
             Shader.SetGlobalVector(Clock,Vector4.zero);Shader.SetGlobalVector(Hearth,Vector4.zero);
             DisposeDefence();
         }

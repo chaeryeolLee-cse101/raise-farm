@@ -50,7 +50,7 @@ namespace RaiseFarm.Forest
                 age=s.AgeIndex,points=s.Score,total=s.Total,food=s.Food,day=s.Day,land=s.farm.Land,
                 harvested=s.farm.Harvested,forge=s.Forge,seed=s.Seeds,water=J.WaterLeft,survived=s.Survived,
                 walls=(int[])s.wall.Clone(),traps=(int[])s.trap.Clone(),rewards=(int[])s.Rewards.Clone(),
-                best=Best,techniques=Techniques,options=Options,seconds=s.Remaining,dayYield=DayYield,wood=J.Wood,
+                best=Best,techniques=Techniques,reaped=s.Reaped,choosing=Gifts,choices=Choices,options=Options,seconds=s.Remaining,dayYield=DayYield,wood=J.Wood,
                 collected=new bool[J.sites.Length]
             };
             foreach(var piece in J.Timber)if(piece && piece.Type==Kind.Log)r.wood++;
@@ -96,7 +96,7 @@ namespace RaiseFarm.Forest
             State.Restore(r);DayYield=r.dayYield;Techniques=r.techniques;Teaching();
             J.RestoreClearing(r);SetEra();
             ShowDefences();
-            EnterFarm();
+            EnterFarm();Choices=r.choices;if(r.choosing)OfferGifts();
             Notice(!string.IsNullOrEmpty(ArchiveHint)?ArchiveHint:State.Day+"일째  ·  농장에 돌아왔어요.");
         }
         void ShowDefences()
@@ -116,6 +116,7 @@ namespace RaiseFarm.Forest
         }
         internal bool SessionInput(Keyboard kb)
         {
+            if(RewardInput(kb))return true;
             if(!AtTitle)return false;
             if(kb!=null){
                 if(kb.escapeKey.wasPressedThisFrame)ChooseTitle(2);

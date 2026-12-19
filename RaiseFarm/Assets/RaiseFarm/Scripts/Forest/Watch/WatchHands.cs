@@ -90,7 +90,7 @@ namespace RaiseFarm.Forest
                     float score=dot-.043f*d.magnitude+(job==i && work>0?.058f:0);
                     if(score<=best)continue;
                     best=score;suggested=i;Target=point;
-                    Facing=dot>.885f;Near=d.magnitude<2.86f;
+                    Facing=dot>.885f;Near=d.magnitude<w.FarmReach;
                 }
                 if(Facing && Near)Row=suggested;
                 int iBed=Row<0?suggested:Row;
@@ -129,7 +129,7 @@ namespace RaiseFarm.Forest
                         text=c.name+" 자라는 중    "+left+"초";break;
                     case Phase.Ripe:
                         task=TaskId.Reap;seconds=data.pluck;
-                        text="왼쪽 길게   "+w.NameOf(Row)+" 수확    +"+data.crops[state.cultivar[Row]].points+"점";break;
+                        text="왼쪽 길게   "+w.NameOf(Row)+" 수확    +"+state.PointsFor(Row)+"점";break;
                 }
                 if(Focus!=null)
                 {

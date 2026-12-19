@@ -80,6 +80,7 @@ namespace RaiseFarm.Forest
                 front.gameObject.SetActive(false);
                 task.transform.parent.gameObject.SetActive(true);
             }
+            DrawGifts(w);if(w.Gifts)return;
             if(!dayLabel)CreateWatch();
             ShowJournal();
             var s=w.State;
@@ -97,7 +98,7 @@ namespace RaiseFarm.Forest
             lesson.gameObject.SetActive(!quiet && (tactics || !s.Dark && (learn || build)));
             if(lesson.gameObject.activeSelf){
                 techText.text=tactics?w.DefenceTip:learn?w.Tip:
-                    w.SideName+"    Z 울타리 "+d.fenceCost+"알    X 덫 "+d.trapCost+"알    저장고를 중심으로 설치";
+                    w.SideName+"    Z 울타리 "+s.BuildCost(false)+"알    X 덫 "+s.BuildCost(true)+"알    저장고를 중심으로 설치";
             }
             if(help)
             {
@@ -108,7 +109,7 @@ namespace RaiseFarm.Forest
                 "E  재료 줍기   Tab  수첩과 일시 정지   C  도구 제작\n"+
                 "G  다음 시대   R  무기 강화   F  식사 "+d.mealCost+"알\n"+
                 "수확으로 점수를 모으세요. 낟알을 써도 점수는 남아요.\n"+
-                "저장고 기준 내 방향  Z 울타리 "+d.fenceCost+"알   X 덫 "+d.trapCost+"알\n"+
+                "저장고 기준 내 방향  Z 울타리 "+s.BuildCost(false)+"알   X 덫 "+s.BuildCost(true)+"알\n"+
                 "N 해질녘  3 무기  왼쪽 공격  오른쪽 방어  맞기 직전 받기\n"+
                 "C 길게 방패 깨기   Ctrl 피하기   기계는 위쪽 약점\n"+
                 "밤에는 저장고와 내 몸을 지키세요. 새벽에 회복합니다.\n"+

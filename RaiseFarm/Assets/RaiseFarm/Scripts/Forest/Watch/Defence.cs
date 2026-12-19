@@ -73,7 +73,7 @@ namespace RaiseFarm.Forest
         void EndRaid()
         {
             foreach(var r in pack)if(r)r.gameObject.SetActive(false);
-            incoming.enabled=false;
+            incoming.enabled=false;dodgeLeft=dodgeAgain=0;CounterReady=false;
             winding=heavy=false;loaded=0;shove=Vector3.zero;
             Mark=null;Blocking=false;strike=-1;trail.enabled=false;muzzle.gameObject.SetActive(false);weapon.gameObject.SetActive(false);
         }
@@ -156,7 +156,7 @@ namespace RaiseFarm.Forest
                                 }
                             }
                             else if(r.kind==RaiderKind.Scout && !barricade && State.Food>0)Plunder(r);
-                            else HitHome(side,power);
+                            else HitHome(side,power,r);
                             r.delay=shot?2.63f:1.65f;
                         }
                     }
@@ -224,7 +224,7 @@ namespace RaiseFarm.Forest
             Cross=MoveTowards(Cross,0,dt*5);
             if((use || Charge>=1) && Time.time>=shotAt && strike<0)
             {
-                heavy=Charge>=1;
+                heavy=Charge>=1 || CounterReady;CounterReady=false;
                 if(heavy)Charges++;
                 loaded=0;winding=false;
                 shotAt=Time.time+age.interval+(heavy?.17f:0);
