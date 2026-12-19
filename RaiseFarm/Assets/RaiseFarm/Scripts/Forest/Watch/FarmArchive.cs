@@ -28,6 +28,7 @@ namespace RaiseFarm.Forest
         public int known,made,bookEra;
         public bool[] collected=Array.Empty<bool>();
         public float seconds=108;
+        public int medals;
         public int best,techniques,reaped,choices,lesson,guideBed;
         public bool choosing,ending,storyWon,lastRaid;
         public int streak,endless;

@@ -48,7 +48,7 @@ namespace RaiseFarm.Forest
             }
         }
         public void SkipGuide(){if(Lesson>=5)return; Lesson=5;SaveNow();}
-        public enum Sheet { Closed, Pause, Options, Keys }
+        public enum Sheet { Closed, Pause, Options, Keys, Medals }
         public Sheet Page {get;private set;}
         public int Line {get;private set;}
         public bool Paused=>Page!=Sheet.Closed;
@@ -122,10 +122,13 @@ namespace RaiseFarm.Forest
         }
         public void MenuKey(Key key)
         {
+            if(key==Key.J){
+                SetPage(Page==Sheet.Medals?Sheet.Closed:Sheet.Medals);return;
+            }
             if(key==Key.Escape){
                 SetPage(Page==Sheet.Pause?Sheet.Closed:Sheet.Pause);return;
             }
-            if(!Paused)return;
+            if(!Paused || Page==Sheet.Medals)return;
             switch(key){
                 case Key.UpArrow:MoveMenu(-1);break;
                 case Key.DownArrow:MoveMenu(1);break;
@@ -134,12 +137,12 @@ namespace RaiseFarm.Forest
                 case Key.Enter:SelectMenu();break;
             }
         }
-        static readonly Key[] menuKeys={Key.Escape,Key.UpArrow,Key.DownArrow,Key.LeftArrow,Key.RightArrow,Key.Enter};
+        static readonly Key[] menuKeys={Key.Escape,Key.J,Key.UpArrow,Key.DownArrow,Key.LeftArrow,Key.RightArrow,Key.Enter};
         bool HandlePause(Keyboard kb)
         {
             if(J.BookOpen || kb==null)return Paused;
             if(!Paused && kb.tKey.wasPressedThisFrame)SkipGuide();
-            if(!Paused && !kb.escapeKey.wasPressedThisFrame)return false;
+            if(!Paused && !kb.jKey.wasPressedThisFrame && !kb.escapeKey.wasPressedThisFrame)return false;
             foreach(var key in menuKeys)if(kb[key].wasPressedThisFrame){MenuKey(key);break;}
             return true;
         }
@@ -178,7 +181,7 @@ namespace RaiseFarm.Forest
             if(quietHud==quiet)return;
             quietHud=quiet;
             foreach(Transform child in root){
-                if((pausePage && child==pausePage.transform)||(finish && child==finish.transform)||
+                if((medalPage && child==medalPage.transform)||(pausePage && child==pausePage.transform)||(finish && child==finish.transform)||
                    (film && child==film.transform)||(awards && child==awards.transform))continue;
                 if(!child.TryGetComponent<CanvasGroup>(out var group))group=child.gameObject.AddComponent<CanvasGroup>();
                 group.alpha=quiet?0:1;
@@ -186,6 +189,7 @@ namespace RaiseFarm.Forest
         }
         bool PauseScreen(FarmWatch w)
         {
+            if(MedalPage(w))return true;
             if(!w.Paused){
                 if(pausePage && pausePage.gameObject.activeSelf)pausePage.gameObject.SetActive(false);
                 return false;
@@ -205,7 +209,7 @@ namespace RaiseFarm.Forest
             menuCopy.alignment=keys?TextAnchor.MiddleLeft:TextAnchor.MiddleCenter;
             menuCopy.text=w.MenuCopy;
             pageKeys.text=keys?"Esc   돌아가기":options?"↑ ↓   항목       ← →   변경       Esc   저장하고 돌아가기":
-                "↑ ↓   이동       Enter   선택       Esc   계속"+(w.State.Dark?"\n전투 중 나가면 오늘 아침부터 이어집니다.":"");
+                "↑ ↓   이동      Enter   선택      J   도전 과제      Esc   계속"+(w.State.Dark?"\n전투 중 나가면 오늘 아침부터 이어집니다.":"");
             return true;
         }
     }

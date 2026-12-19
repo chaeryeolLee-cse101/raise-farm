@@ -19,8 +19,8 @@
 | 겉모습과 움직임 | 통과 | 0e4555b TravelMatchesPlantedFeetAtWalkFlankAndRun, NoBindPoseTurnSnapsOrMissingHitAndFall · Evidence/looks/inspection.md · motion.json |
 | 시대별 농장 풍경 | 통과 | 4e05298 NineBlenderSetsAndNewClearingsEveryAge, PanoramasCoverAllSevenAges, Evidence/eras/yard.md · diff.md · yard.json |
 | 소리 | 통과 | ced0a9b EventPlaybackAndChangingScore · Evidence/test_results/events.csv · melody2.json |
-| 균형 측정표 | 하는 중 |  |
-| 도전 과제 20개 | 안 함 |  |
+| 균형 측정표 | 통과 | 3696537 ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent · Evidence/balance.md · rates2.json |
+| 도전 과제 20개 | 하는 중 |  |
 | 통계 화면 | 안 함 |  |
 | 날씨 두 가지 | 안 함 |  |
 | 조작 키 바꾸기 | 안 함 |  |
@@ -56,3 +56,4 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 10:52 | 소리 진단 | AudioRenderer로 PCM 최고 절댓값 0.0496을 얻었으나 정지 때 FMOD 출력 복귀 오류. Unity 오디오 구성값을 유지한 채 재초기화해 시계와 일반 재생 복구를 확인했다. 시계가 멎으면 1회만 복구하고 빈 클립을 다시 만든다.
 10:55 | 소리 | 두 번째 검증에서 사건별 재생 커서와 음원 18개 확인, 낮·밤·새벽 배경음 전환. 기존 합성음 재사용, 새 종소리와 효과음은 임시 자산. 물리 출력은 확인 불가. | 61/61 ced0a9b | 다음은 균형 측정표
 11:06 | 균형 첫 검증 실패 | rates1 61/62. 첫 엔딩 276.2초, 무행동 0/22, 전체 29/30으로 95% 초과. 네 정책 첫 자료를 Evidence/balance/first에 보존. 낮·밤과 엔딩 전 전투는 유지하고 끝없는 밤 증가폭만 9.5%에서 13%로 조정.
+11:15 | 균형 측정표 | 다시 120일. 전체 25/30(83.33%), 무행동 0/22, 최대 철기 23.53%, 엔딩 276.20초. 26~30일에 4패. 사람 취향은 확인 대기. | 62/62 3696537 | 다음은 도전 과제 20개

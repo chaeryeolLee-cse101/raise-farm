@@ -95,6 +95,7 @@ namespace RaiseFarm.Forest
             bool bookOpen=j.BookOpen;
             bool help=w.Help && !bookOpen;
             bool quiet=bookOpen || help;
+            Toast(w,quiet);
             watchHelp.gameObject.SetActive(help);
             bool learning=w.Lesson<5 && !s.Dark;
             coach.gameObject.SetActive(!quiet && (learning || w.Warning));
@@ -144,7 +145,7 @@ namespace RaiseFarm.Forest
                 dayLabel.text=s.Day+"일째   "+(s.Dark?"밤  "+(s.LastRaid?"대습격 "+Max(1,w.SiegePart)+"/3":w.Forecast):w.Alert?"해질녘":"낮")+"   "+(sec/60)+"분 "+(sec%60).ToString("D2")+"초";
                 bank.text="낟알 "+s.Food+"    체력 "+s.Health+"    저장고 "+s.Integrity;
                 feed.text=s.Dark?s.Age.weapon+" +"+s.Forge+"   ·   "+(w.Calm?"휴식":w.EnRoute+"기 남음   F  회복"):
-                    "밭 "+j.Rules.Land+"칸   ·   "+d.crops[s.Seeds].name+"   ·   물 "+(w.Irrigated?"물길":j.WaterLeft+"회")+"   ·   H  도움말";
+                    "밭 "+j.Rules.Land+"칸   ·   "+d.crops[s.Seeds].name+"   ·   물 "+(w.Irrigated?"물길":j.WaterLeft+"회")+"   ·   H 도움말  J 도전";
                 string info=w.Away?"일시 정지    화면 클릭   계속하기":j.Action;
                 if(!w.Away && !w.Armed && !w.Axing && j.Progress>0)info+="    "+RoundToInt(j.Progress*100)+"%";
                 if(hint.text!=info){hint.text=info;prompt.rectTransform.sizeDelta=new(hint.preferredWidth+54,53);}

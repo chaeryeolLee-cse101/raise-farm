@@ -90,6 +90,7 @@ namespace RaiseFarm.Forest
         void LateUpdate()
         {
             if(!J || !J.Player || !J.Player.Eye)return;
+            NotifyAchievements();
             var eye=Eye;
             if(eye.localPosition==kickApplied && lastKick!=Vector3.zero)eye.localPosition-=lastKick;
             lastKick=Vector3.zero;
