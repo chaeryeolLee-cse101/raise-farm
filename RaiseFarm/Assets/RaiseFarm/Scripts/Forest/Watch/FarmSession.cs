@@ -43,6 +43,9 @@ namespace RaiseFarm.Forest
             if(slot!=null){Best=slot.current.best;Options=slot.current.options;Lesson=slot.current.lesson;guideBed=Mathf.Clamp(slot.current.guideBed,0,8);}
             ApplyOptions(slot!=null);
             AtTitle=true;
+#if !UNITY_EDITOR
+            if(ReleaseMeter.Running)gameObject.AddComponent<ReleaseMeter>();
+#endif
             J.Player.Guided=true;Time.timeScale=0;Cursor.lockState=CursorLockMode.None;
         }
         public FarmRecord CaptureFarm()

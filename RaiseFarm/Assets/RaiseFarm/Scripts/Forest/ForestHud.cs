@@ -83,6 +83,11 @@ namespace RaiseFarm.Forest
             return text;
         }
 
+        void OnDestroy()
+        {
+            if(rounded){Destroy(rounded.texture);Destroy(rounded);}
+            if(font)Destroy(font);
+        }
         void LateUpdate()
         {
             var j=path;

@@ -18,6 +18,7 @@ namespace RaiseFarm
             source.playOnAwake=false;
             for(int i=0;i<bank.Length;i++) EnsureClip(i);
         }
+        void OnDestroy(){foreach(var clip in bank)if(clip)Destroy(clip);}
         void OnEnable() => AudioSettings.OnAudioConfigurationChanged+=RestoreClips;
         void OnDisable() => AudioSettings.OnAudioConfigurationChanged-=RestoreClips;
         void RestoreClips(bool deviceChanged)

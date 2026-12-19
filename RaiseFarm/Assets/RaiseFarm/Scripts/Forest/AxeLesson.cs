@@ -69,6 +69,7 @@ namespace RaiseFarm.Forest
         }
         void OnDestroy()
         {
+            fx?.Dispose();
             if(quality && QualitySettings.renderPipeline==quality) QualitySettings.renderPipeline=previous;
             if(quality) Destroy(quality);
             Shader.SetGlobalVector(Patch,Vector4.zero);

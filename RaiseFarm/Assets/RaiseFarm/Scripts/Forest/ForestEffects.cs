@@ -19,6 +19,7 @@ namespace RaiseFarm.Forest
         readonly AudioClip[] clips=new AudioClip[5];
         readonly AudioSource voice;
         float lift=-100;
+        public void Dispose(){foreach(var clip in clips)if(clip)Object.Destroy(clip);}
         int next;
         public ForestEffects(Material wood,Material glow,GameObject owner)
         {

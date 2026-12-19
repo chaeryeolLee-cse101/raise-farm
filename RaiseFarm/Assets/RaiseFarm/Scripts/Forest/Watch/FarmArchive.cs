@@ -68,6 +68,8 @@ namespace RaiseFarm.Forest
             get {
 #if UNITY_EDITOR
                 if(!string.IsNullOrEmpty(Session))return Path.Combine(Path.GetFullPath(Session),"farm.json");
+#else
+                if(ReleaseMeter.Running)return Path.Combine(Directory.GetParent(Application.dataPath).FullName,"Audit",ReleaseMeter.Id,"farm.json");
 #endif
                 return Path.Combine(Directory.GetParent(Application.dataPath).FullName,"Saves","farm.json");
             }

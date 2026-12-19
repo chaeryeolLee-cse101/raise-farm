@@ -14,8 +14,8 @@
 | 수확이 선택으로 이어짐 | 통과 | 4506027 Reward00~17ChangesAnAction, ThreeOptionsSaveAndRepeat, NoBranchDominatesBoth, Evidence/rewards.md · gifts2.json |
 | 시대가 바뀌면 세상이 바뀜 | 통과 | 8566098 EvolutionStopsTimeIsSkippableAndListsUnlocks 등 3건, Evidence/eras/diff.md · epoch3.json |
 | 미래 시대 이후의 목표 | 통과 | 12128f9 TrueCampaignFromTitleToLastRaid, EndlessRecordAndEscalation, Evidence/story.csv, ending.png · ending1.json |
-| 처음 하는 사람도 헤매지 않음 | 하는 중 |  |
-| 안 죽고 잘 돈다 | 안 함 |  |
+| 처음 하는 사람도 헤매지 않음 | 통과 | 7c56f77 LessonsFollowWorkOnlyThenRetire 등 5건 · Evidence/ui/sizes.csv와 14장, ending.png · welcome.json |
+| 안 죽고 잘 돈다 | 하는 중 |  |
 | 겉모습과 움직임 | 안 함 |  |
 | 시대별 농장 풍경 | 안 함 |  |
 | 소리 | 안 함 |  |
@@ -47,3 +47,5 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 09:55 | 수확이 선택으로 이어짐 | 밤 생존 보상 3개 중 1개를 선택. 6일 주기로 같은 기술 대신 4알. 세 갈래 6일 모두 생존. 농사 7,259알, 나머지 각각 5,173알. 중복 필드명 수정 후 검증. | 43/43 4506027 | 다음은 시대가 바뀌면 세상이 바뀜
 10:05 | 시대가 바뀌면 세상이 바뀜 | 카메라 시야각 결함 수정, 두 번째 측정 최소 9.92%. 외벽·지붕과 하늘빛을 조정한 세 번째 측정 61.12~83.35%. 4초·건너뛰기와 새 기술 안내. 밝기와 테마 선호도는 사람 확인. | 46/46 8566098 | 다음은 미래 시대 이후의 목표
 10:09 | 미래 시대 이후의 목표 | 제목부터 정상 입력 150회로 두 밤, 635알, 마지막 12기 처치. 연속 생존 최고 기록을 선택하고 누적 패배 후 밤도 포함하는 기록은 제외. 엔딩 뒤 기존 HUD 잔상이 보여 편의 항목에서 정리 예정. | 48/48 12128f9 | 다음은 처음 하는 사람도 헤매지 않음
+10:17 | 처음 하는 사람도 헤매지 않음 | 대상의 위치와 다음 손동작을 안내. 자동 진행은 제외. Esc 메뉴와 다시 열기, 1920·1280 각각 7장 잘림·겹침 없음. 실제 엔딩 재확인, 전투 잔상 해소. | 53/53 7c56f77 | 다음은 안 죽고 잘 돈다
+10:28 | 안정성 첫 검증 실패 | 30일 연속과 10회 재진입 각각 오류 0, 메모리 +4.68%, +0.59%. 숨긴 창에서 GPU 출력 없이 3,657 FPS로 잡히고 캡처 실패. 첫 측정은 폐기하고 게임 창을 실제로 띄워 재측정.
