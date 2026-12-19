@@ -11,7 +11,7 @@ namespace RaiseFarm
         public CharacterController Body { get; private set; }
         public bool Bob {get; private set;} = true;
         int grabbedFrame;
-        public bool Active => Cursor.lockState == CursorLockMode.Locked && Time.frameCount>grabbedFrame;
+        public bool Active => Forest.FarmPilot.Active || Cursor.lockState == CursorLockMode.Locked && Time.frameCount>grabbedFrame;
         void OnApplicationFocus(bool hasFocus)
         {
             if(hasFocus) grabbedFrame=Time.frameCount+2;
@@ -57,8 +57,8 @@ namespace RaiseFarm
         void OnDisable() => Cursor.lockState=CursorLockMode.None;
         void Update()
         {
-            var kb=Keyboard.current;
-            var mouse=Mouse.current;
+            var kb=Forest.FarmPilot.Keys;
+            var mouse=Forest.FarmPilot.Pointer;
             if(kb==null||mouse==null) return;
             if(kb.escapeKey.wasPressedThisFrame) Cursor.lockState=CursorLockMode.None;
             if(!Active && mouse.leftButton.wasPressedThisFrame)

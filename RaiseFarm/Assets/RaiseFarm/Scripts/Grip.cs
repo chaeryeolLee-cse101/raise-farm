@@ -28,13 +28,13 @@ namespace RaiseFarm
             Target=null;
             if(!Held && Physics.Raycast(eye.position,eye.forward,out var hit,3))
                 Target=hit.collider.GetComponent<Produce>();
-            if(walker.Guided || !walker.Active || Keyboard.current==null || Mouse.current==null) return;
-            if(Keyboard.current.eKey.wasPressedThisFrame && (!garden || !garden.Busy))
+            if(walker.Guided || !walker.Active || Forest.FarmPilot.Keys==null || Forest.FarmPilot.Pointer==null) return;
+            if(Forest.FarmPilot.Keys.eKey.wasPressedThisFrame && (!garden || !garden.Busy))
             {
                 if(Held) Release(false);
                 else if(Target) Take(Target);
             }
-            else if(Held && Mouse.current.leftButton.wasPressedThisFrame) Release(true);
+            else if(Held && Forest.FarmPilot.Pointer.leftButton.wasPressedThisFrame) Release(true);
         }
         public void Take(Produce item)
         {

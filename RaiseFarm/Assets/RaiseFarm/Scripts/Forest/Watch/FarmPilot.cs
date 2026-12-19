@@ -1,0 +1,155 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using static UnityEngine.Mathf;
+
+namespace RaiseFarm.Forest
+{
+    // Replay only publishes device events. It never calls an action, sets the
+    // player's transform or edits the clock, inventory or combat outcome.
+    public sealed partial class FarmPilot:MonoBehaviour
+    {
+        public enum Role { Idle, Farm, Guard, Full }
+        public Role Policy {get;private set;}
+        public int Presses {get;private set;}
+        public int FarmPresses {get;private set;}
+        public int Attacks {get;private set;}
+        public int Blocks {get;private set;}
+        public int Frames {get;private set;}
+        public bool HoldEra,NoForge;
+        public static FarmPilot Active {get;private set;}
+        public static Keyboard Keys=>Active?Active.keyboard:Keyboard.current;
+        public static Mouse Pointer=>Active?Active.mouse:Mouse.current;
+        Keyboard keyboard;
+        Mouse mouse;
+        FarmWatch w;
+        WatchRules s;
+        Journey j;
+        int goal=-1;
+        bool fetching,left,right;
+        KeyboardState keys;
+        MouseState pointer;
+        System.Random random;
+        int preference;
+        Phase step;
+        bool lastUse,lastBlock;
+
+        public void Connect(string role,int seed)
+        {
+            if(Active)throw new System.InvalidOperationException("A pilot is already connected");
+            Policy=(Role)System.Enum.Parse(typeof(Role),role);
+            w=GetComponent<FarmWatch>();s=w.State;j=w.J;
+            random=new System.Random(seed);preference=random.Next(2);
+            keyboard=InputSystem.AddDevice<Keyboard>();
+            mouse=InputSystem.AddDevice<Mouse>();
+            Active=this;
+            InputSystem.onBeforeUpdate+=Queue;
+        }
+        public void Disconnect()
+        {
+            InputSystem.onBeforeUpdate-=Queue;
+            if(Active==this)Active=null;
+            if(keyboard!=null && keyboard.added)InputSystem.RemoveDevice(keyboard);
+            if(mouse!=null && mouse.added)InputSystem.RemoveDevice(mouse);
+            keyboard=null;mouse=null;
+        }
+        void OnDestroy()=>Disconnect();
+        void Queue()
+        {
+            if(InputState.currentUpdateType!=InputUpdateType.Dynamic || !w || !w.J)return;
+            keys=default;pointer=default;left=right=false;
+            Frames++;
+            if(Policy!=Role.Idle)Decide();
+            if(left && !lastUse){Presses++;if(s.Dark)Attacks++;else FarmPresses++;}
+            if(right && !lastBlock){Presses++;Blocks++;}
+            lastUse=left;lastBlock=right;
+            InputSystem.QueueStateEvent(keyboard,keys);
+            InputSystem.QueueStateEvent(mouse,pointer.WithButton(MouseButton.Left,left).WithButton(MouseButton.Right,right));
+        }
+        void Press(Key key){if(!keyboard[key].isPressed){keys.Press(key);Presses++;}}
+        void Decide()
+        {
+            if(j.Player.Guided || j.Reaching)return;
+            if(s.Dark){
+                goal=-1;fetching=false;
+                if(Policy!=Role.Farm)Fight();
+                return;
+            }
+            if(Policy==Role.Guard)return;
+            if(Policy==Role.Full){
+                if(s.CanAdvance && !HoldEra)Press(Key.G);
+                if(!NoForge && s.Cost>0 && s.Food>=s.Cost)Press(Key.R);
+            }
+            if(w.Mode!=0){Press(Key.Digit1);return;}
+            Farm();
+        }
+        float Aim(Vector3 point,float near)
+        {
+            var v=point-w.Eye.position;
+            if(v.sqrMagnitude<.0001f)return 180;
+            var angles=Quaternion.LookRotation(v).eulerAngles;
+            var now=w.Eye.eulerAngles;
+            float yaw=DeltaAngle(now.y,angles.y),pitch=DeltaAngle(angles.x,now.x);
+            pointer.delta=Vector2.ClampMagnitude(new Vector2(yaw,pitch),35)/.093f;
+            v.y=0;
+            if(v.magnitude>near && Abs(yaw)<30){
+                keys.Press(Key.W);
+                if(v.magnitude>near+2.4f)keys.Press(Key.LeftShift);
+            }
+            return Max(Abs(yaw),Abs(pitch));
+        }
+        void Farm()
+        {
+            var land=j.Rules;var beds=land.rows;
+            bool water=!w.Irrigated && j.WaterLeft==0;
+            if(goal>=0 && (goal>=land.Land || beds[goal].Phase!=step)){
+                goal=-1;if(lastUse)return;
+            }
+            if(fetching && !water){fetching=false;goal=-1;return;}
+            if(goal<0 && !fetching)
+            {
+                float best=-999;
+                for(int i=0;i<land.Land;i++)
+                {
+                    var phase=beds[i].Phase;
+                    if(phase==Phase.Wet)continue;
+                    float score=phase==Phase.Ripe?80:phase==Phase.Buried?55:phase==Phase.Seeds?45:phase==Phase.Hollow?35:10;
+                    score-=Vector3.Distance(transform.position,j.beds[i].transform.position);
+                    if(score<=best)continue;
+                    best=score;goal=i;step=phase;
+                }
+                if(goal<0)return;
+                fetching=water && step==Phase.Buried;
+            }
+            if(fetching)
+            {
+                var location=j.creek.position+Vector3.up*.07f;
+                float off=Aim(location,1.94f);
+                left=off<6 && Vector3.Distance(location,w.Eye.position)<3.05f;
+                return;
+            }
+            var target=j.beds[goal].transform.position+Vector3.up*(step==Phase.Ripe?.48f:.13f);
+            float delta=Aim(target,1.74f);
+            left=delta<6 && Vector3.Distance(target,w.Eye.position)<2.83f;
+        }
+        void Fight()
+        {
+            if(Policy==Role.Full && s.Health<=64 && s.Food>=w.data.mealCost)Press(Key.F);
+            Raider best=null;float nearest=float.MaxValue;
+            foreach(var e in w.Enemies){
+                if(!e || !e.gameObject.activeSelf || e.Dead)continue;
+                float score=Vector3.Distance(e.Aim,w.Eye.position)+.45f*Vector3.Distance(e.Aim,w.depot.position);
+                if(score>=nearest)continue;
+                nearest=score;best=e;
+            }
+            if(!best){
+                var wait=w.depot.position+new Vector3(1.23f,1.1f,preference==1?.5f:-.5f);
+                if(Vector3.Distance(wait,w.Eye.position)>1.38f)Aim(wait,.87f);
+                return;
+            }
+            float angle=Aim(best.Aim,s.Age.reach>5?5.4f:1.28f);
+            right=best.aimingAtPlayer && best.wind>0 && best.wind<.34f;
+            left=!right && angle<11 && Vector3.Distance(w.Eye.position,best.Aim)<s.Age.reach;
+        }
+    }
+}

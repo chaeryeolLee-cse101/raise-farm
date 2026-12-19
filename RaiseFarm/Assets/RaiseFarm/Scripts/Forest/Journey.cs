@@ -89,7 +89,7 @@ namespace RaiseFarm.Forest
         void Update()
         {
             if(!Player.enabled)return;
-            var k=Keyboard.current;var m=Mouse.current;
+            var k=FarmPilot.Keys;var m=FarmPilot.Pointer;
             if(watch && watch.PauseWhenAway())return;
             if(Browse(k,m))return;
             float dt=Time.deltaTime;

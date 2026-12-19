@@ -55,7 +55,7 @@ namespace RaiseFarm.Forest
         internal bool PauseWhenAway()
         {
             // The journal already owns the pause while open.
-            bool away=!J.BookOpen && (!Application.isFocused || Cursor.lockState!=CursorLockMode.Locked);
+            bool away=!FarmPilot.Active && !J.BookOpen && (!Application.isFocused || Cursor.lockState!=CursorLockMode.Locked);
             if(away && !Away)
             {
                 previousScale=Time.timeScale;

@@ -78,14 +78,14 @@ namespace RaiseFarm.Forest
         {
             if(journey && journey.BookOpen)return;
             var eye=Player.Eye.transform;
-            bool playing=Player.Active && Mouse.current!=null && Keyboard.current!=null;
-            if(playing && Keyboard.current.hKey.wasPressedThisFrame) HintUntil=Time.time+6;
-            if(playing && Keyboard.current.f1Key.wasPressedThisFrame) Hints=!Hints;
+            bool playing=Player.Active && FarmPilot.Pointer!=null && FarmPilot.Keys!=null;
+            if(playing && FarmPilot.Keys.hKey.wasPressedThisFrame) HintUntil=Time.time+6;
+            if(playing && FarmPilot.Keys.f1Key.wasPressedThisFrame) Hints=!Hints;
             float dt=Time.deltaTime;
             if(!State.Fell && (!journey || journey.Chopping && !journey.Reaching && journey.Equipped==Implement.Axe))
             {
                 Aim(eye);
-                if(playing && Mouse.current.leftButton.isPressed && !Busy) TrySwing();
+                if(playing && FarmPilot.Pointer.leftButton.isPressed && !Busy) TrySwing();
             }
             if(swing>=0) Swing(dt);
             if(State.Fell && !State.Open) Fall(dt);
@@ -101,7 +101,7 @@ namespace RaiseFarm.Forest
             Shader.SetGlobalVector(Gap,new(at.x,at.y,at.z,Opening*(1+.45f*pulse)));
             fx.Tick(dt,fire,tree,Opening);
             if(journey && journey.Equipped!=Implement.Axe && !State.Fell && tree.arrow.gameObject.activeSelf)tree.arrow.gameObject.SetActive(false);
-            if(playing && !Mouse.current.leftButton.isPressed) load=0;
+            if(playing && !FarmPilot.Pointer.leftButton.isPressed) load=0;
         }
         public void HeavyImpact()
         {

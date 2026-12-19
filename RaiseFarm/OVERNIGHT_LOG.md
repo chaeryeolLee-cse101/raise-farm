@@ -3,9 +3,9 @@
 | 항목 | 상태 | 근거 |
 |---|---|---|
 | 되돌릴 지점 | 통과 | b3255fe, git show, Evidence/test_results/start.txt |
-| 도구 점검 | 통과 | Unity·Blender, initial.png, single.json, import.txt |
+| 도구 점검 | 통과 | dda2e7c initial.png, single.json, import.txt |
 | Tripo 연결·모델 교체 | 막힘 | Evidence/tripo_plan.md |
-| 한 번에 돌리는 검증 | 통과 | Verify.ps1, Evidence/test_results/foundation.json |
+| 한 번에 돌리는 검증 | 통과 | dda2e7c Verify.ps1, Evidence/test_results/foundation.json |
 | 봇 | 하는 중 |  |
 | 기준선 | 안 함 |  |
 | 저장과 이어하기 | 안 함 |  |
@@ -34,3 +34,4 @@
 ## 작업 기록 (UTC)
 09:11 | 되돌릴 지점 | 변경 전 컴파일 오류 0, WatchChecks 123/123, WoodlandProps 121개 이상 0 | b3255fe | 도구와 검증
 09:14 | 도구·검증 | FBX 로컬 단위와 배율 대신 실제 렌더러 크기로 1m·12면을 확인하고 상자를 삭제. TestRunner 중복 참조 제거 후 실제 장면을 여는 검사 포함 3/3. Tripo 무료 잔액 조회 수단 없음. 유료 가능성 있는 대체 생성은 배제.
+09:15 | 도구·검증 | dda2e7c | 컴파일 오류 0, 전체 3/3 | 다음은 실제 입력 봇
