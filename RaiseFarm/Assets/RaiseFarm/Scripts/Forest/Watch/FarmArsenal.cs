@@ -25,7 +25,8 @@ namespace RaiseFarm.Forest
         readonly List<Vector3> launch=new(),landing=new();
         readonly List<float> flight=new();
 
-        bool thrusting;
+        bool thrusting,swished,connected;
+        float guardWeight,loadedAtStart;
         string SiteHelp=>State.AgeIndex switch{
             0=>"불로 밀어내고 구덩이로 몰아요. 돌창은 E로 회수해요.",
             1=>"방패로 받아치고 달아나는 도둑을 잡으세요. 화살은 E로 회수해요.",
@@ -34,7 +35,7 @@ namespace RaiseFarm.Forest
             _=>"5 낮에 묻기 · 밤에 기폭   Z 대포 3발   R 장전"
         };
         void ResetArsenal(){
-            LeaveTower();
+            LeaveTower();ClearCast();guardWeight=0;
             shieldCracks=0;shieldBroken=false;SelectedArm=0;Primed=true;Loading=0;ChargesLeft=3;System.Array.Clear(readyAt,0,3);shotAt=0;SpearLanded=false;Quiver=8;
             foreach(var item in loose)if(item)Destroy(item.gameObject);
             loose.Clear();launch.Clear();landing.Clear();flight.Clear();
@@ -54,7 +55,7 @@ namespace RaiseFarm.Forest
         }
         void SeasonInput(bool active,float dt)
         {
-            FieldClock(dt);
+            FieldClock(dt);FlySpear(dt,active);
             if(OnTower && transform.position.y<1.1f)LeaveTower();
             if(active && !J.Player.Guided){
                 if(FarmInput.Pressed(Key.Digit3))SelectArm(0);
@@ -66,7 +67,7 @@ namespace RaiseFarm.Forest
                 float k=Clamp01((Time.time-flight[i])/.29f);
                 t.position=Vector3.Lerp(launch[i],landing[i],k)+Vector3.up*(.86f*Sin(k*PI));
                 if(k<1 || !active || Vector3.Distance(t.position,transform.position)>2.25f || !FarmInput.Pressed(Key.E))continue;
-                if(t.name=="Thrown spear")SpearLanded=false;else Quiver++;
+                Quiver++;
                 Destroy(t.gameObject);loose.RemoveAt(i);launch.RemoveAt(i);landing.RemoveAt(i);flight.RemoveAt(i);
                 Reclaimed++;Notice("투사체를 회수했어요.",1.2f);
             }
@@ -84,15 +85,15 @@ namespace RaiseFarm.Forest
             go.GetComponent<MeshRenderer>().sharedMaterial=blade.GetComponent<MeshRenderer>().sharedMaterial;
             return go.transform;
         }
-        void Cast(Gear g,Raider target,bool spear)
+        void CastArrow(Gear g,Raider target)
         {
             Vector3 point=target?target.transform.position:Eye.position+Eye.forward*Min(6,g.range);
             if(!target && Physics.Raycast(Eye.position,Eye.forward,out var hitInfo,6))point=hitInfo.point-Eye.forward*.38f;
-            point.y=spear?.34f:.19f;
-            var t=Detail(null,spear?g.shape:Resources.Load<Mesh>("Five/Arrow"),spear?"Thrown spear":"Loose arrow",weapon.position);
+            point.y=.19f;
+            var t=Detail(null,Resources.Load<Mesh>("Five/Arrow"),"Loose arrow",weapon.position);
             t.rotation=Quaternion.Euler(22,Eye.eulerAngles.y,12);
             launch.Add(t.position);landing.Add(point);flight.Add(Time.time);loose.Add(t);
-            if(spear)SpearLanded=true;else Quiver--;
+            Quiver--;
         }
         void StartReload(){
             if(HandArm.kind==ActionKind.Matchlock && !Primed && Loading<=0){Loading=.01f;Emit(Chirp.Build);}
@@ -107,32 +108,46 @@ namespace RaiseFarm.Forest
             blade.sharedMesh=g.shape;
             bool empty=isSpear && SpearLanded || arrow && Quiver==0;
             weapon.gameObject.SetActive(!J.axe.Grip.Held && !(isSpear && SpearLanded));
-            Mark=Closest(g.range*(OnTower && ranged?1.6f:1),ranged);
+            float reach=isSpear && strike>=0 && thrusting?JabReach:g.range*(OnTower && ranged?1.6f:1);
+            Mark=Closest(reach,ranged);
             BeginTiming(Mark);AimCharge(use,guard,dt);
             bool shield=kind==ActionKind.Shield;
-            Blocking=guard && !use && strike<0 && !shieldBroken;
+            Blocking=guard && !use && strike<0 && !shieldBroken && !(isSpear && SpearLanded);
             if(shield && !shieldBroken && guard && strike<0)Blocking=true;
             Cross=MoveTowards(Cross,0,dt*5);
             if(gun && FarmInput.Pressed(Key.R))StartReload();
             if(!empty && (!gun || Primed) && (use || Charge>=1) && strike<0 && Time.time>=shotAt){
                 heavy=Charge>=1 || CounterReady;CounterReady=false;
                 if(heavy)Charges++;
-                loaded=0;winding=false;thrusting=isSpear && Sighted && Vector3.Distance(Eye.position,Mark.Aim)<2.7f;
+                loadedAtStart=Charge;swished=connected=false;loaded=0;winding=false;thrusting=isSpear && Sighted && Vector3.Distance(Eye.position,Mark.Aim)<JabReach;
                 shotAt=readyAt[SelectedArm]=Time.time+g.period;strike=0;delivered=false;
-                if(!gun)Emit(Chirp.Attack,ranged?volley:whoosh);
+                if(!gun && !WeaponMotion.Driven(kind))Emit(Chirp.Attack,ranged?volley:whoosh);
             }
-            float t=Max(0,strike);
-            if(strike>=0){
-                strike+=dt/Min(.84f,g.period);
-                if(!delivered && strike>=(gun?.045f:ranged?.27f:.44f)){
+            bool moving=strike>=0;
+            bool throwing=isSpear && !thrusting;
+            bool driven=WeaponMotion.Driven(kind);
+            float t=moving?Clamp01(strike+dt/Min(.84f,g.period)):0;
+            float impact=throwing?WeaponMotion.Release:driven?WeaponMotion.Contact:gun?.045f:ranged?.27f:.44f;
+            if(moving && driven && !swished && t>=impact-.145f){
+                Emit(Chirp.Attack,whoosh);swished=true;
+            }
+            guardWeight=MoveTowards(guardWeight,Blocking?1:0,dt*9.5f);
+            PoseWeapon(kind,t,moving);
+
+            if(moving){
+                if(!delivered && t>=impact){
                     delivered=true;
-                    if(isSpear && !thrusting || arrow)Cast(g,Mark,isSpear);
-                    if(kind==ActionKind.Keg)Detonate();
+                    if(arrow)CastArrow(g,Mark);
+                    if(throwing)ThrowSpear(g,Mark);
+                    else if(kind==ActionKind.Keg)Detonate();
                     else if(kind==ActionKind.Torch){
                         foreach(var e in pack)if(Live(e) && e.Beast && Flat(e.transform.position-transform.position)<4.25f)Repel(e);
                     }else if(!gun || Ignite()){
-                        if(Sighted)StrikeFoe(Mark,g,heavy,thrusting);
-                        if(ranged && !thrusting){
+                        if(Sighted){
+                            connected=driven;
+                            StrikeFoe(Mark,g,heavy,thrusting);
+                        }
+                        if(ranged && !isSpear){
                             var end=Sighted?Mark.Aim:Eye.position+Eye.forward*g.range;
                             if(!Sighted && Physics.Raycast(Eye.position,Eye.forward,out var block,g.range))end=block.point;
                             trail.SetPosition(0,Eye.TransformPoint(.12f,-.1f,.61f));trail.SetPosition(1,end);
@@ -140,29 +155,11 @@ namespace RaiseFarm.Forest
                         }
                     }
                 }
-                if(strike>=1)strike=-1;
+                strike=t>=1?-1:t;
             }
             traceLife-=dt;if(traceLife<=0){trail.enabled=false;muzzle.gameObject.SetActive(false);}
-            float swing=Sin(PI*Clamp01(t));
-            var p=new Vector3(.211f,-.193f,.438f)+J.Player.Sway*.72f;
-            var angle=new Vector3(16,-18,-15);
-            if(kind is ActionKind.Lance or ActionKind.BronzePike || isSpear){
-                angle=new(72+9*swing,-14,0);p+=new Vector3(-.12f,.081f,.221f)*swing;
-            }else if(kind==ActionKind.Torch || !ranged){
-                p+=new Vector3(-.29f,.107f,.1f)*swing;angle+=new Vector3(56,-24,56)*swing;
-            }else if(arrow){
-                angle=new(-4,-8,26);p+=new Vector3(-.065f,.085f,.106f)*swing;
-            }else{
-                float kick=strike<0?0:Pow(1-Clamp01(t),4);
-                float reload=gun?Clamp01(Loading/3.25f):Clamp01((shotAt-Time.time)/g.period);
-                angle=new(-2-14*kick+33*Sin(PI*reload),-11,7-39*Sin(PI*reload));
-                p+=new Vector3(-.048f,.031f,-.105f*kick);
-            }
-            if(Blocking){p=new(.117f,-.14f,.39f);angle=new(4,-18,shield?3:55);}
-            if(winding)angle.x-=43*Charge;
-            weapon.SetLocalPositionAndRotation(p,J.Player.Wrist*Quaternion.Euler(angle));
             string action=kind switch{
-                ActionKind.StoneSpear=>SpearLanded?"돌창 근처 E 회수":"가까이 찌르기  ·  멀리 던지기",
+                ActionKind.StoneSpear=>SpearLanded?(InFlight?"창이 날아가는 중":"돌창 근처 E 회수"):"가까이 찌르기  ·  멀리 던지기",
                 ActionKind.Torch=>"왼쪽으로 불 휘두르기",
                 ActionKind.Bow or ActionKind.Broadhead=>"화살 "+Quiver+"  ·  E 회수",
                 ActionKind.Shield=>"직전 오른쪽 받아치기  ·  왼쪽 밀기",
@@ -172,6 +169,59 @@ namespace RaiseFarm.Forest
                 _=>State.AgeIndex>=2?"왼쪽 공격  ·  C 모아치기":"왼쪽 공격  ·  오른쪽 방어"
             };
             Info=Blocking?"방어 중":winding?"모아치기 "+RoundToInt(Charge*100)+"%":ToolName+"   "+action+"    3 · 4 · 5 교체";
+        }
+        void PoseWeapon(ActionKind kind,float t,bool moving)
+        {
+            bool spent=kind==ActionKind.StoneSpear && SpearLanded;
+            float phase=spent && !moving?1:t;
+            var p=new Vector3(.211f,-.193f,.438f);
+            var angle=new Vector3(16,-18,-15);
+            var turn=Quaternion.Euler(angle);
+            float swing=Sin(PI*t);
+            FingerRelease=FollowThrough=0;PalmRoll=0;
+            if(WeaponMotion.Driven(kind)){
+                var sample=WeaponMotion.Sample(kind,phase,thrusting && moving);
+                p=sample.position;turn=sample.rotation;
+                if(moving && connected){
+                    // Contact checks the wrist. Keep some follow-through, then
+                    // blend back into the recovery without replaying the cut.
+                    var stop=WeaponMotion.Sample(kind,WeaponMotion.Contact+.036f,thrusting);
+                    float brake=.8f*Ease(t,.46f,.54f)*(1-Ease(t,.6f,.9f));
+                    p=Vector3.Lerp(p,stop.position,brake);
+                    turn=Quaternion.Slerp(turn,stop.rotation,brake);
+                }
+                if(kind is ActionKind.StoneSpear or ActionKind.Lance or ActionKind.BronzePike){
+                    bool cast=kind==ActionKind.StoneSpear && (!thrusting || spent);
+                    PalmRoll=-118-(cast?31*Ease(phase,.08f,.36f):0);
+                    if(cast){
+                        FingerRelease=Ease(phase,.411f,.607f);
+                        FollowThrough=Ease(phase,.451f,.757f);
+                    }
+                }else PalmRoll=kind==ActionKind.Shield?-8:9-16*Sin(PI*phase);
+                float load=winding?Charge:moving?loadedAtStart*(1-Ease(t,0,.285f)):0;
+                if(load>0){
+                    p+=new Vector3(.039f,.047f,-.069f)*load;
+                    turn*=Quaternion.Euler(-24*load,0,-11*load);
+                }
+            }else if(kind is ActionKind.Bow or ActionKind.Broadhead){
+                turn=Quaternion.Euler(-4,-8,26);p+=new Vector3(-.065f,.085f,.106f)*swing;
+            }else if(kind==ActionKind.Keg){
+                p+=new Vector3(-.124f,-.123f,.177f)*swing;
+                turn=Quaternion.Euler(16+31*swing,-18,-15);
+            }else{
+                float kick=moving?Pow(1-t,4):0;
+                float reload=kind==ActionKind.Matchlock?Clamp01(Loading/3.25f):Clamp01((shotAt-Time.time)/HandArm.period);
+                turn=Quaternion.Euler(-2-14*kick+33*Sin(PI*reload),-11,7-39*Sin(PI*reload));
+                p+=new Vector3(-.048f,.031f,-.105f*kick);
+            }
+            if(guardWeight>0 && !spent){
+                var blend=SmoothStep(0,1,guardWeight);
+                p=Vector3.Lerp(p,new(.117f,-.14f,.39f),blend);
+                turn=Quaternion.Slerp(turn,Quaternion.Euler(4,-18,kind==ActionKind.Shield?3:55),blend);
+            }
+            turn=J.Player.Wrist*turn;
+            if(kind==ActionKind.StoneSpear)p+=turn*Vector3.up*SpearGrip;
+            weapon.SetLocalPositionAndRotation(p+J.Player.Sway*.72f,turn);
         }
         static bool Live(Raider r)=>r && r.gameObject.activeSelf && !r.Dead;
         void Repel(Raider r)

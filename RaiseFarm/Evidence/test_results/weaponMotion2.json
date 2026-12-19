@@ -1,0 +1,595 @@
+{
+    "status":  "completed",
+    "duration":  137.29,
+    "summary":  {
+                    "total":  83,
+                    "passed":  83,
+                    "failed":  0,
+                    "skipped":  0,
+                    "inconclusive":  0
+                },
+    "results":  [
+                    {
+                        "fullName":  "BaselineProof.MeasuredDaysAndSevenViews",
+                        "status":  "Passed",
+                        "duration":  0.1057631,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "StartingRules.NoMissingInvaderPrefabs",
+                        "status":  "Passed",
+                        "duration":  0.0895256,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "StartingRules.WatchChecksOnSceneData",
+                        "status":  "Passed",
+                        "duration":  0.002582,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.AppendCultivarAtRuntime",
+                        "status":  "Passed",
+                        "duration":  2.1849636,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.CorruptionFallsBackAndWarns",
+                        "status":  "Passed",
+                        "duration":  1.4414419,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.DawnAdvanceQuitAndNightRollback",
+                        "status":  "Passed",
+                        "duration":  1.6449407,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.DodgeParryShovePauseAndFeedback",
+                        "status":  "Passed",
+                        "duration":  1.0662853,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.DrizzleOnlyWatersCoveredBedsAndRestores",
+                        "status":  "Passed",
+                        "duration":  1.4442232,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.EachAgeCropPlantedAndReapedInOneCampaign",
+                        "status":  "Passed",
+                        "duration":  0.0654139,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.EndlessRecordAndEscalation",
+                        "status":  "Passed",
+                        "duration":  2.0678784,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.EscapeStopsClockAndShowsControls",
+                        "status":  "Passed",
+                        "duration":  1.0217542,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.EventPlaybackAndChangingScore",
+                        "status":  "Passed",
+                        "duration":  2.7265493,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.EveryEraNeedsPlayerInput",
+                        "status":  "Passed",
+                        "duration":  13.3351051,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.EveryEraUsesDistinctLiveAssets",
+                        "status":  "Passed",
+                        "duration":  1.1168957,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.EveryReferenceAndShaderSurvivesAllAges",
+                        "status":  "Passed",
+                        "duration":  1.2284386,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.EvolutionStopsTimeIsSkippableAndListsUnlocks",
+                        "status":  "Passed",
+                        "duration":  4.7256785,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FarmPaysForPalisadeAndSnare",
+                        "status":  "Passed",
+                        "duration":  0.7121767,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FiveBoltsSluiceMoatAndRam",
+                        "status":  "Passed",
+                        "duration":  0.8893628,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FiveBronzeBellGrainAndShield",
+                        "status":  "Passed",
+                        "duration":  0.8257492,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FiveIronPloughAndGuardBreak",
+                        "status":  "Passed",
+                        "duration":  0.7931383,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FivePowderDrillReloadAndBlast",
+                        "status":  "Passed",
+                        "duration":  0.8040912,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FiveStoneFirePitAndSpear",
+                        "status":  "Passed",
+                        "duration":  0.7282405,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FoughtWithTimedAndHeldGuardInOneCampaign",
+                        "status":  "Passed",
+                        "duration":  0.0898673,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FullSceneArchiveEra0",
+                        "status":  "Passed",
+                        "duration":  1.3261716,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FullSceneArchiveEra1",
+                        "status":  "Passed",
+                        "duration":  1.4034918,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FullSceneArchiveEra2",
+                        "status":  "Passed",
+                        "duration":  1.4963897,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FullSceneArchiveEra3",
+                        "status":  "Passed",
+                        "duration":  1.5500163,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FullSceneArchiveEra4",
+                        "status":  "Passed",
+                        "duration":  1.5889529,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FullSceneArchiveEra5",
+                        "status":  "Passed",
+                        "duration":  1.6814637,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.FullSceneArchiveEra6",
+                        "status":  "Passed",
+                        "duration":  1.7741271,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.HarvestPerDayAndPerInputRise",
+                        "status":  "Passed",
+                        "duration":  0.6464485,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.LeaveToTitleSaves",
+                        "status":  "Passed",
+                        "duration":  1.1983321,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.LedgerKeepsThreeTotalsAcrossDaysAndReload",
+                        "status":  "Passed",
+                        "duration":  2.6386181,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.LessonsFollowWorkOnlyThenRetire",
+                        "status":  "Passed",
+                        "duration":  2.4096239,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.MatchedRaidsAndEnemyResponses",
+                        "status":  "Passed",
+                        "duration":  0.6860344,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.MeleeGripTravelAndRecovery",
+                        "status":  "Passed",
+                        "duration":  0.7232825,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.NewGameRequiresConfirmation",
+                        "status":  "Passed",
+                        "duration":  0.9174064,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.NineBlenderSetsAndNewClearingsEveryAge",
+                        "status":  "Passed",
+                        "duration":  1.2827105,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.NoBindPoseTurnSnapsOrMissingHitAndFall",
+                        "status":  "Passed",
+                        "duration":  0.6672396,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.NoBranchDominatesBoth",
+                        "status":  "Passed",
+                        "duration":  0.6548461,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.OptionsAffectSceneAndPersist",
+                        "status":  "Passed",
+                        "duration":  1.2538412,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.PadBuildsFightsAndChooses",
+                        "status":  "Passed",
+                        "duration":  1.6566652,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.PadStartsNavigatesFarmsAndLooks",
+                        "status":  "Passed",
+                        "duration":  3.2815409,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.PanoramasCoverAllSevenAges",
+                        "status":  "Passed",
+                        "duration":  0.1516484,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.PilotOnlyUsesTemporaryFocusSettingsAndRestores",
+                        "status":  "Passed",
+                        "duration":  0.8763176,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.PlayedAllEighteenCuesAndBothThemesInOneCampaign",
+                        "status":  "Passed",
+                        "duration":  0.0500264,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.ReadLegacyAndInterruptedWrite",
+                        "status":  "Passed",
+                        "duration":  0.6448181,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.RealFarmLoadsWatchAndSharesField",
+                        "status":  "Passed",
+                        "duration":  0.6236762,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.RebindThroughPausePersistsAndOnlyNewKeyWorks",
+                        "status":  "Passed",
+                        "duration":  3.8574784,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.ReplayCannotReplaceAnotherSave",
+                        "status":  "Passed",
+                        "duration":  0.7340059,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward00ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.7118641,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward01ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.6472944,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward02ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.6450884,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward03ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.647127,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward04ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.6370642,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward05ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.6402742,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward06ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.6528826,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward07ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.8427261,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward08ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.8480342,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward09ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.8221594,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward10ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.8366933,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward11ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.842181,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward12ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.6444169,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward13ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.6449538,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward14ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.6749403,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward15ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.6572517,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward16ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.6840314,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.Reward17ChangesAnAction",
+                        "status":  "Passed",
+                        "duration":  0.9454264,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.SameInputBotReplaysAndMatchesNormalSpeed",
+                        "status":  "Passed",
+                        "duration":  20.4844514,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.SeasonalFarmActionsAndHints",
+                        "status":  "Passed",
+                        "duration":  5.7763752,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.SkipFirstDaySurvivesRestart",
+                        "status":  "Passed",
+                        "duration":  1.1903355,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.TailwindAddsGrainWithoutFreePoints",
+                        "status":  "Passed",
+                        "duration":  0.6918066,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.ThirtyDaysBothWithAndWithoutTenReloads",
+                        "status":  "Passed",
+                        "duration":  0.6168908,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent",
+                        "status":  "Passed",
+                        "duration":  0.6191234,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.ThreeMiddayViewsChangeByAtLeastAQuarter",
+                        "status":  "Passed",
+                        "duration":  0.636449,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.ThreeOptionsSaveAndRepeat",
+                        "status":  "Passed",
+                        "duration":  1.8984994,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.TravelMatchesPlantedFeetAtWalkFlankAndRun",
+                        "status":  "Passed",
+                        "duration":  0.7418897,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.TrueCampaignFromTitleToLastRaid",
+                        "status":  "Passed",
+                        "duration":  11.0145283,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.TwentyAchievementsHaveDistinctRulesNotifyAndPersist",
+                        "status":  "Passed",
+                        "duration":  2.7621784,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.WeaponContactsAt120Hz",
+                        "status":  "Passed",
+                        "duration":  0.7343292,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.WeaponContactsAt30Hz",
+                        "status":  "Passed",
+                        "duration":  0.6973715,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.WeaponContactsAt60Hz",
+                        "status":  "Passed",
+                        "duration":  0.6901803,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.WindowsReleaseRunsTwoMinutesAtFullHD",
+                        "status":  "Passed",
+                        "duration":  0.7184925,
+                        "message":  null,
+                        "stackTrace":  null
+                    }
+                ],
+    "id":  "8c3c55a1b4f549dda62f52b23988fa96"
+}

@@ -63,6 +63,7 @@ namespace RaiseFarm.Forest
                             // The previous response to a scout archer is a torch. The old
                             // weapon policy still picks the longest range it can use.
                             bool guard=policy==1 && target.wind>0 && target.wind<.13f && age==2;
+                            FlySpear(tick,false);
                             Wield(tick,seconds>=react && !guard,guard);
                             if(!target.Dead && !target.retreat && target.stagger<=0){
                                 if(target.wind>0){

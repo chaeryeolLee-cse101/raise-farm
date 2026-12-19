@@ -36,8 +36,14 @@ namespace RaiseFarm.Forest
         public bool ConfirmNew {get;private set;}
         public bool HasContinue=>slot!=null;
         public string ArchiveHint {get;private set;}
+#if UNITY_EDITOR
+        string editorArchive;
+#endif
         internal void StartSession()
         {
+#if UNITY_EDITOR
+            editorArchive=FarmArchive.MainFile;
+#endif
             beforeVolume=AudioListener.volume;
             slot=FarmArchive.Read(data,out var hint);
             ArchiveHint=hint;
@@ -72,6 +78,11 @@ namespace RaiseFarm.Forest
         public bool SaveNow()
         {
             if(!started || morning==null)return false;
+#if UNITY_EDITOR
+            // A temporary replay can outlive its scoped save directory by
+            // one shutdown callback. Never write it into the player's slot.
+            if(FarmArchive.MainFile!=editorArchive)return false;
+#endif
             CheckMedals();morning.medals=medalBits;
             morning.lesson=Lesson;morning.guideBed=guideBed;morning.best=Best;morning.options=Options;
             var next=new FarmSlot{dawn=morning,current=State.Dark?morning:CaptureFarm()};

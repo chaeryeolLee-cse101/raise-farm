@@ -1,0 +1,123 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using static UnityEngine.Mathf;
+
+namespace RaiseFarm.Forest
+{
+    public sealed partial class FarmWatch
+    {
+        // Hold the rear third of the shaft so the butt clears the camera
+        // as the hand comes over the shoulder.
+        const float SpearGrip=.236f, JabReach=2.7f;
+        Transform thrown;
+        Raider intended;
+        Gear projectile;
+        Vector3 origin,contact,initialVelocity;
+        Quaternion releaseRotation;
+        float tipLength,elapsed,travel;
+        bool chargedCast;
+        float dropTime,dropDuration;
+        Vector3 impactTip,groundTip,impactAxis;
+        bool InFlight=>elapsed<travel || dropTime<dropDuration;
+        internal Vector3 HandSocket=>HandArm.kind==ActionKind.StoneSpear?weapon.TransformPoint(0,-SpearGrip,0):weapon.position;
+        internal float FollowThrough {get;private set;}
+        internal float FingerRelease {get;private set;}
+        internal float PalmRoll {get;private set;}
+        internal bool EmptySpearHand=>Armed && HandArm.kind==ActionKind.StoneSpear && SpearLanded;
+        internal bool DirectedGrip=>WeaponMotion.Driven(HandArm.kind);
+
+        void ClearCast()
+        {
+            if(thrown)Destroy(thrown.gameObject);
+            thrown=null;intended=null;projectile=null;FingerRelease=0;elapsed=travel=dropTime=dropDuration=0;
+        }
+
+        void ThrowSpear(Gear gear,Raider target)
+        {
+            // A single transfer of ownership at the hand socket. Even on a
+            // long frame the first free transform matches the last held pose.
+            thrown=Detail(null,gear.shape,"Thrown spear",weapon.position);
+            thrown.rotation=releaseRotation=weapon.rotation;
+            tipLength=gear.shape.bounds.max.y;
+            origin=thrown.position+thrown.up*tipLength;
+            projectile=gear;chargedCast=heavy;intended=target;
+            float reach=Min(6f,gear.range);
+            if(target)contact=target.Aim;
+            else if(Physics.Raycast(Eye.position,Eye.forward,out var barrier,reach,
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))contact=barrier.point;
+            else{
+                contact=Eye.position+Eye.forward*reach;
+                contact.y=Max(contact.y,0);
+                if(Physics.Raycast(contact+Vector3.up*.24f,Vector3.down,out var floor,40,
+                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))contact=floor.point;
+                else contact.y=0;
+            }
+            // An obstruction closer than the extended arm is already in
+            // contact. Don't shoot the projectile backwards at the camera.
+            dropTime=dropDuration=elapsed=0;
+            if(Vector3.Dot(contact-origin,Eye.forward)<=0){
+                origin=contact;
+                thrown.position=origin-thrown.up*tipLength;
+            }
+            float distance=Vector3.Distance(origin,contact);
+            travel=Clamp(distance/15f,.105f,.62f);
+            initialVelocity=(contact-origin)/travel-Physics.gravity*(travel*.5f);
+            SpearLanded=true;weapon.gameObject.SetActive(false);
+        }
+
+        void SetSpearTip(Vector3 tip,Vector3 axis)
+        {
+            var turn=Quaternion.FromToRotation(releaseRotation*Vector3.up,axis);
+            thrown.SetPositionAndRotation(tip-axis*tipLength,turn*releaseRotation);
+        }
+
+        void DropSpear(Vector3 tip,Vector3 axis)
+        {
+            // A mobile target cannot support a fixed spear in mid-air.
+            impactAxis=axis;
+            impactTip=tip;
+            groundTip=Physics.Raycast(tip,Vector3.down,out var ground,10,
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
+                ?ground.point:new Vector3(tip.x,0,tip.z);
+            dropDuration=Sqrt(2*Max(0,tip.y-groundTip.y)/Abs(Physics.gravity.y));
+        }
+
+        void FlySpear(float dt,bool active)
+        {
+            if(!thrown)return;
+            if(elapsed<travel){
+                elapsed=Min(travel,elapsed+dt);
+                float u=elapsed/travel;
+                Vector3 tip=origin+elapsed*(initialVelocity+Physics.gravity*(elapsed*.5f));
+                // Keep the original aim assist only for a target already
+                // acquired at release. The hit lands when the tip arrives.
+                Vector3 drift=Live(intended)?Vector3.ClampMagnitude(intended.Aim-contact,1.1f):Vector3.zero;
+                tip+=drift*(u*u);
+                var velocity=initialVelocity+Physics.gravity*elapsed+drift*(2*u/travel);
+                var shaft=releaseRotation*Vector3.up;
+                var aim=velocity.sqrMagnitude<.01f?shaft:Vector3.RotateTowards(shaft,velocity.normalized,1.19f,0);
+                var axis=Vector3.Slerp(shaft,aim,SmoothStep(0,1,Clamp01(u*2.4f)));
+                if(u>.65f && axis.y>-.22f && !intended)
+                    axis=Vector3.Slerp(axis,new Vector3(axis.x,-.27f,axis.z).normalized,SmoothStep(0,1,(u-.65f)/.35f));
+                SetSpearTip(tip,axis);
+                if(elapsed>=travel){
+                    if(Live(intended) && Vector3.Distance(tip,intended.Aim)<.75f && ClearRay(origin,tip))
+                        StrikeFoe(intended,projectile,chargedCast,false);
+                    else Emit(Chirp.Hit);
+                    if(intended)DropSpear(tip,axis);
+                }
+            }else if(dropTime<dropDuration){
+                dropTime=Min(dropDuration,dropTime+dt);
+                float u=dropTime/dropDuration;
+                var down=new Vector3(impactAxis.x,-.39f,impactAxis.z).normalized;
+                SetSpearTip(Vector3.Lerp(impactTip,groundTip,u*u),Vector3.Slerp(impactAxis,down,SmoothStep(0,1,u)));
+            }
+            if(InFlight || !active || !FarmInput.Pressed(Key.E))return;
+            var point=thrown.position+thrown.up*tipLength;
+            if(Min(Flat(point-transform.position),Flat(thrown.position-transform.position))>2.25f)return;
+            ClearCast();SpearLanded=false;Reclaimed++;
+            if(HandArm.kind==ActionKind.StoneSpear){strike=-1;shotAt=Max(shotAt,Time.time+.14f);}
+            Notice("돌창을 회수했어요.",1.2f);
+        }
+    }
+}
