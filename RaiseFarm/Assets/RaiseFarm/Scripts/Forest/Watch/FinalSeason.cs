@@ -66,7 +66,7 @@ namespace RaiseFarm.Forest
         bool EndingInput(Keyboard keys)
         {
             if(!EndScreen)return false;
-            if(keys!=null && keys.enterKey.wasPressedThisFrame)ContinueEndless();
+            if(FarmInput.OK || keys!=null && keys.enterKey.wasPressedThisFrame)ContinueEndless();
             return true;
         }
     }
@@ -74,7 +74,7 @@ namespace RaiseFarm.Forest
     public partial class ForestHud
     {
         Image finish;
-        Text finalNumbers;
+        Text finalNumbers,finalContinue;
         public bool EndingVisible=>finish && finish.gameObject.activeInHierarchy && finalNumbers.text.Length>0;
         bool DrawEnding(FarmWatch w)
         {
@@ -87,9 +87,10 @@ namespace RaiseFarm.Forest
                 Caption(plaque.transform,new(0,69),new(1000,92),Milk,52).text="일곱 시대를 건너온 농장";
                 Plate("First light",plaque.transform,new(0,8),new(813,3),Moss);
                 finalNumbers=Caption(plaque.transform,new(0,-50),new(1120,67),Milk,27);
-                Caption(plaque.transform,new(0,-131),new(1070,48),Moss,25).text="Enter   끝없는 밤으로 계속하기";
+                finalContinue=Caption(plaque.transform,new(0,-131),new(1070,48),Moss,25);
                 Caption(plaque.transform,new(0,-180),new(1090,42),Milk,19).text="이제 매일 밤 적이 강해집니다. 연속으로 지켜낸 밤은 최고 기록으로 남아요.";
             }
+            finalContinue.text=(FarmInput.UsingPad?"A":"Enter")+"   끝없는 밤으로 계속하기";
             finalNumbers.text=w.EndStats;
             finish.gameObject.SetActive(true);finish.transform.SetAsLastSibling();return true;
         }

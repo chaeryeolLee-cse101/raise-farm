@@ -75,7 +75,7 @@ namespace RaiseFarm.Forest
             var data=j.catalog;
             var found=j.Book;
             int n=found.AvailableCount;
-            bookClose.text=FarmInput.Hints("방향키 또는 휠  넘기기       Tab  닫기");
+            bookClose.text=FarmInput.UsingPad?"방향 패드    넘기기       B    닫기":FarmInput.Hints("방향키 또는 휠  넘기기       Tab  닫기");
             tabKey.text=FarmInput.Hints("Tab   제작 수첩      ")+found.Count+" / "+n;
             badge.gameObject.SetActive(!j.BookOpen && (game.Hints || j.Detailed || j.Ending));
             float remaining=j.NoticeUntil-Time.time;

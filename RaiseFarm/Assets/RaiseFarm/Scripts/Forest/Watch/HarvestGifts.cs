@@ -59,9 +59,9 @@ namespace RaiseFarm.Forest
         {
             if(!Gifts)return false;
             if(kb!=null){
-                if(kb.digit1Key.wasPressedThisFrame)PickGift(0);
-                else if(kb.digit2Key.wasPressedThisFrame)PickGift(1);
-                else if(kb.digit3Key.wasPressedThisFrame)PickGift(2);
+                if(FarmInput.Left || kb.digit1Key.wasPressedThisFrame)PickGift(0);
+                else if(FarmInput.Up || kb.digit2Key.wasPressedThisFrame)PickGift(1);
+                else if(FarmInput.Right || kb.digit3Key.wasPressedThisFrame)PickGift(2);
             }
             return true;
         }
@@ -77,6 +77,7 @@ namespace RaiseFarm.Forest
     {
         UnityEngine.UI.Image awards;
         UnityEngine.UI.Text[] giftCards;
+        UnityEngine.UI.Text giftGuide;
         void DrawGifts(FarmWatch w)
         {
             if(!w.Gifts){if(awards)awards.gameObject.SetActive(false);return;}
@@ -92,8 +93,10 @@ namespace RaiseFarm.Forest
                     giftCards[i]=Caption(panel.transform,new(0,-27),new(424,119),Milk,23);
                     giftCards[i].lineSpacing=1.5f;
                 }
-                Caption(awards.transform,new(0,-219),new(1190,42),Milk,21).text="숫자 키로 선택    ·    이미 익힌 기술은 낟알 4개로 바뀝니다";
+                giftGuide=Caption(awards.transform,new(0,-219),new(1190,42),Milk,21);
             }
+            giftGuide.text=FarmInput.UsingPad?"방향 패드     ← 농사      ↑ 전투      → 시설     ·     보유한 기술은 4알로 바뀝니다":
+                "숫자 키로 선택    ·    이미 익힌 기술은 낟알 4개로 바뀝니다";
             awards.gameObject.SetActive(true);awards.transform.SetAsLastSibling();
             for(int i=0;i<3;i++)giftCards[i].text=w.GiftLabel(i);
         }

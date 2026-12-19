@@ -146,12 +146,14 @@ namespace RaiseFarm.Forest
         bool HandlePause(Keyboard kb)
         {
             if(J.BookOpen || kb==null)return Paused;
+            if(Paused && (FarmInput.Back || FarmInput.Menu)){MenuKey(Key.Escape);return true;}
+            if(Page==Sheet.Keys && FarmInput.OK)return true;
             if(Page==Sheet.Bind){
                 foreach(var button in kb.allKeys)if(button.wasPressedThisFrame){BindKey(button.keyCode);break;}
                 return true;
             }
             if(!Paused && FarmInput.Pressed(Key.T))SkipGuide();
-            if(!Paused && !FarmInput.Pressed(Key.K) && !FarmInput.Pressed(Key.J) && !kb.escapeKey.wasPressedThisFrame)return false;
+            if(!Paused && !FarmInput.Pressed(Key.K) && !FarmInput.Pressed(Key.J) && !FarmInput.Pressed(Key.Escape))return false;
             foreach(var key in menuKeys)if(FarmInput.Pressed(key)){MenuKey(key);break;}
             return true;
         }
@@ -227,10 +229,20 @@ namespace RaiseFarm.Forest
             bool ledger=w.Page==FarmWatch.Sheet.Ledger;
             pageTitle.text=ledger?"내 농장 통계":keys?"조작 키":options?"설정":"일시 정지";
             menuCopy.alignment=keys?TextAnchor.MiddleLeft:TextAnchor.MiddleCenter;
+            bool pad=FarmInput.UsingPad;
+            menuCopy.fontSize=pad && keys?23:27;
+            if(pad && keys){
+                pageTitle.text="게임패드";
+                menuCopy.text=FarmInput.PadHelp;pageKeys.text="B    돌아가기";return true;
+            }
             menuCopy.text=keys?FarmInput.Hints(w.MenuCopy):w.MenuCopy;
             pageKeys.text=ledger?"이 농장을 시작한 날부터 셉니다.      K  닫기      Esc  일시 정지":keys?"Enter   키 바꾸기                  Esc   돌아가기":options?"↑ ↓   항목       ← →   변경       Esc   저장하고 돌아가기":
                 "↑ ↓   이동      Enter   선택      J   도전 과제     K   통계     Esc   계속"+(w.State.Dark?"\n전투 중 나가면 오늘 아침부터 이어집니다.":"");
             pageKeys.text=FarmInput.Hints(pageKeys.text);
+            if(pad)pageKeys.text=ledger?"LB + Y   닫기      B   일시 정지":
+                options?"↑ ↓   항목       ← →   변경       B   저장하고 돌아가기":
+                "↑ ↓   이동      A   선택      LB + X   도전 과제      LB + Y   통계      B   계속"+
+                (w.State.Dark?"\n전투 중 나가면 오늘 아침부터 이어집니다.":"");
             return true;
         }
     }

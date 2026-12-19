@@ -225,7 +225,7 @@ namespace RaiseFarm.Forest
         bool Browse(Keyboard kb,Mouse mouse)
         {
             if(kb==null || mouse==null)return BookOpen;
-            if(BookOpen && kb.escapeKey.wasPressedThisFrame)
+            if(BookOpen && (kb.escapeKey.wasPressedThisFrame || FarmInput.Back || FarmInput.Menu))
             {
                 ToggleBook();
                 Cursor.lockState=CursorLockMode.Locked;
@@ -239,10 +239,10 @@ namespace RaiseFarm.Forest
             if(!BookOpen)return false;
             int delta=0;
             float wheel=mouse.scroll.ReadValue().y;
-            if(kb.leftArrowKey.wasPressedThisFrame || wheel>0)delta=-1;
-            if(kb.rightArrowKey.wasPressedThisFrame || wheel<0)delta=1;
-            if(kb.upArrowKey.wasPressedThisFrame)delta=-3;
-            if(kb.downArrowKey.wasPressedThisFrame)delta=3;
+            if(FarmInput.Left || kb.leftArrowKey.wasPressedThisFrame || wheel>0)delta=-1;
+            if(FarmInput.Right || kb.rightArrowKey.wasPressedThisFrame || wheel<0)delta=1;
+            if(FarmInput.Up || kb.upArrowKey.wasPressedThisFrame)delta=-3;
+            if(FarmInput.Down || kb.downArrowKey.wasPressedThisFrame)delta=3;
             if(delta!=0)Page=(Page+delta+Book.AvailableCount)%Book.AvailableCount;
             return true;
         }

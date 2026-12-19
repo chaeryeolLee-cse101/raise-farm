@@ -53,6 +53,7 @@ namespace RaiseFarm.Forest
         public void Disconnect()
         {
             InputSystem.onBeforeUpdate-=Queue;
+            DisconnectPad();
             if(Active==this)Active=null;
             if(keyboard!=null && keyboard.added)InputSystem.RemoveDevice(keyboard);
             if(mouse!=null && mouse.added)InputSystem.RemoveDevice(mouse);
@@ -70,6 +71,7 @@ namespace RaiseFarm.Forest
             if(left && !lastUse){Presses++;if(s.Dark)Attacks++;else FarmPresses++;}
             if(right && !lastBlock){Presses++;Blocks++;}
             lastUse=left;lastBlock=right;
+            if(Controller!=null)InputSystem.QueueStateEvent(Controller,PadState);
             InputSystem.QueueStateEvent(keyboard,keys);
             InputSystem.QueueStateEvent(mouse,pointer.WithButton(MouseButton.Left,left).WithButton(MouseButton.Right,right));
         }

@@ -23,8 +23,8 @@
 | 도전 과제 20개 | 통과 | 9c0f056 TwentyAchievementsHaveDistinctRulesNotifyAndPersist · Evidence/ui/medal.png, medals.png · badges.json |
 | 통계 화면 | 통과 | ada0e9b LedgerKeepsThreeTotalsAcrossDaysAndReload · Evidence/ui/ledger.png · ledger2.json |
 | 날씨 두 가지 | 통과 | 228066c TailwindAddsGrainWithoutFreePoints, DrizzleOnlyWatersCoveredBedsAndRestores · Evidence/ui/breeze.png, drizzle.png · rewards.csv · weatherFinal.json |
-| 조작 키 바꾸기 | 하는 중 |  |
-| 게임패드 지원 | 안 함 |  |
+| 조작 키 바꾸기 | 통과 | 8838dd8 RebindThroughPausePersistsAndOnlyNewKeyWorks · Evidence/ui/key-*.png · keyMap.json |
+| 게임패드 지원 | 하는 중 |  |
 | 마지막 깐깐한 재검사 | 안 함 |  |
 
 ## 작업 시작 시점
@@ -62,3 +62,5 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 11:26 | 통계 화면 | 농장별 누적 통계를 K로 열고 새 농장에서 초기화. 보상 직후 화면 재확인. 수확 112알, 방어 1회, 처치 5기. | 64/64 ada0e9b | 다음은 날씨 두 가지
 11:33 | 날씨 첫 검증 | 66/66 후 기존 갈래 측정을 새로 돌리자 대습격 엔딩에서 선택 전 번호 -1 기록. 보상 적용은 다음 날 정상. 최초 자료 rewards-before-continue.csv 보존. 엔딩과 선택 종료를 기다리고 18개 번호까지 대조.
 11:37 | 날씨 두 가지 | 3일 주기 맑음·산들바람(+1알)·이슬비(덮은 땅에 물). 불이익과 자동 수확은 제외. 두 화면 열람. 18개 선택 번호 일치. 6일 총 7,341알·5,238알·5,238알. | 66/66 228066c | 다음은 조작 키 바꾸기
+11:42 | 조작 키 바꾸기 | Esc → 조작 키 → Enter에서 키 변경. 중복 거절·취소·초기화와 메시지, 새 장면에서 이동과 도움말 입력 검증. 확인·뒤로·메뉴 방향키와 마우스는 고정. | 67/67 8838dd8 | 다음은 게임패드 지원
+11:47 | 패드 첫 검증 | gamepad 68/69. 시설·회피·모아치기·보상 성공. 200프레임 검사 전체가 3.42초라 맨손 6.6초를 채우지 못했다. 작업 시간과 프레임 수는 유지하고 검사 시각을 프레임당 0.05초로 고정.

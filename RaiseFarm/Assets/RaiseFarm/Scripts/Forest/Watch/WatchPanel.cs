@@ -34,6 +34,7 @@ namespace RaiseFarm.Forest
             var point=Plate("Guard",root,new(265,-120),new(452,44),Fern);
             Anchor(point,0,1);feed=Caption(point.transform,Vector2.zero,new(450,42),Milk,20);
             scoreLine=progress;
+            direction.rectTransform.sizeDelta=new(1160,50);
             task.transform.parent.GetComponent<Image>().color=panel;
             land.transform.parent.gameObject.SetActive(false);recipe.transform.parent.gameObject.SetActive(false);
             comparison.transform.parent.gameObject.SetActive(false);
@@ -74,6 +75,8 @@ namespace RaiseFarm.Forest
                "낮에는 농사를, 밤에는 농장 방어를    ·    끝없는 밤 최고 "+w.Best+"일";
             frontKeys.text=w.ConfirmNew?"Enter   시작하기          Esc   돌아가기":
                 (w.HasContinue?"Enter   이어하기            ":"")+"N   새로 시작";
+            if(FarmInput.UsingPad)frontKeys.text=w.ConfirmNew?"A   시작하기          B   돌아가기":
+                (w.HasContinue?"A   이어하기            ":"")+"Y   새로 시작";
             frontHint.text=string.IsNullOrEmpty(w.ArchiveHint)?"매일 아침과 시대가 바뀔 때 자동으로 저장됩니다.":w.ArchiveHint;
         }
         void WatchOverlay(FarmWatch w)
@@ -129,7 +132,8 @@ namespace RaiseFarm.Forest
                 "C 길게 방패 깨기   Ctrl 피하기   기계는 위쪽 약점\n"+
                 "밤에는 저장고와 내 몸을 지키세요. 새벽에 회복합니다.\n"+
                 "<color=#BDDCA8>"+w.Forecast+"    "+s.Age.threat+"    "+s.Wave+"기    도움말을 보는 동안에도 시간이 흘러요.</color>";
-                how.text=FarmInput.Hints(how.text);
+                how.fontSize=FarmInput.UsingPad?23:25;
+                how.text=FarmInput.UsingPad?"<color=#FFD394><b>게임패드     ·     RS 닫기</b></color>\n\n"+FarmInput.PadHelp+"\n\n흙 파기 → 심기 → 덮기 → 물 주기 → 수확":FarmInput.Hints(how.text);
             }
             night.enabled=false;
             shade.color=new Color(.72f,.11f,.04f,w.HitFlash*.24f);
@@ -154,6 +158,7 @@ namespace RaiseFarm.Forest
                 feed.text=s.Dark?s.Age.weapon+" +"+s.Forge+"   ·   "+(w.Calm?"휴식":w.EnRoute+"기 남음   F  회복"):
                     "밭 "+j.Rules.Land+"칸   ·   "+d.crops[s.Seeds].name+"   ·   물 "+(w.Irrigated?"물길":j.WaterLeft+"회")+"   ·   H 도움말  J 도전";
                 task.text=FarmInput.Hints(task.text);
+                feed.fontSize=FarmInput.UsingPad?18:20;
                 feed.text=FarmInput.Hints(feed.text);
                 string info=w.Away?"일시 정지    화면 클릭   계속하기":j.Action;
                 if(!w.Away && !w.Armed && !w.Axing && j.Progress>0)info+="    "+RoundToInt(j.Progress*100)+"%";

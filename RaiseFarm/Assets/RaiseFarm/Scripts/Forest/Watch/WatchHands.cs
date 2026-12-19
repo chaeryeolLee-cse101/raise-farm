@@ -46,7 +46,7 @@ namespace RaiseFarm.Forest
             if(w.Presenting || w.Gifts)return;
             if(!w.Armed)w.weapon.gameObject.SetActive(false);
             active=active && !Player.Guided && !axe.Grip.Held && !Reaching && axe.Grip.LastUse!=Time.frameCount;
-            bool use=active && mouse.leftButton.isPressed;
+            bool use=active && FarmInput.Use;
             if(!use)needNewPress=false;
             if(needNewPress)use=false;
             bool press=active && FarmInput.Pressed(Key.E);
@@ -66,7 +66,7 @@ namespace RaiseFarm.Forest
             if(w.Armed)
             {
                 task=TaskId.Craft;
-                if(w.Freeze<=0)w.CombatPose(dt,use,active && mouse.rightButton.isPressed);
+                if(w.Freeze<=0)w.CombatPose(dt,use,active && FarmInput.Guard);
                 text=w.Info;
                 Near=Facing=w.Sighted;
             }

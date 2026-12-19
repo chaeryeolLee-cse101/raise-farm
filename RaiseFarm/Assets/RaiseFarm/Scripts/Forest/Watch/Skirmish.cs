@@ -75,6 +75,7 @@ namespace RaiseFarm.Forest
             if(active && State.Dark && FarmInput.Pressed(Key.LeftCtrl)){
                 var local=new Vector3((FarmInput.Held(Key.D)?1:0)-(FarmInput.Held(Key.A)?1:0),0,
                     (FarmInput.Held(Key.W)?1:0)-(FarmInput.Held(Key.S)?1:0));
+                var stick=FarmInput.Walk;local+=new Vector3(stick.x,0,stick.y);
                 Dodge(transform.TransformDirection(local==Vector3.zero?Vector3.right:local));
             }
             var displacement=shove*dt;

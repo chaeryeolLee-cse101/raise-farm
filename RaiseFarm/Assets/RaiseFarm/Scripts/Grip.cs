@@ -34,7 +34,7 @@ namespace RaiseFarm
                 if(Held) Release(false);
                 else if(Target) Take(Target);
             }
-            else if(Held && Forest.FarmPilot.Pointer.leftButton.wasPressedThisFrame) Release(true);
+            else if(Held && Forest.FarmInput.Throw) Release(true);
         }
         public void Take(Produce item)
         {

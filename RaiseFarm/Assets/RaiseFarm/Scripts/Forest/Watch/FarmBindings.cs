@@ -34,13 +34,17 @@ namespace RaiseFarm.Forest
         static string ReplaceLabel(Match token)
         {
             for(int i=0;i<Actions.Length;i++)if(Name(Actions[i])==token.Value)
-                return Name(Assigned(Actions[i]));
+                return UsingPad?PadName(Actions[i]):Name(Assigned(Actions[i]));
             return token.Value;
         }
-        public static string Hints(string original)=>owner && customized && !string.IsNullOrEmpty(original)?
-            Labels.Replace(original,ReplaceLabel):original;
-        public static bool Held(Key key)=>FarmPilot.Keys?[Assigned(key)].isPressed==true;
-        public static bool Pressed(Key key)=>FarmPilot.Keys?[Assigned(key)].wasPressedThisFrame==true;
+        public static string Hints(string original)
+        {
+            if(!owner || (!customized && !UsingPad) || string.IsNullOrEmpty(original))return original;
+            string text=Labels.Replace(original,ReplaceLabel);
+            return UsingPad?text.Replace("왼쪽","RT").Replace("오른쪽","LT").Replace("Esc","B"):text;
+        }
+        public static bool Held(Key key)=>FarmPilot.Keys?[Assigned(key)].isPressed==true || PadButton(key)?.isPressed==true;
+        public static bool Pressed(Key key)=>FarmPilot.Keys?[Assigned(key)].wasPressedThisFrame==true || PadButton(key)?.wasPressedThisFrame==true;
 
         static bool customized;
         internal static void Attach(FarmWatch w)

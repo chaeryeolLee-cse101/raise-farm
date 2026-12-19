@@ -70,8 +70,9 @@ namespace RaiseFarm
             if(Forest.FarmInput.Pressed(Key.B)) Bob=!Bob;
             Vector2 input=new((Forest.FarmInput.Held(Key.D)?1:0)-(Forest.FarmInput.Held(Key.A)?1:0),
                               (Forest.FarmInput.Held(Key.W)?1:0)-(Forest.FarmInput.Held(Key.S)?1:0));
+            input=Vector2.ClampMagnitude(input+Forest.FarmInput.Walk,1);
             if(Guided) {velocity=Vector3.zero;lookLag=Vector2.zero;return;}
-            if(Active) Look(mouse.delta.ReadValue()*.093f*Sensitivity);
+            if(Active) Look((mouse.delta.ReadValue()*.093f+Forest.FarmInput.Look)*Sensitivity);
             Step(Active?input:Vector2.zero,Forest.FarmInput.Held(Key.LeftShift),Active&&Forest.FarmInput.Pressed(Key.Space),Min(Time.deltaTime,.05f));
         }
         public void Look(Vector2 delta)

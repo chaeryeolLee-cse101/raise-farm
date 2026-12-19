@@ -106,7 +106,7 @@ namespace RaiseFarm.Forest
         bool Cinema(Keyboard keys)
         {
             if(!Presenting)return false;
-            if(keys!=null && (keys.spaceKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame))
+            if(keys!=null && (keys.spaceKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame || FarmInput.OK || FarmInput.Back))
                 NextSlide();
             else if(slide<4)slide=Min(4,slide+Time.unscaledDeltaTime);
             return true;
@@ -137,7 +137,7 @@ namespace RaiseFarm.Forest
             rule.rectTransform.sizeDelta=new(850*SmoothStep(0,1,t*1.5f),3);
             eraTitle.text=w.State.Age.name+" 시대";
             eraBody.text=w.Summary?w.Unlocks:w.Tip;
-            eraNext.text=w.Summary?"Enter   농장으로 돌아가기":"Space   건너뛰기";
+            eraNext.text=FarmInput.UsingPad?(w.Summary?"A   농장으로 돌아가기":"A   건너뛰기"):w.Summary?"Enter   농장으로 돌아가기":"Space   건너뛰기";
             return true;
         }
     }

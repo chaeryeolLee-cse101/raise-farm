@@ -129,12 +129,13 @@ namespace RaiseFarm.Forest
         }
         internal bool SessionInput(Keyboard kb)
         {
+            FarmInput.DetectDevice(kb);
             if(EndingInput(kb) || Cinema(kb) || RewardInput(kb))return true;
             if(!AtTitle)return HandlePause(kb);
             if(kb!=null){
-                if(kb.escapeKey.wasPressedThisFrame)ChooseTitle(2);
-                else if(kb.nKey.wasPressedThisFrame)ChooseTitle(1);
-                else if(kb.enterKey.wasPressedThisFrame)ChooseTitle(0);
+                if(kb.escapeKey.wasPressedThisFrame || FarmInput.Back)ChooseTitle(2);
+                else if(kb.nKey.wasPressedThisFrame || FarmInput.New)ChooseTitle(1);
+                else if(kb.enterKey.wasPressedThisFrame || FarmInput.OK)ChooseTitle(0);
             }
             return true;
         }

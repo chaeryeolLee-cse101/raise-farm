@@ -86,7 +86,7 @@ namespace RaiseFarm.Forest
             if(!State.Fell && (!journey || journey.Chopping && !journey.Reaching && journey.Equipped==Implement.Axe))
             {
                 Aim(eye);
-                if(playing && FarmPilot.Pointer.leftButton.isPressed && !Busy) TrySwing();
+                if(playing && FarmInput.Use && !Busy) TrySwing();
             }
             if(swing>=0) Swing(dt);
             if(State.Fell && !State.Open) Fall(dt);
@@ -102,7 +102,7 @@ namespace RaiseFarm.Forest
             Shader.SetGlobalVector(Gap,new(at.x,at.y,at.z,Opening*(1+.45f*pulse)));
             fx.Tick(dt,fire,tree,Opening);
             if(journey && journey.Equipped!=Implement.Axe && !State.Fell && tree.arrow.gameObject.activeSelf)tree.arrow.gameObject.SetActive(false);
-            if(playing && !FarmPilot.Pointer.leftButton.isPressed) load=0;
+            if(playing && !FarmInput.Use) load=0;
         }
         public void HeavyImpact()
         {
