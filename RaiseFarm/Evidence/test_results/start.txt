@@ -1,0 +1,40 @@
+b3255fe (HEAD -> codex/raise-farm-overnight-20261219) Preserve existing Raise Farm artwork, scene and supplied overnight criteria
+?? Evidence/
+?? OVERNIGHT_LOG.md
+
+Algorithm : SHA256
+Hash      : 75AE87716E2DD6B06F42881109DD46FBFF3E338BE326F4E8F64C7ECB09E921C1
+Path      : C:\UnityProjects\raise-farm\RaiseFarm\OVERNIGHT_GOAL (1).md
+
+status: ready
+compiling: false
+domainReloadInProgress: false
+codeLoadCount: 1
+autoRefresh: enabled
+playMode: stopped
+sceneDirty: false
+foreground: false
+runInBackground: true
+autoTick: false
+lastHeartbeat: 2026-12-19T09:12:02.417225Z
+projectPath: C:\UnityProjects\raise-farm\RaiseFarm
+unityVersion: 6000.3.30f1
+role: main
+instanceName: Main Editor
+status: idle
+id: 
+failed: false
+errors: []
+compilationFailed: false
+generation: 0
+updatedUtc: 
+entries: []
+cursor: 0
+session: 9b0fd98f2ca64ddf86e89c880748dacd
+returned: 0
+dropped: false
+reset: false
+counts: {"error":0,"warn":0,"log":0}
+groundTruth: {"sampledUtc":"2026-12-19T09:12:02.5258332Z","ageMs":176,"compilationFailed":false,"compiling":false,"consoleErrors":0,"consoleWarnings":0,"consoleLogs":0,"seeded":true}
+art: 렌더러 121개 검사, 확인 필요 0개  
+farm: 123 farm defence checks passed

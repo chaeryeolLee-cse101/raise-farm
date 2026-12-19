@@ -1,0 +1,35 @@
+{
+    "status":  "completed",
+    "duration":  1.67,
+    "summary":  {
+                    "total":  3,
+                    "passed":  3,
+                    "failed":  0,
+                    "skipped":  0,
+                    "inconclusive":  0
+                },
+    "results":  [
+                    {
+                        "fullName":  "StartingRules.NoMissingInvaderPrefabs",
+                        "status":  "Passed",
+                        "duration":  0.0899327,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "StartingRules.WatchChecksOnSceneData",
+                        "status":  "Passed",
+                        "duration":  0.0029897,
+                        "message":  null,
+                        "stackTrace":  null
+                    },
+                    {
+                        "fullName":  "LiveFarm.RealFarmLoadsWatchAndSharesField",
+                        "status":  "Passed",
+                        "duration":  1.5273455,
+                        "message":  null,
+                        "stackTrace":  null
+                    }
+                ],
+    "id":  "06705df56fb2403e96e32419b4003a7d"
+}

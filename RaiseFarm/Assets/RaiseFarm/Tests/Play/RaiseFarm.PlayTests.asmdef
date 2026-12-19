@@ -1,0 +1,9 @@
+{
+  "name": "RaiseFarm.PlayTests",
+  "references": [],
+  "includePlatforms": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}
