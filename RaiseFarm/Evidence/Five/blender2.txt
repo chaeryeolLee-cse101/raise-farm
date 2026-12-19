@@ -1,0 +1,16 @@
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:34:15)
+TraceRope 40 verts 28 tris
+Ox 4156 verts 4886 tris
+OxLeg 190 verts 196 tris
+Mount 4497 verts 5110 tris
+MountLeg 190 verts 196 tris
+Share 1912 verts 1196 tris
+PloughGrip 1942 verts 1642 tris
+IronHook 1764 verts 1444 tris
+IronEdge 822 verts 712 tris
+LongPike 1133 verts 1040 tris
+HornBow 1982 verts 1564 tris
+StoneGate 4968 verts 2484 tris
+TowerDeck 3096 verts 2320 tris
+FirstBolt 1643 verts 1316 tris
+Info: Saved as "Annex.blend"

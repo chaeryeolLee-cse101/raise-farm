@@ -1,0 +1,14 @@
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:34:15)
+AshDibble 1043 verts 976 tris
+FlintKnife 1322 verts 1064 tris
+HearthAxe 1262 verts 1152 tris
+RiverSpear 1134 verts 1040 tris
+PineTorch 1742 verts 1542 tris
+HearthRing 2049 verts 2022 tris
+BrushPit 2116 verts 2192 tris
+BearHide 2380 verts 2082 tris
+BearMuzzle 1124 verts 1580 tris
+ScoutKnife 822 verts 712 tris
+WrappedArm 962 verts 1012 tris
+Arrow 392 verts 288 tris
+Info: Saved as "Annex.blend"

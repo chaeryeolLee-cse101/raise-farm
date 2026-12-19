@@ -67,6 +67,8 @@ namespace RaiseFarm.Forest
             var axe=journey.axe.axe;
             var hand=journey.hand;
             bool bare=hand.gameObject.activeInHierarchy;
+            bool paired=journey.watch && journey.watch.data.Five && journey.hoe.gameObject.activeInHierarchy &&
+                (journey.watch.CurrentStroke is Stroke.Plough or Stroke.Drill);
             bool cup=bare && journey.secondHand.gameObject.activeInHierarchy;
             var weapon=journey.watch && journey.watch.Shooting?journey.watch.weapon:null;
             Transform tool=weapon?weapon:axe.gameObject.activeInHierarchy?axe:
@@ -82,7 +84,7 @@ namespace RaiseFarm.Forest
             bool releasing=!carrying && grasp>0;
             skin.enabled=bare || tool!=null || carrying || releasing;
             if(rightCuff)rightCuff.gameObject.SetActive(skin.enabled);
-            if(leftCuff)leftCuff.gameObject.SetActive(cup || log || (releasing && wasLog));
+            if(leftCuff)leftCuff.gameObject.SetActive(paired || cup || log || (releasing && wasLog));
             if(!skin.enabled)return;
             properties.SetVector(GripCenter,Vector4.zero);
             if(carrying)
@@ -133,13 +135,15 @@ namespace RaiseFarm.Forest
                 else if(weapon)right.Wrap(eye,weapon.position,weapon.up,.019f);
                 else if(tool==axe)
                     right.Wrap(eye,tool.TransformPoint(-.018f,.133f,.0056f),tool.up,.014f);
-                else if(tool==journey.hoe)
+                else if(tool==journey.hoe){
+                    if(paired)left.Wrap(eye,tool.TransformPoint(-.337f,.046f,.005f),tool.up,.022f);
                     right.Wrap(eye,tool.TransformPoint(.003f,.046f,.005f),tool.up,.022f);
+                }
                 else
                     right.Wrap(eye,tool.TransformPoint(0,0,-.013f),tool.forward,.021f,true);
             }
             right.Occluders(fingers,0);
-            if(cup || log)left.Occluders(fingers,10);
+            if(cup || log || paired)left.Occluders(fingers,10);
             properties.SetVectorArray(Fingers,fingers);
             properties.SetFloat(Soil,journey.dirt);
             properties.SetFloat(Wet,cup?(journey.WaterLeft>0?1:.38f):log?.015f:0);
@@ -277,7 +281,7 @@ namespace RaiseFarm.Forest
             {
                 lighting.SetVector(GripCenter,new Vector4(center.x,center.y,center.z,radius));
                 lighting.SetVector(GripAxis,axis);
-                var to=center-eye.TransformPoint(.362f,-.319f,-.182f);
+                var to=center-eye.TransformPoint(side*.362f,-.319f,-.182f);
                 var forward=Vector3.ProjectOnPlane(to,axis).normalized;
                 if(forward.sqrMagnitude<.5f)forward=Vector3.Cross(axis,eye.right);
                 // Stabilize roll around the shaft, even when a dibble points at the eye.

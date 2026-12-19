@@ -12,7 +12,7 @@ namespace RaiseFarm.Forest
         public int RaidSeed;
         public bool Invincible=>dodgeLeft>0;
         public bool AudioFeedback=>speaker && speaker.isPlaying;
-        public string DefenceTip=>State.AgeIndex switch {
+        public string DefenceTip=>data.Five?State.Craft.tactic:State.AgeIndex switch {
             0=>"뒤를 노리는 맹수  ·  Ctrl로 피하거나 맞기 직전 오른쪽으로 받아치세요.",
             1=>"약탈자가 달아나기 전에 잡으면 낟알을 돌려받아요.",
             2 or 3 or 4=>"정면 방패  ·  C를 길게 눌러 깨거나 받아친 뒤 공격하세요.",
@@ -36,13 +36,17 @@ namespace RaiseFarm.Forest
             var list=trap?State.trap:State.wall;
             if(list[side]>0 || !State.Spend(State.BuildCost(trap)))return false;
             list[side]=trap?(State.Has(13)?2:1):WallLife;
+            if(data.Five && !trap)State.bolts[side]=0;
             if(!trap && State.Has(14) && list[(side+2)%4]==0)list[(side+2)%4]=WallLife;
             if(trap)SnaresPlaced++;else WallsPlaced++;
             Emit(Chirp.Build);ShowDefences();return true;
         }
         void Place(bool trap)
         {
-            var what=trap?"덫":"울타리";
+            if(data.Five && State.AgeIndex==3 && !trap && State.wall[Side]>0){
+                Notice(LoadTower(Side)?"망루 화살   "+State.bolts[Side]+" / 4":State.bolts[Side]>=4?"화살이 가득 찼어요.":"낟알 한 알이 필요해요.");return;
+            }
+            var what=data.Five?State.Craft.sites[trap?1:0]:trap?"덫":"울타리";
             Notice(BuildAt(Side,trap)?SideName+"에 "+what+" 설치":
                 (trap?State.trap:State.wall)[Side]>0?SideName+"에 이미 "+what+"이 있어요.":"낟알이 부족해요.");
         }
@@ -53,7 +57,7 @@ namespace RaiseFarm.Forest
             var material=depot.GetComponentInChildren<MeshRenderer>(true).sharedMaterial;
             void Fit(GameObject part,string kind)
             {
-                var mesh=Resources.Load<Mesh>("Epoch/"+kind+age);
+                var mesh=data.Five?State.Craft.structures[kind=="Palisade"?0:1]:Resources.Load<Mesh>("Epoch/"+kind+age);
                 if(!mesh)return;
                 part.GetComponent<MeshFilter>().sharedMesh=mesh;
                 part.GetComponent<MeshRenderer>().sharedMaterial=material;
@@ -112,13 +116,17 @@ namespace RaiseFarm.Forest
         {
             if(Invincible){Evaded++;return;}
             bool front=Vector3.Dot(transform.forward,(r.transform.position-transform.position).normalized)>.32f;
-            if(Blocking && front && Time.time-raised<.2f){
+            if(Blocking && front && Time.time-raised<.2f && (!data.Five || State.AgeIndex>=1 && HasShield)){
                 r.stagger=1.34f;r.open=2;r.wind=0;r.warning.SetActive(false);
                 if(State.Has(8))Hurt(r,Max(1,State.Damage/2));
                 Parries++;Emit(Chirp.Parry);Cross=1;Feedback(false);Notice("받아치기  ·  지금 공격하세요",1.1f);
                 return;
             }
             bool covered=Blocking && front;
+            if(data.Five && covered && (r.Ranged && !HasShield || r.role?.line==RaidRole.BoltScout))covered=false;
+            if(data.Five && covered && r.role?.line==RaidRole.Chief && ++shieldCracks>=3){
+                shieldBroken=true;covered=false;Notice("쇠칼에 방패가 쪼개졌어요. 옆으로 피하세요.");
+            }
             Emit(covered?Chirp.Block:Chirp.Hit);
             State.TakeHit(covered?2:damage,false);
             shove=Vector3.ProjectOnPlane(transform.position-r.transform.position,Vector3.up).normalized*(covered?.89f:3.26f);
@@ -200,7 +208,7 @@ namespace RaiseFarm.Forest
         }
         void AimCharge(bool use,bool guard,float dt)
         {
-            bool want=FarmPilot.Keys!=null && FarmInput.Held(Key.C) && J.Player.Active && !guard && !use;
+            bool want=(!data.Five || State.AgeIndex>=2 && CanWind) && FarmPilot.Keys!=null && FarmInput.Held(Key.C) && J.Player.Active && !guard && !use;
             if(guard && !Blocking && strike<0)raised=Time.time;
             if(!want || strike>=0){winding=false;loaded=0;}
             if(want && strike<0 && Time.time>=shotAt){

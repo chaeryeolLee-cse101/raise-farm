@@ -84,7 +84,7 @@ namespace RaiseFarm.Forest
                 finish.color=new Color(.016f,.024f,.044f,.55f);
                 var plaque=Plate("Homestead",finish.transform,Vector2.zero,new(1176,482),new Color(.038f,.075f,.078f,.96f));
                 Caption(plaque.transform,new(0,144),new(1020,48),Amber,23).text="마지막 대습격   ·   방어 성공";
-                Caption(plaque.transform,new(0,69),new(1000,92),Milk,52).text="일곱 시대를 건너온 농장";
+                Caption(plaque.transform,new(0,69),new(1000,92),Milk,52).text=w.data.Five?"다섯 시대를 일군 농장":"일곱 시대를 건너온 농장";
                 Plate("First light",plaque.transform,new(0,8),new(813,3),Moss);
                 finalNumbers=Caption(plaque.transform,new(0,-50),new(1120,67),Milk,27);
                 finalContinue=Caption(plaque.transform,new(0,-131),new(1070,48),Moss,25);

@@ -1,0 +1,42 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raise Farm · 다섯 시대의 농장</title>
+<style>
+*{box-sizing:border-box}body{background:#111d19;color:#f6f0d9;margin:0;font-family:"Malgun Gothic",sans-serif}main{width:min(1180px,94vw);margin:3vh auto 5vh}
+header,.steps,nav,aside{display:flex;flex-wrap:wrap;align-items:center;gap:8px}header{justify-content:space-between}h1{font-size:clamp(20px,2.3vw,34px);letter-spacing:-.04em;margin:.4em 0}strong,b{color:#fac779}strong{letter-spacing:.21em;font-size:11px}
+nav{margin:14px 0 18px}button{background:#21332b;border:1px solid #415043;border-radius:6px;font-size:14px;cursor:pointer;color:inherit;font-family:inherit;padding:.7rem 1rem}button[aria-pressed=true]{background:#e2c28e;border-color:#e2c28e;color:#19271e;font-weight:700}button:hover{border-color:#fabf65}
+nav button{flex:1 1 150px}figure{margin:0;overflow:hidden;border-radius:9px;background:#0b1110}img{display:block;object-fit:contain;width:100%;height:min(53vh,54vw)}figcaption{background:#21332b;padding:15px 18px;font-size:16px;line-height:1.6}.steps{margin:14px 0;justify-content:space-between}.steps span{display:flex;flex-wrap:wrap;gap:7px}
+aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:.5rem 0 1.4rem}aside div{padding:.95rem;border-radius:6px;background:#192a21;line-height:1.7;font-size:14px}small,a{color:#b2cdb5;font-size:13px}a:focus,button:focus-visible{outline:2px solid white}
+</style></head><body><main>
+<header><div><strong>RAISE FARM</strong><h1>다섯 시대의 농장</h1></div><div><a id="play" href="FarmTools.mp4">농기구 영상 보기 ▶</a>　<a href="campaign.png">마지막 대습격 결과 보기 ↗</a></div></header><nav aria-label="시대 선택"></nav>
+<figure><a id="full" target="_blank" rel="noopener"><img id="frame" alt=""></a><figcaption id="note" aria-live="polite"></figcaption></figure>
+<div class="steps"><span id="tasks"></span><span id="beats"></span></div>
+<aside id="combat"></aside><small>Unity Play에서 촬영한 정지 화면입니다. 동작마다 시작, 중간, 마무리 순간을 골랐어요. 사진을 누르면 원본을 볼 수 있어요.</small>
+</main><script>
+const eras=[["돌과 나무","조","나무 막대로 한 칸씩 파고 손으로 씨를 뿌려요. 돌칼을 손목 안쪽으로 당겨 한 포기씩 거둬요.","돌도끼 · 돌창 · 횃불","모닥불 · 구덩이","늑대 · 멧돼지 · 곰","Dig"],["청동","콩","괭이를 들어 내려찍어요. 씨를 넣을 때 흙도 덮고, 짧은 낫으로 한 줄의 익은 콩을 함께 베요.","청동 창 · 활 · 가죽 방패","말뚝 울타리 · 경보 종","약탈자 · 궁수 · 굶주린 짐승","Dig"],["쇠","밀","소가 끄는 쟁기를 양손으로 밀어요. 가는 범위와 심는 범위가 한 줄로 늘고, 날을 돌려 밀을 묶어 베요.","쇠칼 · 쇠촉 활 · 긴 쇠창","돌담과 문 · 망루","방패병 · 창병 · 기마 약탈자","Dig"],["쇠뇌","벼","쇠고리가 달린 도구로 수문을 당겨요. 씨를 심으면 물이 차고, 낫으로 이삭을 끌어 모아 베요.","강철도 · 쇠뇌 · 연발 쇠뇌","망루 쇠뇌 · 해자","중무장 기병 · 쇠뇌병 · 수레 끄는 병사","Reap"],["화약과 총","수수","갈퀴를 당겨 흙을 고르고, 양손으로 파종기의 균형을 잡아요. 말이 끌고 가면 열린 밭의 빈 고랑에 한 번에 심어요.","장도 · 화승총 · 화약통","망루 대포 · 흙 둔덕","화승총병 · 폭탄병 · 돌격병","Sow"]];
+const get=id=>document.getElementById(id);
+let age=0,job="Dig",step=1;
+const stage=["lift","hit","out"];
+function menu(el,options,selected,select){
+ el.replaceChildren();
+ for(const [value,label] of options){
+ const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-pressed",value===selected);
+ b.onclick=()=>{select(value);show();};el.append(b);}
+}
+function show(){
+ const [era,crop,tip,kit,sites,enemies]=eras[age];
+ menu(document.querySelector("nav"),eras.map((v,i)=>[i,(i+1)+"  "+v[0]+" · "+v[1]]),age,v=>{age=v;job=eras[age][6];step=1});
+ const options=[["Dig",["땅 파기","괭이질","쟁기질","수문 열기","밭 고르기"][age]]];
+ if(age===4)options.push(["Sow","말 파종기"]);options.push(["Reap","수확"],["night","밤"]);
+ if(age<4)options.push(["visitor","예고"]);if(age>0)options.push(["summary","전환"]);
+ menu(get("tasks"),options,job,v=>{job=v;step=1});
+ const motion=["Dig","Sow","Reap"].includes(job);
+ menu(get("beats"),motion?[[0,"시작"],[1,"중간"],[2,"마무리"]]:[],step,v=>step=v);
+ const start=[0,87,168,265,346][age]/24;
+ get("play").href="FarmTools.mp4#t="+start.toFixed(3);get("play").textContent=era+" 시대부터 영상 보기 ▶";
+ const file=age+"-"+job+(motion?"-"+stage[step]:"")+".png";
+ get("full").href=file;get("frame").src=file;get("frame").alt=era+" 시대 "+crop+" "+options.find(p=>p[0]===job)[1];
+ get("note").textContent=tip;
+ get("combat").innerHTML=[["3 · 4 · 5",kit],["Z · X",sites],["오늘 밤",enemies]].map(([a,b])=>"<div><b>"+a+"</b><br>"+b+"</div>").join("");
+}
+show();
+</script></body></html>

@@ -23,6 +23,10 @@ namespace RaiseFarm.Forest
     [Serializable] public sealed class FarmRecord
     {
         public int age,points,total,food,day=1,land=3,wood,harvested,forge,seed,water,survived,dayYield;
+        public bool buried;
+        public Vector3 cacheSpot;
+        public int fertilizerSpent;
+        public int[] bolts=new int[4];
         public int[] walls=new int[4],traps=new int[4],rewards=new int[18];
         public BedRecord[] beds=new BedRecord[9];
         public int[] stock=new int[10];
@@ -31,7 +35,7 @@ namespace RaiseFarm.Forest
         public float seconds=108;
         public int medals,defeats;
         public int best,techniques,reaped,choices,lesson,guideBed;
-        public bool choosing,ending,storyWon,lastRaid;
+        public bool choosing,ending,storyWon,lastRaid,previewSeen;
         public int streak,endless;
         public FarmOptions options=new();
         public bool Valid(WatchPlan p)
@@ -109,7 +113,7 @@ namespace RaiseFarm.Forest
         public static FarmSlot Read(WatchPlan p,out string hint)
         {
             hint="";
-            var path=MainFile;
+            var path=p.Five?Path.Combine(Path.GetDirectoryName(MainFile),"five-seasons.json"):MainFile;
             var slot=Decode(path,p);
             if(slot!=null)return slot;
             slot=Decode(path+".bak",p);
@@ -120,7 +124,7 @@ namespace RaiseFarm.Forest
         public static bool Write(FarmSlot slot,WatchPlan p)
         {
             if(!slot.current.Valid(p) || !slot.dawn.Valid(p))return false;
-            var path=MainFile;
+            var path=p.Five?Path.Combine(Path.GetDirectoryName(MainFile),"five-seasons.json"):MainFile;
             try{
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 var body=JsonUtility.ToJson(slot);
@@ -178,10 +182,12 @@ namespace RaiseFarm.Forest
         public int[] Rewards {get;private set;}=new int[18];
         internal void Restore(FarmRecord r)
         {
-            StoryWon=r.storyWon;LastRaid=r.lastRaid;EndlessNight=r.endless;Streak=r.streak;
+            buried=r.buried;cacheSpot=r.cacheSpot;fertilizerSpent=r.fertilizerSpent;
+            PreviewSeen=r.previewSeen;StoryWon=r.storyWon;LastRaid=r.lastRaid;EndlessNight=r.endless;Streak=r.streak;
             Reaped=r.reaped;AgeIndex=r.age;Score=r.points;Total=r.total;Forge=r.forge;Seeds=r.seed;
             TotalDefeats=r.defeats;Survived=r.survived;Remaining=r.seconds;
             farm.Land=r.land;farm.Day=r.day;farm.Stored=r.food;farm.Harvested=r.harvested;
+            bolts=r.bolts?.Length==4?(int[])r.bolts.Clone():new int[4];
             wall=(int[])r.walls.Clone();trap=(int[])r.traps.Clone();Rewards=(int[])r.rewards.Clone();
             for(int i=0;i<9;i++){
                 cultivar[i]=r.beds[i].kind;

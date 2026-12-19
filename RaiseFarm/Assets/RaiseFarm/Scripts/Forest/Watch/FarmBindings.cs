@@ -54,6 +54,7 @@ namespace RaiseFarm.Forest
             if(keys?.Length!=Actions.Length){Reset();return;}
             customized=false;
             for(int i=0;i<keys.Length;i++){
+                if(owner.data.Five && (Key)keys[i] is Key.Digit4 or Key.Digit5){Reset();return;}
                 if(!CanUse((Key)keys[i]) || Array.IndexOf(keys,keys[i])!=i){Reset();return;}
                 customized|=(int)Actions[i]!=keys[i];
             }
@@ -66,6 +67,7 @@ namespace RaiseFarm.Forest
         }
         internal static string Assign(int index,Key physical)
         {
+            if(owner.data.Five && physical is Key.Digit4 or Key.Digit5)return "4와 5는 원거리 무기와 시대 장비에 써요.";
             if(!CanUse(physical))return "문자, 숫자, Shift, Ctrl, Tab 또는 Space를 누르세요.";
             var map=owner.Options.buttons;
             int other=Array.IndexOf(map,(int)physical);
@@ -125,7 +127,7 @@ namespace RaiseFarm.Forest
                 if(!show)continue;
                 bool focus=w.Line==i;
                 label.color=focus?Amber:Milk;
-                label.text=(focus?"▶ ":"    ")+FarmInput.Names[i]+"    "+(focus && w.Listening?"…":
+                label.text=(focus?"▶ ":"    ")+(w.data.Five && i is 15 or 16?w.State.Craft.sites[i-15]:FarmInput.Names[i])+"    "+(focus && w.Listening?"…":
                     FarmInput.Name(FarmInput.Assigned(FarmInput.Actions[i])));
             }
         }

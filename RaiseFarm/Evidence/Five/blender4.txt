@@ -1,0 +1,13 @@
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:34:15)
+Sorghum 15018 verts 15156 tris
+Rake 1788 verts 1484 tris
+DrillGrip 5462 verts 4984 tris
+SeedBox 1656 verts 864 tris
+SeedAxle 4024 verts 3276 tris
+GrainScythe 1764 verts 1444 tris
+LongBlade 822 verts 712 tris
+Matchlock 2026 verts 1646 tris
+ChargeCask 892 verts 852 tris
+TowerGun 8096 verts 4736 tris
+Earthwork 961 verts 896 tris
+Info: Saved as "Annex.blend"

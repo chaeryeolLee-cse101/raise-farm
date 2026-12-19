@@ -1,0 +1,662 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 195d4e7327fee6146b4856a1e9dc4ed0, type: 3}
+  m_Name: FiveSeasons
+  m_EditorClassIdentifier: Assembly-CSharp::RaiseFarm.Forest.WatchPlan
+  ages:
+  - name: "\uB3CC\uACFC \uB098\uBB34"
+    implement: "\uB098\uBB34 \uB9C9\uB300"
+    weapon: "\uB3CC\uB3C4\uB07C"
+    threat: "\uB291\uB300 \xB7 \uBA67\uB3FC\uC9C0 \xB7 \uACF0"
+    target: 100
+    reachBeds: 1
+    power: 20
+    life: 39
+    raid: 5
+    digSeconds: 1.74
+    interval: 0.77
+    reach: 2.36
+    speed: 1.64
+    style: 0
+    raider: 0
+    lieutenant: 1
+    toolMesh: {fileID: 4300000, guid: 083c5c14f4d0cff4b91825088e481386, type: 2}
+    weaponMesh: {fileID: 4300000, guid: 86fcd508137d578409c840b915735c86, type: 2}
+    homeUpgrade: {fileID: 4300000, guid: 07e0c249a7c85cf4c8142643c5832553, type: 2}
+  - name: "\uCCAD\uB3D9"
+    implement: "\uCCAD\uB3D9 \uAD2D\uC774\uC640 \uB0AB"
+    weapon: "\uCCAD\uB3D9 \uCC3D"
+    threat: "\uC57D\uD0C8\uC790 \xB7 \uAD81\uC218 \xB7 \uAD76\uC8FC\uB9B0 \uC9D0\uC2B9"
+    target: 148
+    reachBeds: 1
+    power: 33
+    life: 63
+    raid: 4
+    digSeconds: 1.44
+    interval: 0.56
+    reach: 3.18
+    speed: 1.56
+    style: 0
+    raider: 2
+    lieutenant: 2
+    toolMesh: {fileID: 4300000, guid: 88c26968b1c503d4e932fe76fd126c89, type: 2}
+    weaponMesh: {fileID: 4300000, guid: 8963b1fad498d0649b26949011d6e326, type: 2}
+    homeUpgrade: {fileID: 4300000, guid: 9c78423b3857e324caf7f79b9ce0bb85, type: 2}
+  - name: "\uC1E0"
+    implement: "\uC18C\uAC00 \uB044\uB294 \uC1E0 \uC7C1\uAE30"
+    weapon: "\uC1E0\uCE7C"
+    threat: "\uBC29\uD328\uBCD1 \xB7 \uCC3D\uBCD1 \xB7 \uAE30\uB9C8\uBCD1"
+    target: 192
+    reachBeds: 3
+    power: 41
+    life: 91
+    raid: 4
+    digSeconds: 2.28
+    interval: 0.42
+    reach: 2.49
+    speed: 1.12
+    style: 0
+    raider: 3
+    lieutenant: 3
+    toolMesh: {fileID: 4300000, guid: f43211037e4d0db478a3bbb495570234, type: 2}
+    weaponMesh: {fileID: 4300000, guid: 31979cba4d09fd34e923ffd4a3b6d2f7, type: 2}
+    homeUpgrade: {fileID: 4300000, guid: d1eaf2c1a63577446a3bcb80e551f68f, type: 2}
+  - name: "\uC1E0\uB1CC"
+    implement: "\uBB3C\uB808\uBC29\uC544\uC640 \uC218\uBB38"
+    weapon: "\uAC15\uCCA0\uB3C4"
+    threat: "\uC911\uBB34\uC7A5 \uAE30\uBCD1 \xB7 \uC1E0\uB1CC\uBCD1 \xB7 \uACF5\uC131
+      \uC218\uB808"
+    target: 285
+    reachBeds: 3
+    power: 56
+    life: 159
+    raid: 4
+    digSeconds: 1.59
+    interval: 0.39
+    reach: 2.59
+    speed: 2.44
+    style: 0
+    raider: 4
+    lieutenant: 3
+    toolMesh: {fileID: 4300000, guid: 2af49d4d89e880047a4585c320756cd6, type: 2}
+    weaponMesh: {fileID: 4300000, guid: edcbabb15576daf40b59febd082a0d83, type: 2}
+    homeUpgrade: {fileID: 4300000, guid: 871a7ac13d009f14caca37c9d2512c5c, type: 2}
+  - name: "\uD654\uC57D\uACFC \uCD1D"
+    implement: "\uB9D0\uC774 \uB044\uB294 \uD30C\uC885\uAE30"
+    weapon: "\uC7A5\uB3C4"
+    threat: "\uCD1D\uBCD1\uB300 \xB7 \uD3ED\uD0C4\uBCD1 \xB7 \uB3CC\uACA9\uBCD1"
+    target: 0
+    reachBeds: 9
+    power: 74
+    life: 209
+    raid: 4
+    digSeconds: 1.75
+    interval: 0.34
+    reach: 2.71
+    speed: 1.37
+    style: 0
+    raider: 5
+    lieutenant: 3
+    toolMesh: {fileID: 4300000, guid: 9c6c45267d0e8954998bb2d807df30d7, type: 2}
+    weaponMesh: {fileID: 4300000, guid: 308c7bdb4080d86499deaf4eb30a2ee8, type: 2}
+    homeUpgrade: {fileID: 4300000, guid: 871a7ac13d009f14caca37c9d2512c5c, type: 2}
+  inventions:
+  - lesson: "\uB098\uBB34 \uB9C9\uB300\uB85C \uD30C\uACE0 \uC190\uC73C\uB85C \uC2EC\uC5B4\uC694.
+      \uC870\uB294 \uB3CC\uCE7C\uB85C \uD55C \uD3EC\uAE30\uC529 \uBCA0\uC694."
+    tactic: "3 \uB3CC\uB3C4\uB07C   4 \uB3CC\uCC3D   5 \uD683\uBD88   \xB7   \uC9D0\uC2B9\uC740
+      \uBD88\uB85C \uCAD3\uACE0 Ctrl\uB85C \uD53C\uD574\uC694."
+    sites:
+    - "\uBAA8\uB2E5\uBD88"
+    - "\uAD6C\uB369\uC774"
+    structures:
+    - {fileID: 4300000, guid: 689112716477d094f859b39703f4c8b0, type: 2}
+    - {fileID: 4300000, guid: 34fc576c09c72b146920b280fd55fd06, type: 2}
+    kit:
+    - label: "\uB3CC\uB3C4\uB07C"
+      kind: 0
+      shape: {fileID: 4300000, guid: 86fcd508137d578409c840b915735c86, type: 2}
+      range: 2.36
+      period: 0.77
+      power: 20
+    - label: "\uB3CC\uCC3D"
+      kind: 1
+      shape: {fileID: 4300000, guid: f5b5b2602ff790c47b987cdb4338fcce, type: 2}
+      range: 10
+      period: 1.04
+      power: 42
+    - label: "\uD683\uBD88"
+      kind: 2
+      shape: {fileID: 4300000, guid: 50f9d02ad5f15ef40887343d55ac8179, type: 2}
+      range: 4.25
+      period: 0.58
+      power: 0
+    attackers:
+    - title: "\uB291\uB300"
+      line: 0
+      body: 0
+      era: 0
+      life: 39
+      damage: 13
+      speed: 1.64
+      reach: 1.62
+      wind: 0.62
+      cool: 1.62
+      arm: {fileID: 0}
+      shoots: 0
+      shield: 0
+    - title: "\uBA67\uB3FC\uC9C0"
+      line: 1
+      body: 1
+      era: 0
+      life: 67
+      damage: 21
+      speed: 1.24
+      reach: 1.62
+      wind: 0.62
+      cool: 1.62
+      arm: {fileID: 0}
+      shoots: 0
+      shield: 0
+    - title: "\uACF0"
+      line: 2
+      body: 1
+      era: 0
+      life: 175
+      damage: 35
+      speed: 1.05
+      reach: 1.62
+      wind: 0.62
+      cool: 1.62
+      arm: {fileID: 0}
+      shoots: 0
+      shield: 0
+    herald:
+      title: "\uCCAD\uB3D9 \uCE7C\uC758 \uB0AF\uC120 \uC774"
+      line: 3
+      body: 2
+      era: 1
+      life: 100
+      damage: 0
+      speed: 1.7
+      reach: 1.62
+      wind: 0.62
+      cool: 1.62
+      arm: {fileID: 4300000, guid: f1cfe11d76689b14a97e443b60055bdd, type: 2}
+      shoots: 0
+      shield: 0
+    wave: 0000000000000000010000000000000002000000
+    finalAssault: 
+    till: 1
+    sow: 1
+    gather: 1
+    last: 0
+    irrigation: 0
+    paddy: 0
+    work: 0
+    harvest: 1
+    sickle: {fileID: 4300000, guid: ebc69f45876d5c94ba10cef23e5c5d11, type: 2}
+    seeder: {fileID: 0}
+    digLabel: "\uAD6C\uBA4D \uB6AB\uAE30"
+    reapLabel: "\uB3CC\uCE7C\uB85C \uBCA0\uAE30"
+    reapSeconds: 0.84
+  - lesson: "\uCCAD\uB3D9 \uAD2D\uC774\uB85C \uCC0D\uACE0 \uC2EC\uC73C\uBA74 \uD759\uB3C4
+      \uB36E\uC5EC\uC694. \uB0AB\uC73C\uB85C \uC775\uC740 \uD55C \uC904\uC744 \uBCA0\uC138\uC694."
+    tactic: "3 \uCCAD\uB3D9 \uCC3D   4 \uD65C   5 \uBC29\uD328   \xB7   \uB9DE\uAE30
+      \uC9C1\uC804 \uC624\uB978\uCABD\uC73C\uB85C \uBC1B\uC544\uCCD0\uC694."
+    sites:
+    - "\uB9D0\uB69D \uC6B8\uD0C0\uB9AC"
+    - "\uACBD\uBCF4 \uC885"
+    structures:
+    - {fileID: 4300000, guid: 2a1228bd2ecc2de40a4ff17863cf2bfb, type: 2}
+    - {fileID: 4300000, guid: 824e705e8ebe9854a97d2b9ad4222f4e, type: 2}
+    kit:
+    - label: "\uCCAD\uB3D9 \uCC3D"
+      kind: 3
+      shape: {fileID: 4300000, guid: 8963b1fad498d0649b26949011d6e326, type: 2}
+      range: 3.18
+      period: 0.56
+      power: 33
+    - label: "\uD65C"
+      kind: 4
+      shape: {fileID: 4300000, guid: 1277c388a3aab7941a492f08229b8716, type: 2}
+      range: 15
+      period: 0.88
+      power: 39
+    - label: "\uAC00\uC8FD \uBC29\uD328"
+      kind: 5
+      shape: {fileID: 4300000, guid: 67cc165088ea99f40be4e870ceca1d2b, type: 2}
+      range: 2.07
+      period: 0.6
+      power: 14
+    attackers:
+    - title: "\uC57D\uD0C8\uC790"
+      line: 4
+      body: 2
+      era: 1
+      life: 63
+      damage: 15
+      speed: 1.56
+      reach: 1.62
+      wind: 0.62
+      cool: 1.62
+      arm: {fileID: 4300000, guid: f1cfe11d76689b14a97e443b60055bdd, type: 2}
+      shoots: 0
+      shield: 0
+    - title: "\uAD81\uC218"
+      line: 5
+      body: 2
+      era: 1
+      life: 68
+      damage: 19
+      speed: 1.25
+      reach: 6.4
+      wind: 0.82
+      cool: 1.62
+      arm: {fileID: 4300000, guid: 1277c388a3aab7941a492f08229b8716, type: 2}
+      shoots: 1
+      shield: 0
+    - title: "\uAD76\uC8FC\uB9B0 \uC9D0\uC2B9"
+      line: 6
+      body: 1
+      era: 0
+      life: 67
+      damage: 14
+      speed: 1.24
+      reach: 1.62
+      wind: 0.62
+      cool: 1.62
+      arm: {fileID: 0}
+      shoots: 0
+      shield: 0
+    herald:
+      title: "\uC1E0\uCE7C \uC6B0\uB450\uBA38\uB9AC"
+      line: 7
+      body: 3
+      era: 2
+      life: 104
+      damage: 31
+      speed: 1.62
+      reach: 1.62
+      wind: 0.62
+      cool: 1.62
+      arm: {fileID: 4300000, guid: 2fd919e3513e454489075a0912582319, type: 2}
+      shoots: 0
+      shield: 0
+    wave: 00000000010000000200000000000000
+    finalAssault: 
+    till: 1
+    sow: 1
+    gather: 3
+    last: 0
+    irrigation: 0
+    paddy: 0
+    work: 2
+    harvest: 3
+    sickle: {fileID: 4300000, guid: cff345499ec08f546876bc5c8c5364d5, type: 2}
+    seeder: {fileID: 0}
+    digLabel: "\uB0B4\uB824\uCC0D\uAE30"
+    reapLabel: "\uB0AB\uC73C\uB85C \uD55C \uC904 \uBCA0\uAE30"
+    reapSeconds: 0.88
+  - lesson: "\uC18C\uAC00 \uB044\uB294 \uC1E0 \uC7C1\uAE30\uB85C \uD55C \uC904\uC744
+      \uAC08\uACE0 \uBC00\uC744 \uC138 \uCE78\uC529 \uC2EC\uC5B4\uC694."
+    tactic: "3 \uC1E0\uCE7C   4 \uC1E0\uCD09 \uD65C   5 \uAE34 \uC1E0\uCC3D   \xB7  
+      C\uB97C \uBAA8\uC544 \uBC29\uD328\uB97C \uAE68\uACE0 \uAE30\uBCD1\uC744 \uB9C9\uC544\uC694."
+    sites:
+    - "\uB3CC\uB2F4\uACFC \uBB38"
+    - "\uB9DD\uB8E8"
+    structures:
+    - {fileID: 4300000, guid: 1f19cdf8eed98114e929d3d8b2e843bd, type: 2}
+    - {fileID: 4300000, guid: e2796552c7d0bc74193506a07b17f480, type: 2}
+    kit:
+    - label: "\uC1E0\uCE7C"
+      kind: 6
+      shape: {fileID: 4300000, guid: 31979cba4d09fd34e923ffd4a3b6d2f7, type: 2}
+      range: 2.49
+      period: 0.42
+      power: 41
+    - label: "\uC1E0\uCD09 \uD65C"
+      kind: 7
+      shape: {fileID: 4300000, guid: 619e41474de45cd49bf0eaab36f8ffa4, type: 2}
+      range: 17
+      period: 0.78
+      power: 56
+    - label: "\uAE34 \uC1E0\uCC3D"
+      kind: 8
+      shape: {fileID: 4300000, guid: e42764545b6ce134e8999af5cb2ccccd, type: 2}
+      range: 3.57
+      period: 0.82
+      power: 58
+    attackers:
+    - title: "\uBC29\uD328\uBCD1"
+      line: 8
+      body: 3
+      era: 2
+      life: 91
+      damage: 19
+      speed: 1.12
+      reach: 1.78
+      wind: 0.62
+      cool: 1.62
+      arm: {fileID: 4300000, guid: 31979cba4d09fd34e923ffd4a3b6d2f7, type: 2}
+      shoots: 0
+      shield: 1
+    - title: "\uCC3D\uBCD1"
+      line: 9
+      body: 3
+      era: 2
+      life: 98
+      damage: 23
+      speed: 1.36
+      reach: 2.88
+      wind: 0.62
+      cool: 1.62
+      arm: {fileID: 4300000, guid: e42764545b6ce134e8999af5cb2ccccd, type: 2}
+      shoots: 0
+      shield: 0
+    - title: "\uAE30\uB9C8 \uC57D\uD0C8\uC790"
+      line: 10
+      body: 4
+      era: 2
+      life: 151
+      damage: 32
+      speed: 2.71
+      reach: 2.29
+      wind: 0.51
+      cool: 1.62
+      arm: {fileID: 4300000, guid: e42764545b6ce134e8999af5cb2ccccd, type: 2}
+      shoots: 0
+      shield: 0
+    herald:
+      title: "\uC1E0\uB1CC \uC815\uCC30\uBCD1"
+      line: 11
+      body: 3
+      era: 3
+      life: 117
+      damage: 38
+      speed: 1.43
+      reach: 7
+      wind: 1.14
+      cool: 2.86
+      arm: {fileID: 4300000, guid: 1fb13a6ce6a907042904db9ebc203919, type: 2}
+      shoots: 1
+      shield: 0
+    wave: 00000000000000000100000002000000
+    finalAssault: 
+    till: 3
+    sow: 3
+    gather: 3
+    last: 0
+    irrigation: 0
+    paddy: 0
+    work: 4
+    harvest: 7
+    sickle: {fileID: 4300000, guid: c7b86e5e806071a4e96487f9397edbfd, type: 2}
+    seeder: {fileID: 0}
+    digLabel: "\uD55C \uC904 \uAC08\uAE30"
+    reapLabel: "\uBC00 \uBB36\uC5B4 \uBCA0\uAE30"
+    reapSeconds: 0.75
+  - lesson: "\uC218\uBB38\uC744 \uB2F9\uACA8 \uBB3C\uAE38\uC744 \uC5F4\uC5B4\uC694.
+      \uBCBC\uB97C \uC2EC\uC73C\uBA74 \uC790\uB3D9\uC73C\uB85C \uBB3C\uC774 \uCC28\uC694."
+    tactic: "3 \uAC15\uCCA0\uB3C4   4 \uC1E0\uB1CC   5 \uC5F0\uBC1C \uC1E0\uB1CC  
+      \xB7   \uD55C \uBC1C \uC3D8\uACE0 \uBCBD\uC5D0 \uC228\uC73C\uC138\uC694."
+    sites:
+    - "\uB9DD\uB8E8 \uC1E0\uB1CC"
+    - "\uD574\uC790"
+    structures:
+    - {fileID: 4300000, guid: 518e1c3ec76a892418a494b7611a8c95, type: 2}
+    - {fileID: 4300000, guid: 8e7b2d218e4b4684cb3684e5a59e3518, type: 2}
+    kit:
+    - label: "\uAC15\uCCA0\uB3C4"
+      kind: 9
+      shape: {fileID: 4300000, guid: edcbabb15576daf40b59febd082a0d83, type: 2}
+      range: 2.59
+      period: 0.39
+      power: 56
+    - label: "\uC1E0\uB1CC"
+      kind: 10
+      shape: {fileID: 4300000, guid: 3c4dd86768abd9844878072c104ec2f8, type: 2}
+      range: 19
+      period: 3.51
+      power: 179
+    - label: "\uC5F0\uBC1C \uC1E0\uB1CC"
+      kind: 11
+      shape: {fileID: 4300000, guid: 72f836ab95aa3314e81691113286ee93, type: 2}
+      range: 13
+      period: 0.365
+      power: 23
+    attackers:
+    - title: "\uC911\uBB34\uC7A5 \uAE30\uBCD1"
+      line: 12
+      body: 4
+      era: 3
+      life: 159
+      damage: 32
+      speed: 2.44
+      reach: 2.5
+      wind: 0.62
+      cool: 1.62
+      arm: {fileID: 4300000, guid: e42764545b6ce134e8999af5cb2ccccd, type: 2}
+      shoots: 0
+      shield: 0
+    - title: "\uC1E0\uB1CC\uBCD1"
+      line: 13
+      body: 3
+      era: 3
+      life: 114
+      damage: 39
+      speed: 1.59
+      reach: 7.3
+      wind: 1.33
+      cool: 2.44
+      arm: {fileID: 4300000, guid: 3c4dd86768abd9844878072c104ec2f8, type: 2}
+      shoots: 1
+      shield: 0
+    - title: "\uC218\uB808 \uB044\uB294 \uBCD1\uC0AC"
+      line: 14
+      body: 3
+      era: 3
+      life: 184
+      damage: 26
+      speed: 1.04
+      reach: 1.62
+      wind: 0.91
+      cool: 1.62
+      arm: {fileID: 4300000, guid: 31979cba4d09fd34e923ffd4a3b6d2f7, type: 2}
+      shoots: 0
+      shield: 0
+    herald:
+      title: "\uD654\uCC3D\uBCD1"
+      line: 15
+      body: 3
+      era: 4
+      life: 144
+      damage: 35
+      speed: 1.43
+      reach: 7
+      wind: 1.14
+      cool: 3.23
+      arm: {fileID: 4300000, guid: 05e1766a1a7879e4a9bd3159529609ac, type: 2}
+      shoots: 1
+      shield: 0
+    wave: 00000000010000000200000000000000
+    finalAssault: 
+    till: 3
+    sow: 3
+    gather: 3
+    last: 0
+    irrigation: 1
+    paddy: 1
+    work: 5
+    harvest: 9
+    sickle: {fileID: 4300000, guid: 1f7ae9a9fba56bc428ef26c86bd60d46, type: 2}
+    seeder: {fileID: 0}
+    digLabel: "\uBB3C\uAE38 \uB0B4\uAE30"
+    reapLabel: "\uBCBC \uBCA0\uAE30"
+    reapSeconds: 0.72
+  - lesson: "\uAC08\uD034\uB85C \uBC2D\uC744 \uACE0\uB974\uACE0 \uB9D0 \uD30C\uC885\uAE30\uB85C
+      \uBE48 \uC904\uC5D0 \uD55C\uAEBC\uBC88\uC5D0 \uC218\uC218\uB97C \uC2EC\uC5B4\uC694."
+    tactic: "3 \uC7A5\uB3C4   4 \uD654\uC2B9\uCD1D   5 \uD654\uC57D\uD1B5   \xB7  
+      R \uC7A5\uC804 \uC911\uC5D0 \uC7A5\uB3C4\uB85C \uBC14\uAFD4\uB3C4 \uB3FC\uC694."
+    sites:
+    - "\uB9DD\uB8E8 \uB300\uD3EC"
+    - "\uD759 \uB454\uB355"
+    structures:
+    - {fileID: 4300000, guid: bde9bafc17f46b2418961b2f81806021, type: 2}
+    - {fileID: 4300000, guid: 82793474514baf74ebbbda743288638c, type: 2}
+    kit:
+    - label: "\uC7A5\uB3C4"
+      kind: 12
+      shape: {fileID: 4300000, guid: 308c7bdb4080d86499deaf4eb30a2ee8, type: 2}
+      range: 2.71
+      period: 0.34
+      power: 74
+    - label: "\uD654\uC2B9\uCD1D"
+      kind: 13
+      shape: {fileID: 4300000, guid: 83643a84dbf7e9d4f97694e0374bb6dc, type: 2}
+      range: 23
+      period: 0.67
+      power: 284
+    - label: "\uD654\uC57D\uD1B5"
+      kind: 14
+      shape: {fileID: 4300000, guid: ddf614a37f8c98b42bdedb04555220e0, type: 2}
+      range: 3.3
+      period: 0.8
+      power: 0
+    attackers:
+    - title: "\uD654\uC2B9\uCD1D\uBCD1"
+      line: 16
+      body: 5
+      era: 4
+      life: 209
+      damage: 39
+      speed: 1.37
+      reach: 8.3
+      wind: 0.82
+      cool: 2.31
+      arm: {fileID: 4300000, guid: 83643a84dbf7e9d4f97694e0374bb6dc, type: 2}
+      shoots: 1
+      shield: 0
+    - title: "\uD3ED\uD0C4\uBCD1"
+      line: 17
+      body: 3
+      era: 4
+      life: 153
+      damage: 46
+      speed: 1.45
+      reach: 4.8
+      wind: 1.62
+      cool: 3.04
+      arm: {fileID: 4300000, guid: ddf614a37f8c98b42bdedb04555220e0, type: 2}
+      shoots: 1
+      shield: 0
+    - title: "\uB3CC\uACA9\uBCD1"
+      line: 18
+      body: 3
+      era: 4
+      life: 164
+      damage: 28
+      speed: 2.22
+      reach: 1.87
+      wind: 0.53
+      cool: 1.47
+      arm: {fileID: 4300000, guid: 308c7bdb4080d86499deaf4eb30a2ee8, type: 2}
+      shoots: 0
+      shield: 0
+    herald:
+      title: 
+      line: 0
+      body: 0
+      era: 0
+      life: 0
+      damage: 0
+      speed: 0
+      reach: 0
+      wind: 0
+      cool: 0
+      arm: {fileID: 0}
+      shoots: 0
+      shield: 0
+    wave: 00000000000000000100000002000000
+    finalAssault: 000000000000000002000000010000000200000001000000000000000000000002000000
+    till: 9
+    sow: 9
+    gather: 3
+    last: 1
+    irrigation: 1
+    paddy: 0
+    work: 8
+    harvest: 10
+    sickle: {fileID: 4300000, guid: a964e0fd4c8642a4baed36366951c17a, type: 2}
+    seeder: {fileID: 4300000, guid: 151918aac733d8e4da2c1deec5a9fd9e, type: 2}
+    digLabel: "\uAC08\uD034\uB85C \uB545 \uACE0\uB974\uAE30"
+    reapLabel: "\uC218\uC218 \uBB36\uC5B4 \uBCA0\uAE30"
+    reapSeconds: 0.69
+  crops:
+  - name: "\uC870"
+    points: 21
+    goods: 5
+    seconds: 6
+    plant: {fileID: 4807515186354186960, guid: da07b402e41816d4685bb74b03240770, type: 2}
+  - name: "\uCF69"
+    points: 26
+    goods: 9
+    seconds: 7
+    plant: {fileID: 5361940549091654393, guid: da07b402e41816d4685bb74b03240770, type: 2}
+  - name: "\uBC00"
+    points: 32
+    goods: 12
+    seconds: 6
+    plant: {fileID: 3250564231335997366, guid: da07b402e41816d4685bb74b03240770, type: 2}
+  - name: "\uBCBC"
+    points: 41
+    goods: 16
+    seconds: 6.7
+    plant: {fileID: 4300000, guid: 46cdff9ea82be8e4eaa71f34b83f27e3, type: 2}
+  - name: "\uC218\uC218"
+    points: 52
+    goods: 21
+    seconds: 7.5
+    plant: {fileID: 4300000, guid: 39b44a7f3da3ded4f99625a588e46211, type: 2}
+  calendar: 0000000001000000020000000300000000000000020000000100000003000000
+  forecasts:
+  - "\uC232\uC758 \uC2B5\uACA9"
+  - "\uC548\uAC1C \uC2B5\uACA9"
+  - "\uACE0\uC694\uD55C \uBC24"
+  - "\uB300\uADDC\uBAA8 \uCE68\uACF5"
+  startFood: 5
+  baseLife: 100
+  playerLife: 100
+  temperCost: 050000000a00000010000000
+  fenceCost: 4
+  trapCost: 3
+  mealCost: 2
+  daySeconds: 108
+  nightSeconds: 38
+  duskSeconds: 16
+  sow: 0.52
+  cover: 0.44
+  pour: 0.7
+  pluck: 0.81
+  fill: 0.68
+  waterCapacity: 3
+  irrigationAge: 3
+  machineAge: 99
+  automationAge: 99
+  invaders:
+  - {fileID: 2129109035971114418, guid: 1a3abe2390778a34d94192c40c286704, type: 3}
+  - {fileID: 577312404403188149, guid: 60ad2061fb4b5864281fb9c325d49505, type: 3}
+  - {fileID: 226387996635351252, guid: 6eb7b1e11c8a21f45989dfedd13e080d, type: 3}
+  - {fileID: 7551148262262116333, guid: 687619ff33727d64cb38a86e16b3a234, type: 3}
+  - {fileID: 8037236691823855915, guid: 4debdd2bc8025904793f0e875a9f4280, type: 3}
+  - {fileID: 7435885676300149167, guid: b14824601f086e740a19e65353c0c256, type: 3}
+  embers: {fileID: 2100000, guid: 60e86f5bd0c819c468d75188b2589bf3, type: 2}
+  tracer: {fileID: -2310856581751072526, guid: da07b402e41816d4685bb74b03240770, type: 2}

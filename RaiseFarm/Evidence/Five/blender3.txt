@@ -1,0 +1,16 @@
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:34:15)
+Rice 27329 verts 23400 tris
+Paddy 5184 verts 2592 tris
+SluiceKey 1662 verts 1460 tris
+WaterHouse 2424 verts 1224 tris
+WaterGate 1094 verts 648 tris
+WaterWheel 5040 verts 4220 tris
+RiceKnife 1764 verts 1444 tris
+Sabre 822 verts 712 tris
+Recurved 1642 verts 1316 tris
+Magazine 2026 verts 1604 tris
+Ballista 3648 verts 1872 tris
+Moat 5286 verts 3708 tris
+SiegeRam 7592 verts 4248 tris
+FirePipe 1173 verts 1030 tris
+Info: Saved as "Annex.blend"

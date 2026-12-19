@@ -54,9 +54,10 @@ namespace RaiseFarm.Forest
         {
             var s=State;
             var r=new FarmRecord{
-                age=s.AgeIndex,points=s.Score,total=s.Total,food=s.Food,day=s.Day,land=s.farm.Land,
+                previewSeen=s.PreviewSeen,age=s.AgeIndex,points=s.Score,total=s.Total,food=s.Food,day=s.Day,land=s.farm.Land,
                 harvested=s.farm.Harvested,forge=s.Forge,seed=s.Seeds,water=J.WaterLeft,survived=s.Survived,
-                walls=(int[])s.wall.Clone(),traps=(int[])s.trap.Clone(),rewards=(int[])s.Rewards.Clone(),
+                buried=s.buried,cacheSpot=s.cacheSpot,fertilizerSpent=s.fertilizerSpent,
+                bolts=(int[])s.bolts.Clone(),walls=(int[])s.wall.Clone(),traps=(int[])s.trap.Clone(),rewards=(int[])s.Rewards.Clone(),
                 defeats=s.TotalDefeats,medals=medalBits,best=Best,lesson=Lesson,guideBed=guideBed,techniques=Techniques,reaped=s.Reaped,choosing=Gifts,choices=Choices,options=Options,seconds=s.Remaining,dayYield=DayYield,wood=J.Wood,
                 lastRaid=s.LastRaid,storyWon=s.StoryWon,streak=s.Streak,endless=s.EndlessNight,ending=EndScreen,
                 collected=new bool[J.sites.Length]
@@ -85,6 +86,7 @@ namespace RaiseFarm.Forest
         {
             if(!State.Advance())return false;
             if(State.Final)State.LastRaid=true;
+            if(data.Five)ResetArsenal();
             J.NewEra();SetEra();Teaching();SaveNow();
             return true;
         }

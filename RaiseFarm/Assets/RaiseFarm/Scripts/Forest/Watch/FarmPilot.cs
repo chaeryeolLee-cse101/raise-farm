@@ -179,6 +179,16 @@ namespace RaiseFarm.Forest
             float delta=Aim(target,1.74f);
             left=delta<6 && Vector3.Distance(target,w.Eye.position)<2.83f;
         }
+        int IntendedArm(Raider e)
+        {
+            switch(s.AgeIndex){
+                case 0:return e.Beast?2:0;
+                case 1:return w.Quiver>0?1:0;
+                case 2:return e.role.line==RaidRole.Rider || e.Shielded?2:w.Quiver>0?1:0;
+                case 3:return e.role.line==RaidRole.Ram?2:1;
+                default:return !w.Primed && Vector3.Distance(e.Aim,w.Eye.position)<2.46f?0:1;
+            }
+        }
         void Fight()
         {
             if(Policy==Role.Full && s.Health<=64 && s.Food>=w.data.mealCost)Press(Key.F);
@@ -195,6 +205,27 @@ namespace RaiseFarm.Forest
                 return;
             }
             bool full=Policy==Role.Full;
+            if(full && w.data.Five){
+                int slot=IntendedArm(best);
+                if(w.SelectedArm!=slot){
+                    Press(slot==2?Key.Digit5:slot==1?Key.Digit4:Key.Digit3);
+                    return;
+                }
+                var tool=w.HandArm;
+                float off=Aim(best.Aim,tool.Projectile?4.1f:tool.range*.53f);
+                float d=Vector3.Distance(best.Aim,w.Eye.position);
+                if(best.aimingAtPlayer && best.wind>0 && best.wind<=.18f){
+                    if(best.Ranged && w.DodgeReady<=0)Press(Key.LeftCtrl);
+                    else right=true;
+                    return;
+                }
+                if(tool.kind==ActionKind.Matchlock && !w.Primed){if(w.Loading<=0)Press(Key.R);return;}
+                if(off<13 && d<tool.range){
+                    if(best.Shielded && s.AgeIndex>=2 && !tool.Projectile)keys.Press(Key.C);
+                    else left=true;
+                }
+                return;
+            }
             float angle=Aim(full && best.Machine?best.Weak:best.Aim,s.Age.reach>5?5.4f:1.28f);
             float distance=Vector3.Distance(w.Eye.position,best.Aim);
             // Step clear of a trunk (or back out of a target's chest) if

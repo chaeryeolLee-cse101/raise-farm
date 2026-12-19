@@ -1,0 +1,9 @@
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:34:15)
+BronzeAdze 1328 verts 1184 tris
+BronzeHook 1764 verts 1444 tris
+CastPike 1133 verts 1040 tris
+MulberryBow 1982 verts 1564 tris
+HideShield 4382 verts 4272 tris
+CastBell 1978 verts 1868 tris
+ChiefSteel 822 verts 712 tris
+Info: Saved as "Annex.blend"

@@ -17,14 +17,22 @@ namespace RaiseFarm.Forest
         internal bool retreat;
         internal readonly System.Collections.Generic.Stack<int> route=new();
         public bool Machine=>Flying || kind==RaiderKind.Walker;
-        public bool Ranged=>Machine || kind==RaiderKind.Gunner;
-        public bool Shielded=>(kind==RaiderKind.Knight || kind==RaiderKind.Soldier) && open<=0;
+        [System.NonSerialized] public Incursion role;
+        internal float onField,runLeft;
+        internal bool rushed,trampled,bashed;
+        internal Vector3 rush;
+        internal int bed;
+        internal Transform mount,wheel;
+        internal Transform[] hooves;
+        internal float stridePhase;
+        public bool Ranged=>role!=null?role.shoots:Machine || kind==RaiderKind.Gunner;
+        public bool Shielded=>role!=null?role.shield && open<=0:(kind==RaiderKind.Knight || kind==RaiderKind.Soldier) && open<=0;
         public Vector3 Weak=>Aim+Vector3.up*(Flying?.275f:.34f);
         public bool Dead=>hp<=0;
         public float Fraction=>hp/(float)maxHp;
         public bool Beast=>kind==RaiderKind.Wolf || kind==RaiderKind.Boar;
         public bool Flying=>kind==RaiderKind.Drone;
-        public Vector3 Aim=>transform.position+Vector3.up*(Flying?1.61f:Beast?.54f:1.07f);
+        public Vector3 Aim=>transform.position+Vector3.up*(mount?1.72f:Flying?1.61f:Beast?.54f:1.07f);
         internal void Wake(int health,float speed,int route,Vector3 pos)
         {
             hp=maxHp=health;cell=route;pace=speed;wind=stagger=hit=down=0;delay=.42f;

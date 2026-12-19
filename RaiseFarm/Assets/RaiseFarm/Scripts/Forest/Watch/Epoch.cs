@@ -14,7 +14,7 @@ namespace RaiseFarm.Forest
         public bool Presenting {get;private set;}
         public bool Summary=>Presenting && slide>=4;
         public float Slide=>Clamp01(slide*.25f);
-        public string Unlocks=>data.crops[State.AgeIndex].name+" 씨앗     ·     "+State.Age.implement+"     ·     "+State.Age.weapon+
+        public string Unlocks=>data.Five?State.Craft.Summary(data.crops[State.AgeIndex].name,State.Age):data.crops[State.AgeIndex].name+" 씨앗     ·     "+State.Age.implement+"     ·     "+State.Age.weapon+
             "\n\n다음 습격     "+State.Age.threat;
         static readonly Color[] accents={new(.96f,.79f,.48f),new(.62f,.9f,.78f),new(.76f,.84f,.98f),
             new(1,.73f,.52f),new(.95f,.65f,.32f),new(.57f,.86f,1),new(.52f,1,.9f)};
@@ -48,9 +48,9 @@ namespace RaiseFarm.Forest
                     plotFrames[i]=tile.GetComponent<MeshFilter>();
                 }
             }
-            var field=Resources.Load<Mesh>("Epoch/Furrow"+age);
+            var field=Resources.Load<Mesh>("Epoch/Furrow"+(data.Five?Min(age,3):age));
             foreach(var frame in plotFrames)frame.sharedMesh=field;
-            depotSkin.sharedMesh=Resources.Load<Mesh>("Epoch/Granary"+age);
+            depotSkin.sharedMesh=data.Five?State.Age.homeUpgrade:Resources.Load<Mesh>("Epoch/Granary"+age);
             for(int i=1;i<changes.Length;i++)changes[i].GetComponent<MeshRenderer>().enabled=false;
             sunAngle=Quaternion.Euler(sunHeight[age],azimuth[age],0);
             sun.transform.rotation=sunAngle;

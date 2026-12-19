@@ -45,8 +45,8 @@ namespace RaiseFarm.Forest
             how.alignment=TextAnchor.MiddleLeft;
             how.lineSpacing=1.27f;
             for(int i=0;i<enemyMarks.Length;i++){
-                var mark=Plate("Raid bearing",root,Vector2.zero,new(88,29),new Color(.09f,.032f,.014f,.74f));
-                enemyMarks[i]=mark;enemyText[i]=Caption(mark.transform,Vector2.zero,new(88,29),Cinder,17);
+                var mark=Plate("Raid bearing",root,Vector2.zero,new(126,31),new Color(.09f,.032f,.014f,.74f));
+                enemyMarks[i]=mark;enemyText[i]=Caption(mark.transform,Vector2.zero,new(126,31),Cinder,17);
                 mark.gameObject.SetActive(false);
             }
             watchHelp.gameObject.SetActive(false);
@@ -70,7 +70,7 @@ namespace RaiseFarm.Forest
                 frontHint=Caption(paper.transform,new(0,-147),new(770,64),Milk,20);
             }
             front.gameObject.SetActive(true);front.transform.SetAsLastSibling();
-            frontTitle.text=w.ConfirmNew?"새 농장을 시작할까요?":"레이즈 팜";
+            frontTitle.text=w.ConfirmNew?"새 농장을 시작할까요?":w.data.Five?"레이즈 팜   ·   다섯 시대":"레이즈 팜";
             frontDetail.text=w.ConfirmNew?(w.HasContinue?"지금까지의 농장 기록을 새 기록으로 바꿉니다.":"첫날 아침부터 시작합니다."):
                "낮에는 농사를, 밤에는 농장 방어를    ·    끝없는 밤 최고 "+w.Best+"일";
             frontKeys.text=w.ConfirmNew?"Enter   시작하기          Esc   돌아가기":
@@ -115,7 +115,7 @@ namespace RaiseFarm.Forest
             lesson.gameObject.SetActive(!quiet && (tactics || !s.Dark && (learn || build)));
             if(lesson.gameObject.activeSelf){
                 techText.text=tactics?w.DefenceTip:learn?w.Tip:
-                    w.SideName+"    Z 울타리 "+s.BuildCost(false)+"알    X 덫 "+s.BuildCost(true)+"알    저장고를 중심으로 설치";
+                    w.data.Five?w.BuildHint:w.SideName+"    Z 울타리 "+s.BuildCost(false)+"알    X 덫 "+s.BuildCost(true)+"알    저장고를 중심으로 설치";
                 techText.text=FarmInput.Hints(techText.text);
             }
             if(help)
@@ -132,6 +132,7 @@ namespace RaiseFarm.Forest
                 "C 길게 방패 깨기   Ctrl 피하기   기계는 위쪽 약점\n"+
                 "밤에는 저장고와 내 몸을 지키세요. 새벽에 회복합니다.\n"+
                 "<color=#BDDCA8>"+w.Forecast+"    "+s.Age.threat+"    "+s.Wave+"기    도움말을 보는 동안에도 시간이 흘러요.</color>";
+                if(w.data.Five)how.text=w.FiveHelp;
                 how.fontSize=FarmInput.UsingPad?23:25;
                 how.text=FarmInput.UsingPad?"<color=#FFD394><b>게임패드     ·     RS 닫기</b></color>\n\n"+FarmInput.PadHelp+"\n\n흙 파기 → 심기 → 덮기 → 물 주기 → 수확":FarmInput.Hints(how.text);
             }
@@ -151,12 +152,12 @@ namespace RaiseFarm.Forest
             if(Time.unscaledTime>=refreshWatch)
             {
                 refreshWatch=Time.unscaledTime+.09f;
-                task.text=s.Age.name+" 시대     "+(s.Final?"누적 "+s.Total+"점":"발전 "+s.Score+(s.CanAdvance?"    G  발전":"    "+Max(0,s.Age.target-s.Score)+"점 남음"));
+                task.text=s.Age.name+" 시대     "+(s.Final?"누적 "+s.Total+"점":"발전 "+s.Score+(s.CanAdvance?"    G  발전":s.AwaitingScout?"   밤의 예고":"    "+Max(0,s.Age.target-s.Score)+"점 남음"));
                 int sec=CeilToInt(s.Remaining);
                 dayLabel.text=s.Day+"일째   "+(s.Dark?"밤  "+(s.LastRaid?"대습격 "+Max(1,w.SiegePart)+"/3":w.Forecast):w.Alert?"해질녘":"낮")+"   "+(sec/60)+"분 "+(sec%60).ToString("D2")+"초";
                 bank.text="낟알 "+s.Food+"    체력 "+s.Health+"    저장고 "+s.Integrity;
-                feed.text=s.Dark?s.Age.weapon+" +"+s.Forge+"   ·   "+(w.Calm?"휴식":w.EnRoute+"기 남음   F  회복"):
-                    "밭 "+j.Rules.Land+"칸   ·   "+d.crops[s.Seeds].name+"   ·   물 "+(w.Irrigated?"물길":j.WaterLeft+"회")+"   ·   H 도움말  J 도전";
+                feed.text=s.Dark?(d.Five?w.ToolName:s.Age.weapon)+" +"+s.Forge+"   ·   "+(w.Calm?"휴식":w.EnRoute+"기 남음   F  회복"):
+                    "밭 "+j.Rules.Land+"칸   ·   "+d.crops[s.Seeds].name+"   ·   물 "+(w.Irrigated?"자동":j.WaterLeft+"회")+"   ·   H 도움말  J 도전";
                 task.text=FarmInput.Hints(task.text);
                 feed.fontSize=FarmInput.UsingPad?18:20;
                 feed.text=FarmInput.Hints(feed.text);
@@ -165,7 +166,8 @@ namespace RaiseFarm.Forest
                 info=FarmInput.Hints(info);
                 if(hint.text!=info){hint.text=info;prompt.rectTransform.sizeDelta=new(hint.preferredWidth+54,53);}
                 string detail=Time.time<w.MessageUntil?w.Message:j.ThoughtNow;
-                if(detail.Length==0 && !s.Dark && w.Armed)detail=s.Age.weapon+"  +"+s.Forge+"    공격력 "+s.Damage+"    1  농사    2  개간";
+                if(d.Five && s.Dark && detail.Length==0)detail=s.Final?w.SideName+"    Z  대포  "+w.ChargesLeft+"발    ·    3 장도    4 총    5 화약통":w.DefenceTip;
+                if(detail.Length==0 && !s.Dark && w.Armed)detail=(d.Five?w.ToolName:s.Age.weapon)+"  +"+s.Forge+"    공격력 "+(d.Five?Mathf.RoundToInt(w.HandArm.power*(1+.25f*s.Forge)):s.Damage)+"    1  농사    2  개간";
                 if(detail.Length==0 && game.Hints)
                     detail=s.Dark?(w.Calm?"하늘이 밝아질 때까지 쉬어 가자.":s.Age.threat+"    붉은 표식이 공격할 때 정면을 막으세요."):
                         w.Alert?w.Forecast+"    "+s.Age.threat+"   ·   해가 지면 무기를 듭니다":
@@ -198,7 +200,7 @@ namespace RaiseFarm.Forest
                 bool left=Vector3.Dot(cam.transform.right,e.Aim-cam.transform.position)<0;
                 var ui=enemyMarks[n];ui.gameObject.SetActive(true);
                 ui.rectTransform.anchorMin=ui.rectTransform.anchorMax=new Vector2(off?(left?.044f:.956f):p.x,off?.31f+.043f*(left?atLeft++:atRight++):Clamp(p.y,.18f,.79f));
-                enemyText[n].text=(off?(left?"◀ ":"▶ "):"")+(e.wind>0?"위험":e.retreat?"도주":e.Shielded?"방패":RoundToInt(100*e.Fraction)+"%");
+                enemyText[n].text=(off?(left?"◀ ":"▶ "):"")+(e.role!=null?e.role.Badge(e.wind>0,e.retreat):e.wind>0?"위험":e.retreat?"도주":e.Shielded?"방패":RoundToInt(100*e.Fraction)+"%");
                 enemyText[n].color=e.wind>0?Color.white:Cinder;
                 ui.color=e.wind>0?new Color(.71f,.16f,.044f,.95f):new Color(.092f,.04f,.026f,.79f);
                 n++;

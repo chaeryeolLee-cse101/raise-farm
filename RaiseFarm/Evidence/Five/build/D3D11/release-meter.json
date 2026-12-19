@@ -1,0 +1,30 @@
+{
+  "run": "release",
+  "startUTC": "2026-12-19T17:19:11.1389519Z",
+  "game": "Builds/FiveSeasons/RaiseFarm.exe",
+  "bytes": 667136,
+  "hash": "281A43F39D6083EAA0F2C2CB496EE53B62B62123DD20C1F52D7A4591CF615AE1",
+  "frames": 14639,
+  "seconds": 120.00788379999963,
+  "average": 121.98365254400099,
+  "low1": 62.03480751949653,
+  "slowFrames": 147.0,
+  "maxMs": 198.2094000000001,
+  "logAlerts": 0,
+  "player": {
+    "width": "1920",
+    "height": "1080",
+    "errors": "0",
+    "inputs": "113",
+    "harvest": "95",
+    "day": "1",
+    "era": "0",
+    "night": "True",
+    "kills": "0",
+    "renderScale": "1.00",
+    "interval": "1",
+    "gpu": "AMD Radeon 760M Graphics",
+    "buildGUID": "8da44be771b94036b5eba9cdd1823514",
+    "rendered": "14639"
+  }
+}

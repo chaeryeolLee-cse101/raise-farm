@@ -169,6 +169,15 @@ namespace RaiseFarm.Forest
                     "막아낸 밤        <b>"+State.Survived+"회</b>\n"+
                     "쓰러뜨린 적        <b>"+State.TotalDefeats+"기</b>\n\n"+
                     "<color=#FFCE79>누적 발전    "+State.Total+"점         밭    "+State.farm.Land+"칸</color>";
+                if(Page==Sheet.Keys && data.Five)return
+                    "W A S D    이동     Shift 달리기    Space 점프\n"+
+                    "1   밭일      Q 씨앗     2 나무     E 줍기\n"+
+                    "3   근접     4 원거리     5 시대 장비\n"+
+                    "왼쪽 사용      오른쪽 방어      Ctrl 피하기\n"+
+                    "Z · X 시설     F 식사     R 강화 · 장전\n"+
+                    "G 발전     N 해질녘     C 제작 · 모아치기\n"+
+                    "Tab 수첩    J 도전    K 통계    H 도움말\n"+
+                    "T 안내 생략    Esc 멈춤    B 걸음 흔들림";
                 if(Page==Sheet.Keys)return
                     "W A S D    이동       Shift    달리기       Space    점프\n"+
                     "1    농사       왼쪽 길게    밭일과 물 뜨기       Q    씨앗\n"+

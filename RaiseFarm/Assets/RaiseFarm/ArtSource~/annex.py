@@ -1,7 +1,10 @@
 """Uses the same grain UVs, custom normals and contact shading as the granary."""
 def build(api,section):
     globals().update({k:v for k,v in api.items() if not k.startswith('__')})
-    if section=='defences':
+    if section.startswith('invention'):
+        import runpy
+        runpy.run_path(str(Path(__file__).with_name('inventions.py')))['build'](api,int(section[-1]))
+    elif section=='defences':
         defences()
     else:
         landscape(section)

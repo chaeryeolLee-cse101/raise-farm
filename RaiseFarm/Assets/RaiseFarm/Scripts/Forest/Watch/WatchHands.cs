@@ -145,6 +145,8 @@ namespace RaiseFarm.Forest
                     w.Notice(made?"수첩의 재료로 도구를 완성했다.":"Tab  수첩에서 필요한 재료를 확인하세요.");
                 }
             }
+            if(data.Five && !w.Armed && !w.Axing && Row>=0 && !axe.Grip.Held)
+                w.FieldAction(task,ref implement,ref seconds,ref text);
             w.Step=new Goal(task,"농장",1,implement);
             if(Equipped!=implement){Equipped=drawn=implement;equipAge=0;impulse=0;}
             equipAge+=dt;
@@ -157,7 +159,8 @@ namespace RaiseFarm.Forest
             Shader.SetGlobalVector("_GuideAt",new Vector4(Target.x,Target.y,Target.z,
                 w.Armed || Reaching || working?0:w.Axing?.23f:Row>=0?.075f:.15f));
             w.cultivator.gameObject.SetActive(implement==Implement.Hoe && state.AgeIndex>0);
-            ToolPose(dt);
+            if(data.Five && implement==Implement.Hoe)w.FieldPose(dt,working?Progress:0,task);
+            else ToolPose(dt);
             Earthwork(dt);
             Pose(dt);
             if(w.Armed){hand.gameObject.SetActive(false);water.gameObject.SetActive(false);}
@@ -166,6 +169,7 @@ namespace RaiseFarm.Forest
             if(task==TaskId.Fetch){WaterLeft=data.waterCapacity;sound.Play(Sound.Stream);return;}
             var bed=beds[Row];
             if(w.WorkBeds(Row,task)==0)return;
+            if(data.Five){w.FinishStroke(task);needNewPress=task==TaskId.Reap;}
             if(w.Automatic)needNewPress=true;
             switch(task)
             {

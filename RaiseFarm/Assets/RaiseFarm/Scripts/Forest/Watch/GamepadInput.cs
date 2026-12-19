@@ -69,6 +69,11 @@ namespace RaiseFarm.Forest
                     default:return null;
                 }
             }
+            if(owner && owner.data.Five && owner.Armed && !mod){
+                if(action==Key.Digit4)return p.dpad.down;
+                if(action==Key.Digit5)return p.dpad.up;
+                if(action==Key.Q || action==Key.Digit2)return null;
+            }
             if(mod)return action switch{
                 Key.Z=>p.dpad.left,Key.X=>p.dpad.right,Key.G=>p.dpad.up,Key.R=>p.dpad.down,
                 Key.N=>p.rightShoulder,Key.J=>p.buttonWest,Key.K=>p.buttonNorth,Key.T=>p.buttonSouth,Key.B=>p.buttonEast,

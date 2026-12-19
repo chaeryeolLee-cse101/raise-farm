@@ -24,7 +24,7 @@ namespace RaiseFarm.Forest
             Application.logMessageReceived+=OnLog;
             Application.runInBackground=true;
             QualitySettings.vSyncCount=0;Application.targetFrameRate=-1;
-            root=Path.GetFullPath(Path.Combine(Application.dataPath,"..","..","..","Evidence","build"));
+            root=Path.GetFullPath(Path.Combine(Application.dataPath,"..","..","..","Evidence",GetComponent<FarmWatch>().data.Five?"Five":".","build"));
             Directory.CreateDirectory(root);
         }
         void OnLog(string message,string stack,LogType kind)

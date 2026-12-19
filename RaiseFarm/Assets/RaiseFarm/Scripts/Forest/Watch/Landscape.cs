@@ -14,7 +14,7 @@ namespace RaiseFarm.Forest
         {
             if(yard.Count==0)SetOutYard();
             for(int i=0;i<yard.Count;i++)
-                yard[i].sharedMesh=Resources.Load<Mesh>("Epoch/"+parts[i]+State.AgeIndex);
+                yard[i].sharedMesh=Resources.Load<Mesh>("Epoch/"+parts[i]+(data.Five?Mathf.Min(3,State.AgeIndex):State.AgeIndex));
         }
         void SetOutYard()
         {

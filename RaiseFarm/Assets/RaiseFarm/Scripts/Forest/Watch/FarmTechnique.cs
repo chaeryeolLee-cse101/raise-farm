@@ -7,7 +7,7 @@ namespace RaiseFarm.Forest
         public int Techniques {get;private set;}
         public float TechniqueUntil {get;private set;}
         public bool Taught(int age)=>(Techniques&(1<<age))!=0;
-        public string Tip=>State.AgeIndex switch {
+        public string Tip=>data.Five?State.Craft.lesson:State.AgeIndex switch {
             0=>"맨손  ·  땅을 파고 심은 뒤 흙을 덮어요. 물은 개울에서 뜨세요.",
             1=>"청동 괭이  ·  씨를 심을 때 흙도 함께 덮어요.",
             2=>"철제 쟁기  ·  한 줄을 갈고 한 번에 세 칸씩 심어요.",
@@ -26,6 +26,7 @@ namespace RaiseFarm.Forest
         int Span(TaskId action)
         {
             int age=State.AgeIndex;
+            if(data.Five)return State.Craft.Width(action);
             switch(action){
                 case TaskId.Dig:return State.Age.reachBeds;
                 case TaskId.Sow:return Automatic?9:age>=2?3:1;
@@ -48,7 +49,7 @@ namespace RaiseFarm.Forest
                     case TaskId.Sow when f.Phase==Phase.Hollow:
                         s.cultivar[i]=s.Seeds;f.Sow(1);
                         if(s.AgeIndex>=1)f.Cover();
-                        if(s.AgeIndex>=data.machineAge)f.Pour(Time.timeAsDouble);
+                        if(data.Five?s.Craft.irrigation:s.AgeIndex>=data.machineAge)f.Pour(Time.timeAsDouble);
                         break;
                     case TaskId.Cover when f.Phase==Phase.Seeds:
                         f.Cover();break;

@@ -26,7 +26,7 @@ namespace RaiseFarm.Forest
         public bool Alert=>!State.Dark && State.Remaining<data.duskSeconds;
         public bool Help {get;private set;}
         public bool Automatic=>State.AgeIndex>=data.automationAge;
-        public bool Irrigated=>State.AgeIndex>=data.irrigationAge;
+        public bool Irrigated=>data.Five?State.Craft.irrigation:State.AgeIndex>=data.irrigationAge;
         public Transform Eye=>J.Player.Eye.transform;
         public string Info,Message;
         public float MessageUntil,Flash,HitFlash;
@@ -87,6 +87,7 @@ namespace RaiseFarm.Forest
             J.Player.Face(J.beds[0].transform.position+Vector3.up*.52f-Eye.position);
             SetEra();
             InitDefence();
+            if(data.Five)ResetArsenal();
             Notice("첫 수확을 해 보자.  익은 조에 왼쪽을 길게 누르세요.",5);
         }
 
@@ -99,6 +100,7 @@ namespace RaiseFarm.Forest
             for(int i=0;i<machines.Length;i++)machines[i].SetActive(State.AgeIndex>=data.machineAge+i);
             for(int i=0;i<9;i++)RefreshCrop(i);
             DressFarm();
+            if(data.Five)EquipFarm();
         }
         internal void RefreshCrop(int i)
         {
@@ -107,6 +109,7 @@ namespace RaiseFarm.Forest
             plants[i].sharedMesh=crop.plant;
             double t=field.Growth(Time.timeAsDouble,crop.seconds);
             J.beds[i].Refresh(field,t);
+            if(data.Five && paddies!=null && i<paddies.Length)paddies[i].gameObject.SetActive(data.inventions[State.cultivar[i]].paddy && field.Phase>=Phase.Wet);
         }
         public void Pick(int i)
         {
@@ -115,7 +118,7 @@ namespace RaiseFarm.Forest
             if(!State.Harvest(i))return;
             DayYield+=goods;
             Flash=1;
-            Notice(item.name+"  +"+goods+"알     발전  +"+points+"점"+(State.CanAdvance?"     G  시대 발전":""),2.6f);
+            Notice(item.name+"  +"+goods+"알     발전  +"+points+"점"+(State.CanAdvance?"     G  시대 발전":State.AwaitingScout?"   밤에 낯선 무기 확인":""),2.6f);
             RefreshCrop(i);
         }
         void Growth()
@@ -143,6 +146,7 @@ namespace RaiseFarm.Forest
             Options.bob=J.Player.Bob;
             Flash=MoveTowards(Flash,0,dt*3.1f);HitFlash=MoveTowards(HitFlash,0,dt*3.2f);
             Side=Bearing(transform.position-depot.position);
+            if(data.Five)SeasonInput(active,dt);
             if(active && FarmInput.Pressed(Key.H))Help=!Help;
             if(active && !J.Reaching && !J.axe.Busy && !J.Player.Guided)
             {
@@ -169,9 +173,9 @@ namespace RaiseFarm.Forest
                         {
                             Notice(State.Age.name+" 시대    "+State.Age.implement+" · "+State.Age.weapon+" · "+data.crops[State.Seeds].name,5);return;
                         }
-                        else Notice(State.Final?"최종 시대입니다. 농사는 계속됩니다.":"수확으로 발전 점수를 더 모으세요.");
+                        else Notice(State.AwaitingScout?"오늘 밤 낯선 무기를 확인한 뒤 아침에 G를 누르세요.":State.Final?"최종 시대입니다. 농사는 계속됩니다.":"수확으로 발전 점수를 더 모으세요.");
                     }
-                    if(FarmInput.Pressed(Key.R))
+                    if(FarmInput.Pressed(Key.R) && !(data.Five && Armed && State.Final))
                     {
                         if(State.Improve()){J.Chime();Notice("무기 강화  +"+State.Forge+"    공격력 "+State.Damage);}
                         else Notice(State.Cost>0?"강화에 낟알 "+State.Cost+"알이 필요해요.":"무기를 끝까지 강화했어요.");

@@ -30,6 +30,8 @@ namespace RaiseFarm.Forest
     public sealed class WatchPlan : ScriptableObject
     {
         public Age[] ages;
+        public Invention[] inventions;
+        public bool Five=>inventions!=null && inventions.Length>0;
         public Cultivar[] crops;
         public RaidKind[] calendar;
         public string[] forecasts;

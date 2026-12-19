@@ -24,7 +24,7 @@ namespace RaiseFarm.Forest
         float incomingUntil;
         Transform muzzle;
         float traceLife;
-        public int EnRoute=>State.Wave-State.Kills;
+        public int EnRoute=>State.Wave-(data.Five?Resolved:State.Kills);
         void InitDefence()
         {
             speaker=gameObject.AddComponent<AudioSource>();speaker.playOnAwake=false;
@@ -64,12 +64,18 @@ namespace RaiseFarm.Forest
         {
             SiegePart=SiegeKinds=siegeMask=0;
             Spawned=Resolved=TimedKills=0;EliminationSeconds=0;spawnAt=1.2f;damageAt=0;
+            if(data.Five)StartInvasion();
             if(Calm)return;
             paths.Map(depot,J.Player.Body);
             Emit(Chirp.Night,danger);
         }
         void EndRaid()
         {
+            if(data.Five){
+                AfterInvasion();
+                foreach(var old in pack)if(old)Destroy(old.gameObject);
+                pack.Clear();
+            }
             foreach(var r in pack)if(r)r.gameObject.SetActive(false);
             incoming.enabled=false;dodgeLeft=dodgeAgain=0;CounterReady=false;
             winding=heavy=false;loaded=0;shove=Vector3.zero;
@@ -104,6 +110,7 @@ namespace RaiseFarm.Forest
         }
         void Raid(float dt)
         {
+            if(data.Five){Invasion(dt);return;}
             if(Calm)return;
             if(incoming.enabled && Time.time>incomingUntil)incoming.enabled=false;
             spawnAt-=dt;
@@ -209,6 +216,7 @@ namespace RaiseFarm.Forest
         }
         public void CombatPose(float dt,bool use,bool guard)
         {
+            if(data.Five){Wield(dt,use,guard);return;}
             var age=State.Age;
             bool ranged=age.style>=WeaponKind.Crossbow;
             bool gun=age.style>=WeaponKind.Rifle;

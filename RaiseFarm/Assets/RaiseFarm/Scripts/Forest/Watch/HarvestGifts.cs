@@ -13,7 +13,7 @@ namespace RaiseFarm.Forest
             return Has(2) && Reaped%3==2?goods*2:goods;
         }
         public int PointsFor(int row)=>plan.crops[cultivar[row]].points+(Has(5)?5:0);
-        public int BuildCost(bool trap)=>System.Math.Max(1,(trap?plan.trapCost:plan.fenceCost)-(Has(16)?2:0));
+        public int BuildCost(bool trap)=>System.Math.Max(1,(trap?plan.trapCost:plan.fenceCost)-(Has(16)?2:0)-(plan.Five && trap && Has(13)?1:0));
     }
     public sealed partial class FarmWatch
     {
@@ -30,11 +30,17 @@ namespace RaiseFarm.Forest
         public float FarmReach=>State.Has(3)?4.16f:2.86f;
         public bool CounterReady {get;private set;}
         float giftScale;
+        string GiftTitle(int id)=>!data.Five?Titles[id]:id switch{
+            6=>"무기 손질",12=>"튼튼한 기초",13=>"여분의 자재",14=>"맞은편 방어",17=>"가시 방어벽",_=>Titles[id]};
+        string GiftEffect(int id)=>!data.Five?Effects[id]:id switch{
+            12=>"주 방어 시설 내구도 36 증가",13=>"구덩이 사용 횟수 2회 · X 비용 1알 절약",
+            14=>"반대편에도 주 방어 시설 설치",15=>"아침마다 방어 시설 내구도 회복",
+            17=>"주 방어 시설을 친 적에게 반격",_=>Effects[id]};
         public int GiftId(int branch)=>branch*6+(State.Day-2)%6;
         public string GiftLabel(int branch)
         {
             int id=GiftId(branch);
-            return Titles[id]+"\n"+(State.Has(id)?"이미 보유  ·  낟알 4개 받기":Effects[id]);
+            return GiftTitle(id)+"\n"+(State.Has(id)?"이미 보유  ·  낟알 4개 받기":GiftEffect(id));
         }
         internal void OfferGifts()
         {
@@ -51,7 +57,7 @@ namespace RaiseFarm.Forest
             else State.Rewards[id]=1;
             Choices++;
             J.Player.Guided=false;Gifts=false;Time.timeScale=giftScale;
-            Emit(Chirp.Reward);Notice(owned?"이미 익힌 기술  ·  낟알 4개":Titles[id]+"  ·  "+Effects[id]);
+            Emit(Chirp.Reward);Notice(owned?"이미 익힌 기술  ·  낟알 4개":GiftTitle(id)+"  ·  "+GiftEffect(id));
             SaveDawn();
             return true;
         }
@@ -71,7 +77,7 @@ namespace RaiseFarm.Forest
             for(int i=0;i<4;i++)if(State.wall[i]>0)
                 State.wall[i]=Mathf.Min(WallLife,State.wall[i]+24);
         }
-        int WallLife=>48+4*State.AgeIndex+(State.Has(12)?36:0);
+        int WallLife=>(data.Five && State.AgeIndex==2?119:48+4*State.AgeIndex)+(State.Has(12)?36:0);
     }
     public partial class ForestHud
     {

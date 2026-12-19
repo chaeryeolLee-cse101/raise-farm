@@ -1,0 +1,17 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEditor;
+using RaiseFarm.Forest;
+var w=UnityEngine.Object.FindFirstObjectByType<FarmWatch>();
+if(!w || !w.data.Five || w.gameObject.scene.isDirty)throw new Exception("Need clean FiveSeasons scene");
+var result=WoodlandProps.Check();
+var meshes=AssetDatabase.FindAssets("t:Mesh",new[]{"Assets/RaiseFarm/Resources/Five"}).Select(x=>AssetDatabase.LoadAssetAtPath<Mesh>(AssetDatabase.GUIDToAssetPath(x))).ToArray();
+var issues=meshes.Where(m=>!m||m.vertexCount==0 || m.uv.Length!=m.vertexCount ||m.uv2.Length!=m.vertexCount||m.normals.Length!=m.vertexCount || m.colors32.Length!=m.vertexCount||m.triangles.Length<3).ToArray();
+File.WriteAllLines("Evidence/Five/art.txt",new[]{result,"Meshes "+meshes.Length+", invalid "+issues.Length}.Concat(meshes.Select(m=>m.name+" "+m.vertexCount+" vertices "+m.triangles.Length/3+" triangles")));
+if(issues.Length>0 || !result.Contains("확인 필요 0개"))throw new Exception(result+" invalid "+issues.Length);
+string path=w.gameObject.scene.path;
+var prior=EditorBuildSettings.scenes;
+if(prior.Length==0 || prior[0].path!=path)EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(path,true)}.Concat(prior.Where(x=>x.path!=path)).ToArray();
+return new{result,count=meshes.Length,issues=issues.Length,path};

@@ -1,0 +1,6 @@
+era,foe,count,new,previous,previousWeapon,minDifference
+0,Bear,60,100,0,0,100
+1,Archer,60,100,43,43,57
+2,Rider,60,100,26.4,4,73.6
+3,Cavalry,60,100,4,4,96
+4,Volley,60,100,61,61,39
