@@ -153,7 +153,7 @@ namespace RaiseFarm.Forest
             var to=v-t.position;
             t.position=Vector3.MoveTowards(t.position,v,dt*r.pace*1.37f);
             if(to.sqrMagnitude<.014f)r.route.Pop();
-            else t.rotation=Quaternion.RotateTowards(t.rotation,Quaternion.LookRotation(to),dt*305);
+            else r.Turn(to,dt);
             r.Animate(dt,true);return true;
         }
         bool Flank(Raider r,Vector3 player,float dt,ref Vector3 face)

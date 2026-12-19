@@ -15,8 +15,8 @@
 | 시대가 바뀌면 세상이 바뀜 | 통과 | 8566098 EvolutionStopsTimeIsSkippableAndListsUnlocks 등 3건, Evidence/eras/diff.md · epoch3.json |
 | 미래 시대 이후의 목표 | 통과 | 12128f9 TrueCampaignFromTitleToLastRaid, EndlessRecordAndEscalation, Evidence/story.csv, ending.png · ending1.json |
 | 처음 하는 사람도 헤매지 않음 | 통과 | 7c56f77 LessonsFollowWorkOnlyThenRetire 등 5건 · Evidence/ui/sizes.csv와 14장, ending.png · welcome.json |
-| 안 죽고 잘 돈다 | 하는 중 |  |
-| 겉모습과 움직임 | 안 함 |  |
+| 안 죽고 잘 돈다 | 통과 | 90eaf27 EveryReferenceAndShaderSurvivesAllAges, ThirtyDaysBothWithAndWithoutTenReloads, WindowsReleaseRunsTwoMinutesAtFullHD · Evidence/build.md, Builds/Windows/RaiseFarm.exe · endurance.json |
+| 겉모습과 움직임 | 하는 중 |  |
 | 시대별 농장 풍경 | 안 함 |  |
 | 소리 | 안 함 |  |
 | 균형 측정표 | 안 함 |  |
@@ -49,3 +49,4 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 10:09 | 미래 시대 이후의 목표 | 제목부터 정상 입력 150회로 두 밤, 635알, 마지막 12기 처치. 연속 생존 최고 기록을 선택하고 누적 패배 후 밤도 포함하는 기록은 제외. 엔딩 뒤 기존 HUD 잔상이 보여 편의 항목에서 정리 예정. | 48/48 12128f9 | 다음은 처음 하는 사람도 헤매지 않음
 10:17 | 처음 하는 사람도 헤매지 않음 | 대상의 위치와 다음 손동작을 안내. 자동 진행은 제외. Esc 메뉴와 다시 열기, 1920·1280 각각 7장 잘림·겹침 없음. 실제 엔딩 재확인, 전투 잔상 해소. | 53/53 7c56f77 | 다음은 안 죽고 잘 돈다
 10:28 | 안정성 첫 검증 실패 | 30일 연속과 10회 재진입 각각 오류 0, 메모리 +4.68%, +0.59%. 숨긴 창에서 GPU 출력 없이 3,657 FPS로 잡히고 캡처 실패. 첫 측정은 폐기하고 게임 창을 실제로 띄워 재측정.
+10:33 | 안 죽고 잘 돈다 | 실제 창으로 120초, 전체 106.95 FPS, 하위 1% 50.81. 플레이 오류 0, 컴파일 경고 0, 빌드 생성 설정 6개 원복. 실행 전 장치 메시지 2개는 별도 검토, 음성 단자 없음. 오류로 집계하는 범위는 Unity의 Error·Exception·Assert와 120초 동안의 로그. | 56/56 90eaf27 | 다음은 겉모습과 움직임

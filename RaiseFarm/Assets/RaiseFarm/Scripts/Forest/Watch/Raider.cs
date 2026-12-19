@@ -31,37 +31,97 @@ namespace RaiseFarm.Forest
             transform.position=pos;transform.localScale=Vector3.one;
             carry=0;retreat=false;flank=Beast?(route%2==0?-1:1):0;flankTime=open=0;engaged=-1;
             this.route.Clear();this.route.Push(cell);
-            gameObject.SetActive(true);warning.SetActive(false);
+            if(!strikeArm && !Beast && !Flying){strikeArm=body.Find("Strike");guardArm=body.Find("Guard");}
+            if(!Flying){
+                sole=new Vector3(0,forelegs[0].GetComponent<MeshFilter>().sharedMesh.bounds.min.y,.024f);
+                upperLength=forelegs[0].localPosition.magnitude;
+            }
+            attackMix=WalkWeight=0;stride=.125f;lastPosition=pos;
+            warning.SetActive(false);
             Animate(0,false);
+            gameObject.SetActive(true);
+        }
+
+        const float BlendTime=.16f;
+        Transform strikeArm,guardArm;
+        Vector3 lastPosition,sole;
+        float upperLength,attackMix;
+        Quaternion fallFrom;
+        Vector3 fallOrigin;
+        public float WalkWeight {get;private set;}
+        float Cycle=>Beast?.71f:1.01f;
+        float PhaseAt(int i)=>Repeat(stride+((i==0 || i==3)?0:.5f),1);
+        public bool Stance(int i)=>PhaseAt(i)<.5f && WalkWeight>.99f;
+        internal void Turn(Vector3 to,float dt)
+        {
+            to.y=0;
+            if(to.sqrMagnitude>.0001f)
+                transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(to),305*dt);
+        }
+        void Fall(float dt)
+        {
+            if(down==0){fallFrom=body.localRotation;fallOrigin=body.localPosition;warning.SetActive(false);}
+            down+=dt;
+            float t=Clamp01(down/(Flying?.48f:.43f));
+            float sink=SmoothStep(0,1,t);
+            float bump=Sin(PI*Clamp01((t-.77f)/.23f));
+            float height=Flying?Lerp(fallOrigin.y,.19f,t*t):Lerp(fallOrigin.y,Beast?.22f:.29f,sink);
+            body.localPosition=new Vector3(.08f*sink,height+bump*.043f,fallOrigin.z-.12f*sink);
+            body.localRotation=Quaternion.Slerp(fallFrom,Quaternion.Euler(Flying?-46:6,0,cell%2==0?86:-86),sink);
+            if(!Flying){
+                for(int i=0;i<legs.Length;i++){
+                    legs[i].localRotation=Quaternion.RotateTowards(legs[i].localRotation,Quaternion.Euler(-26-i*3,0,0),dt*142);
+                    forelegs[i].localRotation=Quaternion.RotateTowards(forelegs[i].localRotation,Quaternion.Euler(51,0,0),dt*190);
+                }
+            }
+            if(down>.78f)transform.localScale=Vector3.one*(1-SmoothStep(0,1,InverseLerp(.78f,1.14f,down)));
+            if(down>=1.14f)gameObject.SetActive(false);
+        }
+        // The stance travels backwards at the measured root speed. The swing
+        // returns on a lifted arc. Solve the knee from the two rig lengths.
+        void Plant(int i,float mix)
+        {
+            float phase=PhaseAt(i);
+            float u=Clamp01((phase-.5f)*2);
+            float z=phase<.5f?(.25f-phase)*Cycle:SmoothStep(-.25f,.25f,u)*Cycle;
+            float lift=(Beast?.093f:.129f)*Sin(u*PI);
+            var hip=legs[i];
+            var knee=forelegs[i];
+            var rest=hip.localPosition;
+            Vector3 target=transform.TransformPoint(new Vector3(rest.x,lift*mix,rest.z+sole.z+z*mix));
+            var axis=target-hip.position;
+            float reach=Min(axis.magnitude,upperLength+sole.magnitude-.0001f);
+            float along=(upperLength*upperLength+reach*reach-sole.sqrMagnitude)/(2*Max(.001f,reach));
+            float bend=Sqrt(Max(0,upperLength*upperLength-along*along));
+            var forward=Vector3.ProjectOnPlane(transform.forward,axis).normalized;
+            Vector3 shin=axis.normalized*along+forward*bend*(Beast && i<2?-1:1);
+            hip.rotation=Quaternion.FromToRotation(Vector3.down,shin)*transform.rotation;
+            knee.rotation=Quaternion.FromToRotation(transform.rotation*sole,target-knee.position)*transform.rotation;
         }
         internal void Animate(float dt,bool moving)
         {
-            if(Dead){
-                down+=dt;
-                body.localRotation=Quaternion.Euler(0,0,SmoothStep(0,78,down*3));
-                transform.localScale=Vector3.one*(1-SmoothStep(0,1,InverseLerp(.32f,.72f,down)));
-                if(down>=.72f)gameObject.SetActive(false);
-                return;
-            }
-            delay-=dt;stagger-=dt;open-=dt;hit=MoveTowards(hit,0,dt*4);
-            if(moving)stride+=dt*pace*(Beast?6.9f:5.3f);
-            float step=moving?Sin(stride):0;
-            float lunge=wind>0?SmoothStep(0,1,1-wind/.61f):0;
+            if(Dead){Fall(dt);return;}
+            delay-=dt;stagger-=dt;open-=dt;
+            var delta=Vector3.ProjectOnPlane(transform.position-lastPosition,Vector3.up);
+            lastPosition=transform.position;
+            bool walking=moving && delta.sqrMagnitude>.0000001f;
+            if(walking)stride=Repeat(stride+delta.magnitude/Cycle,1);
+            WalkWeight=MoveTowards(WalkWeight,walking?1:0,dt/BlendTime);
+            float mix=SmoothStep(0,1,WalkWeight);
+            float swing=Cos(stride*2*PI)*mix;
             float sway=Sin(Time.time*3+cell*.1f);
-            var pos=new Vector3(0,Flying?1.58f+.12f*sway:Abs(step)*.055f+.005f*sway, -.14f*hit-.09f*lunge);
-            body.localPosition=pos;
-            body.localRotation=Quaternion.Euler(-16*hit-10*lunge,3*step,6*hit);
-            head.localRotation=Quaternion.Euler(7*step-15*lunge,6*sway,0);
-            for(int i=0;i<legs.Length;i++)
-            {
-                float beat=((i==0||i==3)?1:-1)*step;
-                legs[i].localRotation=Quaternion.Euler(beat*(Beast?29:24),0,0);
-                if(i<forelegs.Length)
-                    forelegs[i].localRotation=Quaternion.Euler(-18*Max(0,beat),0,0);
-            }
+            float recoil=Sin(PI*hit);hit=MoveTowards(hit,0,dt*4);
+            attackMix=MoveTowards(attackMix,wind>0?1:0,dt/BlendTime);
+            float strike=SmoothStep(0,1,attackMix)*SmoothStep(0,1,1-wind/.62f);
+            float rise=Flying?1.58f+.07f*sway:
+                (Beast?-.044f:-.051f)+(.027f-.022f*Abs(swing))*mix+.003f*sway;
+            body.localPosition=new Vector3(0,rise-.025f*recoil,.055f*strike-.083f*recoil);
+            body.localRotation=Quaternion.Euler(-14*recoil+9*strike+(Flying?6*mix:0),3*swing,5*recoil);
+            head.localRotation=Quaternion.Euler(3*swing-17*strike+7*recoil,4*sway,0);
+            for(int i=0;i<legs.Length;i++)Plant(i,mix);
             if(!Beast && !Flying){
-                body.Find("Strike").localRotation=Quaternion.Euler(-39-105*lunge-26*step,0,-10);
-                body.Find("Guard").localRotation=Quaternion.Euler(-33+23*step,0,16);
+                strikeArm.localRotation=Quaternion.Euler(-37-76*strike-19*swing+18*recoil,0,-10);
+                guardArm.localRotation=Quaternion.Euler(-31+15*swing-29*recoil,0,16);
             }
             warning.SetActive(wind>0);
         }

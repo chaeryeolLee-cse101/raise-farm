@@ -180,8 +180,7 @@ namespace RaiseFarm.Forest
                     }
                 }
                 face.y=0;
-                if(face.sqrMagnitude>.0001f)r.transform.rotation=Quaternion.Slerp(r.transform.rotation,
-                    Quaternion.LookRotation(face),1-Exp(-dt*12));
+                r.Turn(face,dt);
                 r.Animate(dt,moving);
             }
         }
