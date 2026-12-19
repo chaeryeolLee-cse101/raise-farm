@@ -1,0 +1,212 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using static UnityEngine.Mathf;
+
+namespace RaiseFarm.Forest
+{
+    public sealed partial class FarmWatch
+    {
+        public int Lesson {get;private set;}
+        public bool Warning=>!State.Dark && State.Remaining<=10;
+        int guideBed=2;
+        public int GuideBed {
+            get {
+                var farm=State.farm;
+                bool Needed(int i){
+                    var p=farm.rows[i].Phase;
+                    return Lesson switch{
+                        0=>p==Phase.Ground,1=>p==Phase.Hollow,2=>p==Phase.Seeds || p==Phase.Buried,
+                        3=>p==Phase.Ripe || p==Phase.Wet,_=>false};
+                }
+                if(Needed(guideBed))return guideBed;
+                for(int i=0;i<farm.Land;i++)if(Needed(i))return i;
+                return -1;
+            }
+        }
+        public string LessonText {
+            get {
+                if(Lesson>=5 || State.Dark)return "";
+                int b=GuideBed;
+                return "첫날   "+(Lesson+1)+" / 5     "+(Lesson switch {
+                    0=>"땅 파기    ◆ 빈 땅에 다가가 왼쪽을 길게 누르세요.",
+                    1=>"씨앗    판 곳에서 왼쪽을 길게 눌러 씨를 심으세요.",
+                    2=>b>=0 && State.farm.rows[b].Phase==Phase.Seeds?"물 주기 전    심은 씨 위에 흙을 덮으세요. 왼쪽 길게":
+                        J.WaterLeft==0?"물 주기    개울에서 왼쪽을 길게 눌러 물을 뜨세요.":"물 주기    흙을 덮은 곳에 왼쪽을 길게 누르세요.",
+                    3=>"수확    이삭이 여물면 왼쪽을 길게 눌러 거두세요.",
+                    _=>"첫 밤    저장고를 지키세요. 왼쪽은 공격, 오른쪽은 방어예요."
+                })+"       T  건너뛰기";
+            }
+        }
+        void TrackWork(int row,TaskId action)
+        {
+            if(Lesson>=4)return;
+            if((Lesson==0 && action==TaskId.Dig)||(Lesson==1 && action==TaskId.Sow)||
+               (Lesson==2 && action==TaskId.Water)||(Lesson==3 && action==TaskId.Reap)){
+                Lesson++;guideBed=row;
+                if(Lesson==2 && State.AgeIndex>=data.machineAge)Lesson++;
+            }
+        }
+        public void SkipGuide(){if(Lesson>=5)return; Lesson=5;SaveNow();}
+        public enum Sheet { Closed, Pause, Options, Keys }
+        public Sheet Page {get;private set;}
+        public int Line {get;private set;}
+        public bool Paused=>Page!=Sheet.Closed;
+        float beforePause,beforeVolume;
+        bool guidedBefore;
+        internal void ApplyOptions(bool display=false)
+        {
+            var o=Options;
+            AudioListener.volume=Clamp01(o.master);
+            foreach(var a in GetComponentsInChildren<AudioSource>(true))
+                a.volume=a==Theme?.42f*o.music:o.fx;
+            J.Player.Sensitivity=Clamp(o.sensitivity,.2f,3);
+            J.Player.Bob=o.bob;
+#if !UNITY_EDITOR
+            if(display)Screen.SetResolution(o.width,o.height,o.fullscreen?FullScreenMode.FullScreenWindow:FullScreenMode.Windowed);
+#endif
+        }
+        void SetPage(Sheet next)
+        {
+            if(Page==Sheet.Closed){
+                ResumeTime();beforePause=Time.timeScale;guidedBefore=J.Player.Guided;
+                J.Player.Guided=true;Time.timeScale=0;Cursor.lockState=CursorLockMode.None;
+            }
+            if(Page==Sheet.Options)SaveNow();
+            Page=next;Line=0;
+            if(!Paused){
+                J.Player.Guided=guidedBefore;Time.timeScale=beforePause;
+                Cursor.lockState=CursorLockMode.Locked;
+            }
+        }
+        public void MoveMenu(int by)
+        {
+            int count=Page==Sheet.Options?8:4;
+            Line=(Line+count+by)%count;
+        }
+        public void SelectMenu()
+        {
+            if(Page==Sheet.Options || Page==Sheet.Keys){SetPage(Sheet.Pause);return;}
+            switch(Line){
+                case 0:SetPage(Sheet.Closed);break;
+                case 1:SetPage(Sheet.Options);break;
+                case 2:SetPage(Sheet.Keys);break;
+                case 3:
+                    if(!SaveNow()){SetPage(Sheet.Closed);break;}
+                    started=false;
+#if UNITY_EDITOR
+                    UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(gameObject.scene.path,
+                        new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+#else
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(gameObject.scene.path);
+#endif
+                    break;
+            }
+        }
+        public void Adjust(int by)
+        {
+            if(Page!=Sheet.Options)return;
+            var o=Options;
+            float delta=by*.1f;
+            switch(Line){
+                case 0:o.master=Clamp01(o.master+delta);break;
+                case 1:o.music=Clamp01(o.music+delta);break;
+                case 2:o.fx=Clamp01(o.fx+delta);break;
+                case 3:o.sensitivity=Clamp(o.sensitivity+delta,.2f,3);break;
+                case 4:o.width=Clamp(o.width+by*320,1280,1920);o.height=o.width*9/16;break;
+                case 5:o.fullscreen=!o.fullscreen;break;
+                case 6:o.shake=!o.shake;break;
+                case 7:o.bob=!o.bob;break;
+            }
+            ApplyOptions(Line==4 || Line==5);
+        }
+        public void MenuKey(Key key)
+        {
+            if(key==Key.Escape){
+                SetPage(Page==Sheet.Pause?Sheet.Closed:Sheet.Pause);return;
+            }
+            if(!Paused)return;
+            switch(key){
+                case Key.UpArrow:MoveMenu(-1);break;
+                case Key.DownArrow:MoveMenu(1);break;
+                case Key.LeftArrow:Adjust(-1);break;
+                case Key.RightArrow:Adjust(1);break;
+                case Key.Enter:SelectMenu();break;
+            }
+        }
+        static readonly Key[] menuKeys={Key.Escape,Key.UpArrow,Key.DownArrow,Key.LeftArrow,Key.RightArrow,Key.Enter};
+        bool HandlePause(Keyboard kb)
+        {
+            if(J.BookOpen || kb==null)return Paused;
+            if(!Paused && kb.tKey.wasPressedThisFrame)SkipGuide();
+            if(!Paused && !kb.escapeKey.wasPressedThisFrame)return false;
+            foreach(var key in menuKeys)if(kb[key].wasPressedThisFrame){MenuKey(key);break;}
+            return true;
+        }
+        internal string MenuCopy {
+            get {
+                var o=Options;
+                string On(bool b)=>b?"켜짐":"꺼짐";
+                string Row(int i,string t)=>Line==i?"<color=#FFCD79>▶    "+t+"</color>\n":"       "+t+"\n";
+                string Volume(float v)=>RoundToInt(v*100)+"%";
+                if(Page==Sheet.Keys)return
+                    "W A S D    이동       Shift    달리기       Space    점프\n"+
+                    "1    농사       왼쪽 길게    밭일과 물 뜨기       Q    씨앗\n"+
+                    "2    개간       왼쪽    나무 베기       E    줍기와 놓기\n"+
+                    "3    무기       왼쪽    공격       오른쪽    막기와 받아치기\n"+
+                    "Ctrl    피하기       C 길게    모아치기       F    식사\n"+
+                    "Z    울타리       X    덫       R    강화       G    발전\n"+
+                    "Tab    수첩       C    제작       N    해질녘       H    도움말\n"+
+                    "T    안내 건너뛰기       Esc    멈춤       B    걸음 흔들림";
+                if(Page==Sheet.Options)return
+                    Row(0,"전체 음량     "+Volume(o.master))+Row(1,"음악     "+Volume(o.music))+
+                    Row(2,"효과음     "+Volume(o.fx))+Row(3,"마우스 민감도     "+o.sensitivity.ToString("F1"))+
+                    Row(4,"해상도     "+o.width+" × "+o.height)+Row(5,"전체 화면     "+On(o.fullscreen))+
+                    Row(6,"화면 흔들림     "+On(o.shake))+Row(7,"걸음 흔들림     "+On(o.bob));
+                return Row(0,"계속")+Row(1,"설정")+Row(2,"조작 키")+Row(3,"저장하고 나가기");
+            }
+        }
+    }
+
+    public partial class ForestHud
+    {
+        Image pausePage,coach;
+        Text pageTitle,menuCopy,pageKeys,coachCopy;
+        bool quietHud;
+        void QuietHud(bool quiet)
+        {
+            if(quietHud==quiet)return;
+            quietHud=quiet;
+            foreach(Transform child in root){
+                if((pausePage && child==pausePage.transform)||(finish && child==finish.transform)||
+                   (film && child==film.transform)||(awards && child==awards.transform))continue;
+                if(!child.TryGetComponent<CanvasGroup>(out var group))group=child.gameObject.AddComponent<CanvasGroup>();
+                group.alpha=quiet?0:1;
+            }
+        }
+        bool PauseScreen(FarmWatch w)
+        {
+            if(!w.Paused){
+                if(pausePage && pausePage.gameObject.activeSelf)pausePage.gameObject.SetActive(false);
+                return false;
+            }
+            if(!pausePage){
+                pausePage=Element<Image>("Pause",root,Vector2.zero,new(4600,3100));
+                pausePage.color=new Color(.008f,.02f,.016f,.58f);
+                var menu=Plate("Pause menu",pausePage.transform,Vector2.zero,new(892,718),new Color(.035f,.071f,.058f,.97f));
+                pageTitle=Caption(menu.transform,new(0,273),new(842,68),Amber,40);
+                menuCopy=Caption(menu.transform,new(0,-8),new(776,483),Milk,27);
+                menuCopy.lineSpacing=1.4f;
+                pageKeys=Caption(menu.transform,new(0,-289),new(841,70),Moss,21);
+            }
+            pausePage.gameObject.SetActive(true);pausePage.transform.SetAsLastSibling();
+            bool keys=w.Page==FarmWatch.Sheet.Keys,options=w.Page==FarmWatch.Sheet.Options;
+            pageTitle.text=keys?"조작 키":options?"설정":"일시 정지";
+            menuCopy.alignment=keys?TextAnchor.MiddleLeft:TextAnchor.MiddleCenter;
+            menuCopy.text=w.MenuCopy;
+            pageKeys.text=keys?"Esc   돌아가기":options?"↑ ↓   항목       ← →   변경       Esc   저장하고 돌아가기":
+                "↑ ↓   이동       Enter   선택       Esc   계속"+(w.State.Dark?"\n전투 중 나가면 오늘 아침부터 이어집니다.":"");
+            return true;
+        }
+    }
+}

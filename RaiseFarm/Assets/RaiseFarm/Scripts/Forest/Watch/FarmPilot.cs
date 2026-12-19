@@ -100,7 +100,7 @@ namespace RaiseFarm.Forest
             var angles=Quaternion.LookRotation(v).eulerAngles;
             var now=w.Eye.eulerAngles;
             float yaw=DeltaAngle(now.y,angles.y),pitch=DeltaAngle(angles.x,now.x);
-            pointer.delta=Vector2.ClampMagnitude(new Vector2(yaw,pitch),35)/.093f;
+            pointer.delta=Vector2.ClampMagnitude(new Vector2(yaw,pitch),35)/(.093f*j.Player.Sensitivity);
             v.y=0;
             if(v.magnitude>near && Abs(yaw)<30){
                 if(!keyboard.wKey.isPressed)Steps++;

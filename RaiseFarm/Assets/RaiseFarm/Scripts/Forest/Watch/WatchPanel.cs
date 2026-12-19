@@ -47,6 +47,8 @@ namespace RaiseFarm.Forest
             watchHelp.gameObject.SetActive(false);
             lesson=Plate("First use",root,new(0,-170),new(878,46),panel);
             Anchor(lesson,.5f,1);
+            coach=Plate("First night",root,new(0,-230),new(990,48),panel);Anchor(coach,.5f,1);
+            coachCopy=Caption(coach.transform,Vector2.zero,new(964,46),Amber,22);
             techText=Caption(lesson.transform,Vector2.zero,new(850,44),Moss,21);
         }
         Image front;
@@ -80,6 +82,8 @@ namespace RaiseFarm.Forest
                 front.gameObject.SetActive(false);
                 task.transform.parent.gameObject.SetActive(true);
             }
+            QuietHud(w.Paused || w.EndScreen || w.Presenting || w.Gifts);
+            if(PauseScreen(w))return;
             if(DrawEnding(w) || DrawEra(w))return;
             DrawGifts(w);if(w.Gifts)return;
             if(!dayLabel)CreateWatch();
@@ -92,6 +96,9 @@ namespace RaiseFarm.Forest
             bool help=w.Help && !bookOpen;
             bool quiet=bookOpen || help;
             watchHelp.gameObject.SetActive(help);
+            bool learning=w.Lesson<5 && !s.Dark;
+            coach.gameObject.SetActive(!quiet && (learning || w.Warning));
+            if(coach.gameObject.activeSelf)coachCopy.text=w.Warning?"밤까지 "+CeilToInt(s.Remaining)+"초     "+w.Forecast+"    저장고로 돌아오세요.":w.LessonText;
             bool learn=Time.time<w.TechniqueUntil;
             bool tactics=s.Dark && !w.Calm && s.Remaining>d.nightSeconds-7;
             bool build=!s.Dark && (w.Alert || Vector3.Distance(path.transform.position,w.depot.position)<2.25f ||
@@ -132,9 +139,9 @@ namespace RaiseFarm.Forest
             if(Time.unscaledTime>=refreshWatch)
             {
                 refreshWatch=Time.unscaledTime+.09f;
-                task.text=s.Age.name+" 시대     "+(s.Final?"누적 "+s.Total+"점":"발전 "+s.Score+" / "+s.Age.target+(s.CanAdvance?"    G  발전":""));
+                task.text=s.Age.name+" 시대     "+(s.Final?"누적 "+s.Total+"점":"발전 "+s.Score+(s.CanAdvance?"    G  발전":"    "+Max(0,s.Age.target-s.Score)+"점 남음"));
                 int sec=CeilToInt(s.Remaining);
-                dayLabel.text=s.Day+"일째   "+(s.Dark?(s.LastRaid?"대습격 "+Max(1,w.SiegePart)+"/3":w.Forecast):w.Alert?"해질녘":"낮")+"   "+(sec/60)+"분 "+(sec%60).ToString("D2")+"초";
+                dayLabel.text=s.Day+"일째   "+(s.Dark?"밤  "+(s.LastRaid?"대습격 "+Max(1,w.SiegePart)+"/3":w.Forecast):w.Alert?"해질녘":"낮")+"   "+(sec/60)+"분 "+(sec%60).ToString("D2")+"초";
                 bank.text="낟알 "+s.Food+"    체력 "+s.Health+"    저장고 "+s.Integrity;
                 feed.text=s.Dark?s.Age.weapon+" +"+s.Forge+"   ·   "+(w.Calm?"휴식":w.EnRoute+"기 남음   F  회복"):
                     "밭 "+j.Rules.Land+"칸   ·   "+d.crops[s.Seeds].name+"   ·   물 "+(w.Irrigated?"물길":j.WaterLeft+"회")+"   ·   H  도움말";
@@ -154,16 +161,17 @@ namespace RaiseFarm.Forest
             prompt.gameObject.SetActive(!quiet && !focus && hint.text.Length>0);
             badge.gameObject.SetActive(!quiet && !s.Dark && game.Hints);
             var cam=game.Player.Eye;
-            bool guide=!quiet && !focus && game.Hints && (w.Axing || (!w.Armed && (j.Row<0 || j.Refill)) || s.Dark);
+            int bed=learning && !w.Armed && !w.Axing && !w.Warning?w.GuideBed:-1;
+            bool guide=!quiet && !focus && game.Hints && (bed>=0 || w.Axing || (!w.Armed && (j.Row<0 || j.Refill)) || s.Dark);
             goal.gameObject.SetActive(guide);
             if(guide)
             {
-                var target=s.Dark?w.depot.position+Vector3.up*1.13f:j.Target;
+                var target=s.Dark?w.depot.position+Vector3.up*1.13f:bed>=0 && !(w.Lesson==2 && j.WaterLeft==0)?j.beds[bed].transform.position+Vector3.up*.18f:j.Target;
                 var v=cam.WorldToViewportPoint(target);
                 bool side=v.z<=0 || v.x<.05f || v.x>.95f;
                 bool left=Vector3.Dot(cam.transform.right,target-cam.transform.position)<0;
                 heading.text=side?(left?"◀":"▶"):s.Dark?"집":"◆";
-                goal.rectTransform.anchorMin=goal.rectTransform.anchorMax=new Vector2(side?(left?.045f:.955f):v.x,side?.5f:Clamp(v.y,.19f,.81f));
+                goal.rectTransform.anchorMin=goal.rectTransform.anchorMax=new Vector2(side?(left?.045f:.955f):v.x,side?.5f:Clamp(v.y,.19f,.72f));
             }
             int n=0,atLeft=0,atRight=0;
             if(!quiet && s.Dark)foreach(var e in w.Enemies)
@@ -173,7 +181,7 @@ namespace RaiseFarm.Forest
                 bool off=p.z<.04f || p.x<.04f || p.x>.96f;
                 bool left=Vector3.Dot(cam.transform.right,e.Aim-cam.transform.position)<0;
                 var ui=enemyMarks[n];ui.gameObject.SetActive(true);
-                ui.rectTransform.anchorMin=ui.rectTransform.anchorMax=new Vector2(off?(left?.044f:.956f):p.x,off?.31f+.043f*(left?atLeft++:atRight++):Clamp(p.y,.18f,.8f));
+                ui.rectTransform.anchorMin=ui.rectTransform.anchorMax=new Vector2(off?(left?.044f:.956f):p.x,off?.31f+.043f*(left?atLeft++:atRight++):Clamp(p.y,.18f,.79f));
                 enemyText[n].text=(off?(left?"◀ ":"▶ "):"")+(e.wind>0?"위험":e.retreat?"도주":e.Shielded?"방패":RoundToInt(100*e.Fraction)+"%");
                 enemyText[n].color=e.wind>0?Color.white:Cinder;
                 ui.color=e.wind>0?new Color(.71f,.16f,.044f,.95f):new Color(.092f,.04f,.026f,.79f);

@@ -9,7 +9,8 @@ namespace RaiseFarm
     {
         public Camera Eye { get; private set; }
         public CharacterController Body { get; private set; }
-        public bool Bob {get; private set;} = true;
+        public float Sensitivity {get;set;} = 1;
+        public bool Bob {get; set;} = true;
         int grabbedFrame;
         public bool Active => Forest.FarmPilot.Active || Cursor.lockState == CursorLockMode.Locked && Time.frameCount>grabbedFrame;
         void OnApplicationFocus(bool hasFocus)
@@ -60,6 +61,7 @@ namespace RaiseFarm
             var kb=Forest.FarmPilot.Keys;
             var mouse=Forest.FarmPilot.Pointer;
             if(kb==null||mouse==null) return;
+            if(Time.timeScale==0 && Guided)return;
             if(kb.escapeKey.wasPressedThisFrame) Cursor.lockState=CursorLockMode.None;
             if(!Active && mouse.leftButton.wasPressedThisFrame)
             {
@@ -69,7 +71,7 @@ namespace RaiseFarm
             Vector2 input=new((kb.dKey.isPressed?1:0)-(kb.aKey.isPressed?1:0),
                               (kb.wKey.isPressed?1:0)-(kb.sKey.isPressed?1:0));
             if(Guided) {velocity=Vector3.zero;lookLag=Vector2.zero;return;}
-            if(Active) Look(mouse.delta.ReadValue()*.093f);
+            if(Active) Look(mouse.delta.ReadValue()*.093f*Sensitivity);
             Step(Active?input:Vector2.zero,kb.leftShiftKey.isPressed,Active&&kb.spaceKey.wasPressedThisFrame,Min(Time.deltaTime,.05f));
         }
         public void Look(Vector2 delta)

@@ -66,6 +66,7 @@ namespace RaiseFarm.Forest
                     Pick(i);changed++;break;
                 }
             }
+            if(changed>0)TrackWork(row,action);
             return changed;
         }
     }

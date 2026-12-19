@@ -13,8 +13,8 @@
 | 전투에 선택지 | 통과 | c149f47 MatchedRaidsAndEnemyResponses 외 2건, Evidence/combat.md, defence · raid3.json |
 | 수확이 선택으로 이어짐 | 통과 | 4506027 Reward00~17ChangesAnAction, ThreeOptionsSaveAndRepeat, NoBranchDominatesBoth, Evidence/rewards.md · gifts2.json |
 | 시대가 바뀌면 세상이 바뀜 | 통과 | 8566098 EvolutionStopsTimeIsSkippableAndListsUnlocks 등 3건, Evidence/eras/diff.md · epoch3.json |
-| 미래 시대 이후의 목표 | 하는 중 |  |
-| 처음 하는 사람도 헤매지 않음 | 안 함 |  |
+| 미래 시대 이후의 목표 | 통과 | 12128f9 TrueCampaignFromTitleToLastRaid, EndlessRecordAndEscalation, Evidence/story.csv, ending.png · ending1.json |
+| 처음 하는 사람도 헤매지 않음 | 하는 중 |  |
 | 안 죽고 잘 돈다 | 안 함 |  |
 | 겉모습과 움직임 | 안 함 |  |
 | 시대별 농장 풍경 | 안 함 |  |
@@ -46,3 +46,4 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 09:49 | 전투에 선택지 | 세 번째 측정 160판, 처치 시간 63.3~95.5% 감소. 38초 이내. Blender 14개와 화면 8장 확인. 모아치기와 약점 위주였고 받아치기는 별도 검사. 측정에서 미처치 적은 38초로 반영. | 23/23 c149f47 | 다음은 수확이 선택으로 이어짐
 09:55 | 수확이 선택으로 이어짐 | 밤 생존 보상 3개 중 1개를 선택. 6일 주기로 같은 기술 대신 4알. 세 갈래 6일 모두 생존. 농사 7,259알, 나머지 각각 5,173알. 중복 필드명 수정 후 검증. | 43/43 4506027 | 다음은 시대가 바뀌면 세상이 바뀜
 10:05 | 시대가 바뀌면 세상이 바뀜 | 카메라 시야각 결함 수정, 두 번째 측정 최소 9.92%. 외벽·지붕과 하늘빛을 조정한 세 번째 측정 61.12~83.35%. 4초·건너뛰기와 새 기술 안내. 밝기와 테마 선호도는 사람 확인. | 46/46 8566098 | 다음은 미래 시대 이후의 목표
+10:09 | 미래 시대 이후의 목표 | 제목부터 정상 입력 150회로 두 밤, 635알, 마지막 12기 처치. 연속 생존 최고 기록을 선택하고 누적 패배 후 밤도 포함하는 기록은 제외. 엔딩 뒤 기존 HUD 잔상이 보여 편의 항목에서 정리 예정. | 48/48 12128f9 | 다음은 처음 하는 사람도 헤매지 않음

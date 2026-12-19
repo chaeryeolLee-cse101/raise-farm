@@ -140,6 +140,7 @@ namespace RaiseFarm.Forest
         internal void InputAndTime(float dt,Keyboard keys,bool active)
         {
             Motion(dt,keys,active);
+            Options.bob=J.Player.Bob;
             Flash=MoveTowards(Flash,0,dt*3.1f);HitFlash=MoveTowards(HitFlash,0,dt*3.2f);
             Side=Bearing(transform.position-depot.position);
             if(active && keys.hKey.wasPressedThisFrame)Help=!Help;
@@ -183,7 +184,7 @@ namespace RaiseFarm.Forest
             if(!State.Dark && State.Due && !J.axe.Busy && !J.Reaching && !J.Player.Guided)
             {
                 if(J.axe.Grip.Held)J.axe.Grip.Release(false);
-                State.BeginNight();PlayMotif();SaveNow();savedMode=Mode;Mode=2;
+                State.BeginNight();Lesson=5;PlayMotif();SaveNow();savedMode=Mode;Mode=2;
                 BeginRaid();
                 Notice(Calm?"고요한 밤  ·  오늘은 바람 소리뿐이다.":Forecast+"    "+State.Age.threat+"    저장고를 지키세요.",3.3f);
             }
@@ -221,7 +222,8 @@ namespace RaiseFarm.Forest
         }
         void OnDestroy()
         {
-            ResumeTime();if(AtTitle || Gifts || Presenting || EndScreen)Time.timeScale=1;
+            AudioListener.volume=beforeVolume;
+            ResumeTime();if(Paused || AtTitle || Gifts || Presenting || EndScreen)Time.timeScale=1;
             if(Theme && Theme.clip)Destroy(Theme.clip);
             Shader.SetGlobalVector(EpochSun,Vector4.zero);
             Shader.SetGlobalVector(Clock,Vector4.zero);Shader.SetGlobalVector(Hearth,Vector4.zero);

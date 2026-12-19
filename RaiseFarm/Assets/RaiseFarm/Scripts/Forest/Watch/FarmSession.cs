@@ -37,9 +37,11 @@ namespace RaiseFarm.Forest
         public string ArchiveHint {get;private set;}
         internal void StartSession()
         {
+            beforeVolume=AudioListener.volume;
             slot=FarmArchive.Read(data,out var hint);
             ArchiveHint=hint;
-            if(slot!=null){Best=slot.current.best;Options=slot.current.options;}
+            if(slot!=null){Best=slot.current.best;Options=slot.current.options;Lesson=slot.current.lesson;guideBed=Mathf.Clamp(slot.current.guideBed,0,8);}
+            ApplyOptions(slot!=null);
             AtTitle=true;
             J.Player.Guided=true;Time.timeScale=0;Cursor.lockState=CursorLockMode.None;
         }
@@ -50,7 +52,7 @@ namespace RaiseFarm.Forest
                 age=s.AgeIndex,points=s.Score,total=s.Total,food=s.Food,day=s.Day,land=s.farm.Land,
                 harvested=s.farm.Harvested,forge=s.Forge,seed=s.Seeds,water=J.WaterLeft,survived=s.Survived,
                 walls=(int[])s.wall.Clone(),traps=(int[])s.trap.Clone(),rewards=(int[])s.Rewards.Clone(),
-                best=Best,techniques=Techniques,reaped=s.Reaped,choosing=Gifts,choices=Choices,options=Options,seconds=s.Remaining,dayYield=DayYield,wood=J.Wood,
+                best=Best,lesson=Lesson,guideBed=guideBed,techniques=Techniques,reaped=s.Reaped,choosing=Gifts,choices=Choices,options=Options,seconds=s.Remaining,dayYield=DayYield,wood=J.Wood,
                 lastRaid=s.LastRaid,storyWon=s.StoryWon,streak=s.Streak,endless=s.EndlessNight,ending=EndScreen,
                 collected=new bool[J.sites.Length]
             };
@@ -64,7 +66,7 @@ namespace RaiseFarm.Forest
         public bool SaveNow()
         {
             if(!started || morning==null)return false;
-            morning.best=Best;morning.options=Options;
+            morning.lesson=Lesson;morning.guideBed=guideBed;morning.best=Best;morning.options=Options;
             var next=new FarmSlot{dawn=morning,current=State.Dark?morning:CaptureFarm()};
             if(!FarmArchive.Write(next,data)){
                 Notice("저장할 수 없어요. 저장 폴더의 공간과 권한을 확인하세요.",8);return false;
@@ -88,7 +90,8 @@ namespace RaiseFarm.Forest
         public void NewFarm()
         {
             if(!AtTitle)return;
-            EnterFarm();Teaching();SaveDawn();
+            EnterFarm();if(Lesson<5){Lesson=0;guideBed=2;J.Player.Face(J.beds[2].transform.position-Eye.position);MessageUntil=0;}
+            Teaching();SaveDawn();
             if(!string.IsNullOrEmpty(ArchiveHint))Notice(ArchiveHint,6);
         }
         public void ContinueFarm()
@@ -121,7 +124,7 @@ namespace RaiseFarm.Forest
         internal bool SessionInput(Keyboard kb)
         {
             if(EndingInput(kb) || Cinema(kb) || RewardInput(kb))return true;
-            if(!AtTitle)return false;
+            if(!AtTitle)return HandlePause(kb);
             if(kb!=null){
                 if(kb.escapeKey.wasPressedThisFrame)ChooseTitle(2);
                 else if(kb.nKey.wasPressedThisFrame)ChooseTitle(1);

@@ -239,7 +239,7 @@ namespace RaiseFarm.Forest
             }
             if(Player.Guided && State.Open && (!journey || !journey.Ending))
                 Player.Face(Vector3.Slerp(eye.forward,(tree.Hinge-eye.position).normalized,1-Exp(-Time.deltaTime*4)));
-            if(elapsed<.43f && shake>0)
+            if(elapsed<.43f && shake>0 && (!journey || !journey.watch || journey.watch.Options.shake))
                 eye.localPosition=Vector3.up*(1.56f+shake*Exp(-elapsed*10)*Sin(elapsed*54));
             if(Busy || (Player.Guided && State.Fell))
                 Player.Eye.fieldOfView=Lerp(locked,State.Fell?73:62,State.Fell?Clamp01(elapsedFall*1.8f):Clamp01(1-Abs(swing-.5f)*3));
