@@ -21,8 +21,8 @@
 | 소리 | 통과 | ced0a9b EventPlaybackAndChangingScore · Evidence/test_results/events.csv · melody2.json |
 | 균형 측정표 | 통과 | 3696537 ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent · Evidence/balance.md · rates2.json |
 | 도전 과제 20개 | 통과 | 9c0f056 TwentyAchievementsHaveDistinctRulesNotifyAndPersist · Evidence/ui/medal.png, medals.png · badges.json |
-| 통계 화면 | 하는 중 |  |
-| 날씨 두 가지 | 안 함 |  |
+| 통계 화면 | 통과 | ada0e9b LedgerKeepsThreeTotalsAcrossDaysAndReload · Evidence/ui/ledger.png · ledger2.json |
+| 날씨 두 가지 | 하는 중 |  |
 | 조작 키 바꾸기 | 안 함 |  |
 | 게임패드 지원 | 안 함 |  |
 | 마지막 깐깐한 재검사 | 안 함 |  |
@@ -59,3 +59,5 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 11:15 | 균형 측정표 | 다시 120일. 전체 25/30(83.33%), 무행동 0/22, 최대 철기 23.53%, 엔딩 276.20초. 26~30일에 4패. 사람 취향은 확인 대기. | 62/62 3696537 | 다음은 도전 과제 20개
 11:20 | 도전 과제 20개 | J 목록과 일회 알림. 도전 기록은 새 농장에도 이어지도록 선택. Steam 연동 없음. | 63/63 9c0f056 | 다음은 통계 화면
 11:23 | 통계 첫 화면 검사 실패 | 64/64였으나 보상 직후 통계를 열면 뒤에 선택지가 남았다. 보상 메뉴를 먼저 닫고 두 화면이 겹치지 않는지도 검사에 추가.
+11:26 | 통계 화면 | 농장별 누적 통계를 K로 열고 새 농장에서 초기화. 보상 직후 화면 재확인. 수확 112알, 방어 1회, 처치 5기. | 64/64 ada0e9b | 다음은 날씨 두 가지
+11:33 | 날씨 첫 검증 | 66/66 후 기존 갈래 측정을 새로 돌리자 대습격 엔딩에서 선택 전 번호 -1 기록. 보상 적용은 다음 날 정상. 최초 자료 rewards-before-continue.csv 보존. 엔딩과 선택 종료를 기다리고 18개 번호까지 대조.

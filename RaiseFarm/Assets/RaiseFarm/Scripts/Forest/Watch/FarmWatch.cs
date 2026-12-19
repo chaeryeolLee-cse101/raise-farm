@@ -203,7 +203,7 @@ namespace RaiseFarm.Forest
                 DayYield=0;Emit(Chirp.Dawn);Repair();
                 CloseNight(lost);
             }
-            Lighting(dt);
+            Lighting(dt);FarmSky(dt);
         }
         void Lighting(float dt)
         {
@@ -227,6 +227,7 @@ namespace RaiseFarm.Forest
             if(Theme && Theme.clip)Destroy(Theme.clip);
             Shader.SetGlobalVector(EpochSun,Vector4.zero);
             Shader.SetGlobalVector(Clock,Vector4.zero);Shader.SetGlobalVector(Hearth,Vector4.zero);
+            if(flecks)Destroy(flecks);
             DisposeCues();DisposeDefence();
         }
     }

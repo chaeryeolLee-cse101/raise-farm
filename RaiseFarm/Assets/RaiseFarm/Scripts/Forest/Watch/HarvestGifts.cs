@@ -9,7 +9,7 @@ namespace RaiseFarm.Forest
         public bool Has(int index)=>Rewards[index]>0;
         public int NextYield(int row)
         {
-            int goods=plan.crops[cultivar[row]].goods+(Has(0)?2:0);
+            int goods=plan.crops[cultivar[row]].goods+(Has(0)?2:0)+(Weather==FieldWeather.Breeze?1:0);
             return Has(2) && Reaped%3==2?goods*2:goods;
         }
         public int PointsFor(int row)=>plan.crops[cultivar[row]].points+(Has(5)?5:0);

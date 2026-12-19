@@ -39,7 +39,7 @@ try{
                 File.WriteAllBytes("Evidence/gift.png",shot.EncodeToPNG());
                 UnityEngine.Object.Destroy(shot);OnDemandRendering.renderFrameInterval=48;
             }
-            while(w.Gifts)await Awaitable.NextFrameAsync();
+            while(w.EndScreen || w.Gifts)await Awaitable.NextFrameAsync();
             int id=w.GiftId(branch);
             var record=System.FormattableString.Invariant($"{branch},{day},{s.farm.Harvested-initial},{(w.LastHealth>0 && w.LastHome>0?1:0)},{w.Choices},{errors},{s.Food},{w.LastHealth},{s.AgeIndex},{(s.Rewards[id]>0?id:-1)},{Time.timeAsDouble-start:F2}\n");
             File.AppendAllText(file,record);

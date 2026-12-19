@@ -12,8 +12,8 @@ namespace RaiseFarm.Forest
             var s=w.State;s.farm.Stored=90;
             int BeforeAndAfter(bool take)
             {
+                s.farm.Day=2+id%6; // same forecast on either side of the choice
                 if(take){
-                    s.farm.Day=2+id%6;
                     w.OfferGifts();
                     Check(w.PickGift(id/6) && s.Rewards[id]==1,"card not granted "+id);
                 }
@@ -89,6 +89,7 @@ namespace RaiseFarm.Forest
                 var row=lines[1+branch*6+night].Split(',');
                 Check(int.Parse(row[0])==branch && int.Parse(row[1])==night+1 && int.Parse(row[4])==night+1,"wrong policy");
                 crop[branch]+=int.Parse(row[2]);won[branch]+=int.Parse(row[3]);
+                Check(int.Parse(row[9])==branch*6+night,"missing or wrong gift");
                 Check(row[5]=="0","errors");
             }
             for(int i=0;i<3;i++){

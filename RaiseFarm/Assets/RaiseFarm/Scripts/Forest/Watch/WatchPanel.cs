@@ -8,7 +8,8 @@ namespace RaiseFarm.Forest
     public partial class ForestHud
     {
         Text dayLabel,feed,how,bank,techText;
-        Image lesson;
+        Image lesson,forecast;
+        Text skyText;
         Image scoreLine,timeLine,shade,watchHelp;
         readonly Image[] enemyMarks=new Image[12];
         readonly Text[] enemyText=new Text[12];
@@ -24,6 +25,9 @@ namespace RaiseFarm.Forest
             dayLabel=Caption(sun.transform,new(0,4),new(425,42),Milk,22);
             timeLine=Plate("Time left",sun.transform,new(-175,-19),new(350,3),Amber);
             timeLine.rectTransform.pivot=new(0,.5f);
+            forecast=Plate("Weather",root,new(0,-115),new(463,42),panel);
+            Anchor(forecast,.5f,1);
+            skyText=Caption(forecast.transform,Vector2.zero,new(456,40),Milk,20);
             var stock=Plate("Larder",root,new(-274,-57),new(478,58),panel);
             Anchor(stock,1,1);
             bank=Caption(stock.transform,Vector2.zero,new(476,52),Milk,22);
@@ -94,6 +98,8 @@ namespace RaiseFarm.Forest
             bool bookOpen=j.BookOpen;
             bool help=w.Help && !bookOpen;
             bool quiet=bookOpen || help;
+            forecast.gameObject.SetActive(!quiet && s.Weather!=FieldWeather.Clear);
+            if(forecast.gameObject.activeSelf)skyText.text=w.SkyLabel;
             Toast(w,quiet);
             watchHelp.gameObject.SetActive(help);
             bool learning=w.Lesson<5 && !s.Dark;
