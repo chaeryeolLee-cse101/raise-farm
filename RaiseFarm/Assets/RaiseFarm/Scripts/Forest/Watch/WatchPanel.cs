@@ -65,7 +65,7 @@ namespace RaiseFarm.Forest
                 "물은 개울에서 왼쪽 길게  ·  2  표시한 나무 베기\n"+
                 "E  재료 줍기   Tab  수첩과 일시 정지   C  도구 제작\n"+
                 "G  다음 시대   R  무기 강화   F  식사 "+d.mealCost+"알\n"+
-                "저장고 옆 지킬 방향에 서서  Z  울타리 "+d.fenceCost+"알   X  덫 "+d.trapCost+"알\n"+
+                "수확으로 점수를 모으세요. 낟알을 써도 점수는 남아요.\n"+
                 "N  해질녘으로   3  무기   왼쪽  공격   오른쪽  정면 방어\n"+
                 "밤에는 저장고와 내 몸을 지키세요. 새벽에 회복합니다.\n"+
                 "<color=#BDDCA8>"+w.Forecast+"    "+s.Age.threat+"    "+s.Wave+"기    도움말을 보는 동안에도 시간이 흘러요.</color>";
@@ -99,7 +99,7 @@ namespace RaiseFarm.Forest
                 if(detail.Length==0 && game.Hints)
                     detail=s.Dark?(w.Calm?"하늘이 밝아질 때까지 쉬어 가자.":s.Age.threat+"    붉은 표식이 공격할 때 정면을 막으세요."):
                         w.Alert?w.Forecast+"    "+s.Age.threat+"   ·   해가 지면 무기를 듭니다":
-                        "오늘 밤  "+w.Forecast+"     "+w.SideName+"   Z  울타리 "+d.fenceCost+"알    X  덫 "+d.trapCost+"알    "+(s.Cost>0?"R  강화 "+s.Cost+"알":"강화 완료")+"    N  해질녘";
+                        "오늘 밤  "+w.Forecast+"     "+s.Age.threat+"    "+(s.Cost>0?"R  강화 "+s.Cost+"알":"강화 완료")+"    N  해질녘";
                 direction.text=detail;
                 sign.rectTransform.sizeDelta=new(direction.preferredWidth+58,49);
             }

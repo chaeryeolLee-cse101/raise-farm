@@ -436,8 +436,8 @@ namespace RaiseFarm.Forest
                 Record(6,"미래","자동 경작기","전기 발사기","드론과 보행 기계",RaiderKind.Drone,RaiderKind.Walker,0,9,.47f,82,.22f,25,316,8,1.66f)
             };
             Cultivar Seed(int i,string name,int points,int goods,float time)=>new Cultivar{name=name,points=points,goods=goods,seconds=time,plant=i==0?j.beds[0].millet.GetComponent<MeshFilter>().sharedMesh:Crop(i)};
-            plan.crops=new[]{Seed(0,"조",21,5,14),Seed(1,"콩",26,9,17),Seed(2,"밀",32,7,13),
-                Seed(3,"배추",38,12,19),Seed(4,"옥수수",45,11,16),Seed(5,"해바라기",53,13,18),Seed(6,"빛이삭",64,15,12)};
+            plan.crops=new[]{Seed(0,"조",21,5,6),Seed(1,"콩",26,9,7),Seed(2,"밀",32,7,6),
+                Seed(3,"배추",38,12,8),Seed(4,"옥수수",45,11,7),Seed(5,"해바라기",53,13,8),Seed(6,"빛이삭",64,15,6)};
             plan.calendar=new[]{RaidKind.Pack,RaidKind.Mist,RaidKind.Rest,RaidKind.Siege,RaidKind.Pack,RaidKind.Rest,RaidKind.Mist,RaidKind.Siege};
             plan.forecasts=new[]{"숲의 습격","안개 습격","고요한 밤","대규모 침공"};
             plan.invaders=System.Enum.GetValues(typeof(RaiderKind)).Cast<RaiderKind>().Select(Enemy).ToArray();

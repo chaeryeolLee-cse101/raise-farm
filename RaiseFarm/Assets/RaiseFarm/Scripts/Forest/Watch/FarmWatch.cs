@@ -179,12 +179,6 @@ namespace RaiseFarm.Forest
                         else Notice(State.Cost>0?"강화에 낟알 "+State.Cost+"알이 필요해요.":"무기를 끝까지 강화했어요.");
                     }
                     if(keys.nKey.wasPressedThisFrame)State.CallDusk();
-                    if(keys.zKey.wasPressedThisFrame || keys.xKey.wasPressedThisFrame)
-                    {
-                        bool spikes=keys.xKey.wasPressedThisFrame;
-                        if(State.Build(Side,spikes)){J.Chime();Notice("저장고 "+SideName+(spikes?"  덫 설치":"  울타리 보강"));}
-                        else Notice("설비가 온전하거나 낟알이 모자라요.");
-                    }
                 }
             }
             for(int i=0;i<4;i++)

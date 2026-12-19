@@ -60,11 +60,10 @@ namespace RaiseFarm.Forest
                 Check(s.Improve() && s.Damage>damage && s.Food==food-plan.temperCost[i],"Upgrade cost");
             }
             Check(!s.Improve() && !s.Heal() && s.Score==saved,"Cap and point conservation");
-            Check(s.Build(0,false) && !s.Build(0,false) && s.Build(0,true) && !s.Build(0,true),"Defence limits");
-            s.wall[0]--;Check(s.Build(0,false) && s.wall[0]==s.WallMax,"Repair");
+            foreach(var crop in plan.crops)Check(crop.seconds>=6 && crop.seconds<=8,"Harvest pacing");
             s.CallDusk();s.Tick(6);Check(s.Due,"Early dusk");
             Ripen(0);s.BeginNight();
-            Check(!s.Harvest(0) && !s.Build(1,false) && !s.Advance(),"After sunset");
+            Check(!s.Harvest(0) && !s.Advance(),"After sunset");
             s.TakeHit(50,false);
             Check(s.Heal() && s.Health==plan.playerLife-8,"Meal");
             int reserve=s.Food;

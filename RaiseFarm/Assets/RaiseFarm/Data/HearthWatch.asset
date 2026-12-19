@@ -8038,37 +8038,37 @@ MonoBehaviour:
   - name: "\uC870"
     points: 21
     goods: 5
-    seconds: 14
+    seconds: 6
     plant: {fileID: 4300000, guid: a941f1c72d95e104b97f93d4a3f7ecf2, type: 2}
   - name: "\uCF69"
     points: 26
     goods: 9
-    seconds: 17
+    seconds: 7
     plant: {fileID: 5361940549091654393}
   - name: "\uBC00"
     points: 32
     goods: 7
-    seconds: 13
+    seconds: 6
     plant: {fileID: 3250564231335997366}
   - name: "\uBC30\uCD94"
     points: 38
     goods: 12
-    seconds: 19
+    seconds: 8
     plant: {fileID: -7632887471008965441}
   - name: "\uC625\uC218\uC218"
     points: 45
     goods: 11
-    seconds: 16
+    seconds: 7
     plant: {fileID: 1762902515553731775}
   - name: "\uD574\uBC14\uB77C\uAE30"
     points: 53
     goods: 13
-    seconds: 18
+    seconds: 8
     plant: {fileID: -2448772300096759299}
   - name: "\uBE5B\uC774\uC0AD"
     points: 64
     goods: 15
-    seconds: 12
+    seconds: 6
     plant: {fileID: 3611064341164882819}
   calendar: 0000000001000000020000000300000000000000020000000100000003000000
   forecasts:

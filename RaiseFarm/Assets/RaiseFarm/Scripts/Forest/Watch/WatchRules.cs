@@ -83,18 +83,6 @@ namespace RaiseFarm.Forest
             if(Health>=plan.playerLife || !Spend(plan.mealCost))return false;
             Health=Math.Min(plan.playerLife,Health+42);return true;
         }
-        public bool Build(int side,bool spikes)
-        {
-            if(Dark || side<0 || side>=4)return false;
-            if(spikes)
-            {
-                if(trap[side]>0 || !Spend(plan.trapCost))return false;
-                trap[side]=2;return true;
-            }
-            if(wall[side]>=WallMax || !Spend(plan.fenceCost))return false;
-            wall[side]=WallMax;return true;
-        }
-        public int WallMax=>48+AgeIndex*9;
         public bool Harvest(int row)
         {
             if(Dark || row<0 || row>=farm.Land || farm.rows[row].Phase!=Phase.Ripe)return false;
