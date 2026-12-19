@@ -28,7 +28,7 @@ namespace RaiseFarm.Forest
         public int known,made,bookEra;
         public bool[] collected=Array.Empty<bool>();
         public float seconds=108;
-        public int medals;
+        public int medals,defeats;
         public int best,techniques,reaped,choices,lesson,guideBed;
         public bool choosing,ending,storyWon,lastRaid;
         public int streak,endless;
@@ -179,7 +179,7 @@ namespace RaiseFarm.Forest
         {
             StoryWon=r.storyWon;LastRaid=r.lastRaid;EndlessNight=r.endless;Streak=r.streak;
             Reaped=r.reaped;AgeIndex=r.age;Score=r.points;Total=r.total;Forge=r.forge;Seeds=r.seed;
-            Survived=r.survived;Remaining=r.seconds;
+            TotalDefeats=r.defeats;Survived=r.survived;Remaining=r.seconds;
             farm.Land=r.land;farm.Day=r.day;farm.Stored=r.food;farm.Harvested=r.harvested;
             wall=(int[])r.walls.Clone();trap=(int[])r.traps.Clone();Rewards=(int[])r.rewards.Clone();
             for(int i=0;i<9;i++){

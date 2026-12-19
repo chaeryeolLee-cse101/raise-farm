@@ -20,8 +20,8 @@
 | 시대별 농장 풍경 | 통과 | 4e05298 NineBlenderSetsAndNewClearingsEveryAge, PanoramasCoverAllSevenAges, Evidence/eras/yard.md · diff.md · yard.json |
 | 소리 | 통과 | ced0a9b EventPlaybackAndChangingScore · Evidence/test_results/events.csv · melody2.json |
 | 균형 측정표 | 통과 | 3696537 ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent · Evidence/balance.md · rates2.json |
-| 도전 과제 20개 | 하는 중 |  |
-| 통계 화면 | 안 함 |  |
+| 도전 과제 20개 | 통과 | 9c0f056 TwentyAchievementsHaveDistinctRulesNotifyAndPersist · Evidence/ui/medal.png, medals.png · badges.json |
+| 통계 화면 | 하는 중 |  |
 | 날씨 두 가지 | 안 함 |  |
 | 조작 키 바꾸기 | 안 함 |  |
 | 게임패드 지원 | 안 함 |  |
@@ -57,3 +57,5 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 10:55 | 소리 | 두 번째 검증에서 사건별 재생 커서와 음원 18개 확인, 낮·밤·새벽 배경음 전환. 기존 합성음 재사용, 새 종소리와 효과음은 임시 자산. 물리 출력은 확인 불가. | 61/61 ced0a9b | 다음은 균형 측정표
 11:06 | 균형 첫 검증 실패 | rates1 61/62. 첫 엔딩 276.2초, 무행동 0/22, 전체 29/30으로 95% 초과. 네 정책 첫 자료를 Evidence/balance/first에 보존. 낮·밤과 엔딩 전 전투는 유지하고 끝없는 밤 증가폭만 9.5%에서 13%로 조정.
 11:15 | 균형 측정표 | 다시 120일. 전체 25/30(83.33%), 무행동 0/22, 최대 철기 23.53%, 엔딩 276.20초. 26~30일에 4패. 사람 취향은 확인 대기. | 62/62 3696537 | 다음은 도전 과제 20개
+11:20 | 도전 과제 20개 | J 목록과 일회 알림. 도전 기록은 새 농장에도 이어지도록 선택. Steam 연동 없음. | 63/63 9c0f056 | 다음은 통계 화면
+11:23 | 통계 첫 화면 검사 실패 | 64/64였으나 보상 직후 통계를 열면 뒤에 선택지가 남았다. 보상 메뉴를 먼저 닫고 두 화면이 겹치지 않는지도 검사에 추가.

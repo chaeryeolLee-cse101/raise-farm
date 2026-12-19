@@ -18,6 +18,7 @@ namespace RaiseFarm.Forest
         public int Health {get;private set;}
         public int Integrity {get;private set;}
         public int Kills {get;private set;}
+        public int TotalDefeats {get;private set;}
         public int Survived {get;private set;}
         public int Loss {get;private set;}
         public int Seeds {get;private set;}
@@ -46,7 +47,7 @@ namespace RaiseFarm.Forest
             Dark=true;Kills=0;
             Remaining=Event==RaidKind.Rest?Math.Min(12,plan.nightSeconds):plan.nightSeconds;
         }
-        public void Defeat(){if(Dark)Kills++;}
+        public void Defeat(){if(Dark){Kills++;TotalDefeats++;}}
         public void TakeHit(int amount,bool baseHit)
         {
             if(!Dark)return;

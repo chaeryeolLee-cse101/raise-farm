@@ -48,7 +48,7 @@ namespace RaiseFarm.Forest
             }
         }
         public void SkipGuide(){if(Lesson>=5)return; Lesson=5;SaveNow();}
-        public enum Sheet { Closed, Pause, Options, Keys, Medals }
+        public enum Sheet { Closed, Pause, Options, Keys, Medals, Ledger }
         public Sheet Page {get;private set;}
         public int Line {get;private set;}
         public bool Paused=>Page!=Sheet.Closed;
@@ -122,13 +122,16 @@ namespace RaiseFarm.Forest
         }
         public void MenuKey(Key key)
         {
+            if(key==Key.K){
+                SetPage(Page==Sheet.Ledger?Sheet.Closed:Sheet.Ledger);return;
+            }
             if(key==Key.J){
                 SetPage(Page==Sheet.Medals?Sheet.Closed:Sheet.Medals);return;
             }
             if(key==Key.Escape){
                 SetPage(Page==Sheet.Pause?Sheet.Closed:Sheet.Pause);return;
             }
-            if(!Paused || Page==Sheet.Medals)return;
+            if(!Paused || Page==Sheet.Medals || Page==Sheet.Ledger)return;
             switch(key){
                 case Key.UpArrow:MoveMenu(-1);break;
                 case Key.DownArrow:MoveMenu(1);break;
@@ -137,12 +140,12 @@ namespace RaiseFarm.Forest
                 case Key.Enter:SelectMenu();break;
             }
         }
-        static readonly Key[] menuKeys={Key.Escape,Key.J,Key.UpArrow,Key.DownArrow,Key.LeftArrow,Key.RightArrow,Key.Enter};
+        static readonly Key[] menuKeys={Key.Escape,Key.K,Key.J,Key.UpArrow,Key.DownArrow,Key.LeftArrow,Key.RightArrow,Key.Enter};
         bool HandlePause(Keyboard kb)
         {
             if(J.BookOpen || kb==null)return Paused;
             if(!Paused && kb.tKey.wasPressedThisFrame)SkipGuide();
-            if(!Paused && !kb.jKey.wasPressedThisFrame && !kb.escapeKey.wasPressedThisFrame)return false;
+            if(!Paused && !kb.kKey.wasPressedThisFrame && !kb.jKey.wasPressedThisFrame && !kb.escapeKey.wasPressedThisFrame)return false;
             foreach(var key in menuKeys)if(kb[key].wasPressedThisFrame){MenuKey(key);break;}
             return true;
         }
@@ -152,6 +155,12 @@ namespace RaiseFarm.Forest
                 string On(bool b)=>b?"켜짐":"꺼짐";
                 string Row(int i,string t)=>Line==i?"<color=#FFCD79>▶    "+t+"</color>\n":"       "+t+"\n";
                 string Volume(float v)=>RoundToInt(v*100)+"%";
+                if(Page==Sheet.Ledger)return
+                    "<color=#BFDEA8>"+State.Day+"일째    ·    "+State.Age.name+" 시대</color>\n\n"+
+                    "총 수확        <b>"+State.farm.Harvested+"알</b>\n"+
+                    "막아낸 밤        <b>"+State.Survived+"회</b>\n"+
+                    "쓰러뜨린 적        <b>"+State.TotalDefeats+"기</b>\n\n"+
+                    "<color=#FFCE79>누적 발전    "+State.Total+"점         밭    "+State.farm.Land+"칸</color>";
                 if(Page==Sheet.Keys)return
                     "W A S D    이동       Shift    달리기       Space    점프\n"+
                     "1    농사       왼쪽 길게    밭일과 물 뜨기       Q    씨앗\n"+
@@ -205,11 +214,12 @@ namespace RaiseFarm.Forest
             }
             pausePage.gameObject.SetActive(true);pausePage.transform.SetAsLastSibling();
             bool keys=w.Page==FarmWatch.Sheet.Keys,options=w.Page==FarmWatch.Sheet.Options;
-            pageTitle.text=keys?"조작 키":options?"설정":"일시 정지";
+            bool ledger=w.Page==FarmWatch.Sheet.Ledger;
+            pageTitle.text=ledger?"내 농장 통계":keys?"조작 키":options?"설정":"일시 정지";
             menuCopy.alignment=keys?TextAnchor.MiddleLeft:TextAnchor.MiddleCenter;
             menuCopy.text=w.MenuCopy;
-            pageKeys.text=keys?"Esc   돌아가기":options?"↑ ↓   항목       ← →   변경       Esc   저장하고 돌아가기":
-                "↑ ↓   이동      Enter   선택      J   도전 과제      Esc   계속"+(w.State.Dark?"\n전투 중 나가면 오늘 아침부터 이어집니다.":"");
+            pageKeys.text=ledger?"이 농장을 시작한 날부터 셉니다.      K  닫기      Esc  일시 정지":keys?"Esc   돌아가기":options?"↑ ↓   항목       ← →   변경       Esc   저장하고 돌아가기":
+                "↑ ↓   이동      Enter   선택      J   도전 과제     K   통계     Esc   계속"+(w.State.Dark?"\n전투 중 나가면 오늘 아침부터 이어집니다.":"");
             return true;
         }
     }

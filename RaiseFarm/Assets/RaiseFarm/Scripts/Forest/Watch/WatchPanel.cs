@@ -83,9 +83,8 @@ namespace RaiseFarm.Forest
                 task.transform.parent.gameObject.SetActive(true);
             }
             QuietHud(w.Paused || w.EndScreen || w.Presenting || w.Gifts);
-            if(PauseScreen(w))return;
             if(DrawEnding(w) || DrawEra(w))return;
-            DrawGifts(w);if(w.Gifts)return;
+            DrawGifts(w);if(w.Gifts || PauseScreen(w))return;
             if(!dayLabel)CreateWatch();
             ShowJournal();
             var s=w.State;
