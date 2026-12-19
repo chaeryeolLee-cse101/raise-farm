@@ -49,7 +49,7 @@ namespace RaiseFarm.Forest
             bool use=active && mouse.leftButton.isPressed;
             if(!use)needNewPress=false;
             if(needNewPress)use=false;
-            bool press=active && key.eKey.wasPressedThisFrame;
+            bool press=active && FarmInput.Pressed(Key.E);
             if(Reaching)
             {
                 working=false;Earthwork(dt);AnimateReach(dt);return;
@@ -138,7 +138,7 @@ namespace RaiseFarm.Forest
                     text+=(Row>=0?"     ":"   ")+"E  "+catalog.NameOf(Focus.kind)+" 줍기";
                     if(press){ReachFor(Focus);use=false;}
                 }
-                if(active && key.cKey.wasPressedThisFrame)
+                if(active && FarmInput.Pressed(Key.C))
                 {
                     bool made=Book.TryCraft(RecipeKey.Hoe)||Book.TryCraft(RecipeKey.Dibble)||Book.TryCraft(RecipeKey.Axe);
                     if(made)Chime();

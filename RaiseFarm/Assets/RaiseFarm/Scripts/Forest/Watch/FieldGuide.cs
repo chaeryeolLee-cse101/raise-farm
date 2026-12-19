@@ -48,7 +48,7 @@ namespace RaiseFarm.Forest
             }
         }
         public void SkipGuide(){if(Lesson>=5)return; Lesson=5;SaveNow();}
-        public enum Sheet { Closed, Pause, Options, Keys, Medals, Ledger }
+        public enum Sheet { Closed, Pause, Options, Keys, Medals, Ledger, Bind }
         public Sheet Page {get;private set;}
         public int Line {get;private set;}
         public bool Paused=>Page!=Sheet.Closed;
@@ -72,7 +72,7 @@ namespace RaiseFarm.Forest
                 ResumeTime();beforePause=Time.timeScale;guidedBefore=J.Player.Guided;
                 J.Player.Guided=true;Time.timeScale=0;Cursor.lockState=CursorLockMode.None;
             }
-            if(Page==Sheet.Options)SaveNow();
+            if(Page==Sheet.Options || Page==Sheet.Bind)SaveNow();
             Page=next;Line=0;
             if(!Paused){
                 J.Player.Guided=guidedBefore;Time.timeScale=beforePause;
@@ -86,7 +86,8 @@ namespace RaiseFarm.Forest
         }
         public void SelectMenu()
         {
-            if(Page==Sheet.Options || Page==Sheet.Keys){SetPage(Sheet.Pause);return;}
+            if(Page==Sheet.Keys){bindNote="";SetPage(Sheet.Bind);return;}
+            if(Page==Sheet.Options){SetPage(Sheet.Pause);return;}
             switch(Line){
                 case 0:SetPage(Sheet.Closed);break;
                 case 1:SetPage(Sheet.Options);break;
@@ -122,6 +123,7 @@ namespace RaiseFarm.Forest
         }
         public void MenuKey(Key key)
         {
+            if(Page==Sheet.Bind){BindKey(key);return;}
             if(key==Key.K){
                 SetPage(Page==Sheet.Ledger?Sheet.Closed:Sheet.Ledger);return;
             }
@@ -144,9 +146,13 @@ namespace RaiseFarm.Forest
         bool HandlePause(Keyboard kb)
         {
             if(J.BookOpen || kb==null)return Paused;
-            if(!Paused && kb.tKey.wasPressedThisFrame)SkipGuide();
-            if(!Paused && !kb.kKey.wasPressedThisFrame && !kb.jKey.wasPressedThisFrame && !kb.escapeKey.wasPressedThisFrame)return false;
-            foreach(var key in menuKeys)if(kb[key].wasPressedThisFrame){MenuKey(key);break;}
+            if(Page==Sheet.Bind){
+                foreach(var button in kb.allKeys)if(button.wasPressedThisFrame){BindKey(button.keyCode);break;}
+                return true;
+            }
+            if(!Paused && FarmInput.Pressed(Key.T))SkipGuide();
+            if(!Paused && !FarmInput.Pressed(Key.K) && !FarmInput.Pressed(Key.J) && !kb.escapeKey.wasPressedThisFrame)return false;
+            foreach(var key in menuKeys)if(FarmInput.Pressed(key)){MenuKey(key);break;}
             return true;
         }
         internal string MenuCopy {
@@ -214,12 +220,17 @@ namespace RaiseFarm.Forest
             }
             pausePage.gameObject.SetActive(true);pausePage.transform.SetAsLastSibling();
             bool keys=w.Page==FarmWatch.Sheet.Keys,options=w.Page==FarmWatch.Sheet.Options;
+            DrawButtons(w);
+            if(w.Page==FarmWatch.Sheet.Bind){
+                pageTitle.text="키 바꾸기";pageKeys.text=w.BindTip;return true;
+            }
             bool ledger=w.Page==FarmWatch.Sheet.Ledger;
             pageTitle.text=ledger?"내 농장 통계":keys?"조작 키":options?"설정":"일시 정지";
             menuCopy.alignment=keys?TextAnchor.MiddleLeft:TextAnchor.MiddleCenter;
-            menuCopy.text=w.MenuCopy;
-            pageKeys.text=ledger?"이 농장을 시작한 날부터 셉니다.      K  닫기      Esc  일시 정지":keys?"Esc   돌아가기":options?"↑ ↓   항목       ← →   변경       Esc   저장하고 돌아가기":
+            menuCopy.text=keys?FarmInput.Hints(w.MenuCopy):w.MenuCopy;
+            pageKeys.text=ledger?"이 농장을 시작한 날부터 셉니다.      K  닫기      Esc  일시 정지":keys?"Enter   키 바꾸기                  Esc   돌아가기":options?"↑ ↓   항목       ← →   변경       Esc   저장하고 돌아가기":
                 "↑ ↓   이동      Enter   선택      J   도전 과제     K   통계     Esc   계속"+(w.State.Dark?"\n전투 중 나가면 오늘 아침부터 이어집니다.":"");
+            pageKeys.text=FarmInput.Hints(pageKeys.text);
             return true;
         }
     }

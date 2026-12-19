@@ -72,9 +72,9 @@ namespace RaiseFarm.Forest
         }
         void Motion(float dt,Keyboard keys,bool active)
         {
-            if(active && State.Dark && keys.leftCtrlKey.wasPressedThisFrame){
-                var local=new Vector3((keys.dKey.isPressed?1:0)-(keys.aKey.isPressed?1:0),0,
-                    (keys.wKey.isPressed?1:0)-(keys.sKey.isPressed?1:0));
+            if(active && State.Dark && FarmInput.Pressed(Key.LeftCtrl)){
+                var local=new Vector3((FarmInput.Held(Key.D)?1:0)-(FarmInput.Held(Key.A)?1:0),0,
+                    (FarmInput.Held(Key.W)?1:0)-(FarmInput.Held(Key.S)?1:0));
                 Dodge(transform.TransformDirection(local==Vector3.zero?Vector3.right:local));
             }
             var displacement=shove*dt;
@@ -199,7 +199,7 @@ namespace RaiseFarm.Forest
         }
         void AimCharge(bool use,bool guard,float dt)
         {
-            bool want=FarmPilot.Keys!=null && FarmPilot.Keys.cKey.isPressed && J.Player.Active && !guard && !use;
+            bool want=FarmPilot.Keys!=null && FarmInput.Held(Key.C) && J.Player.Active && !guard && !use;
             if(guard && !Blocking && strike<0)raised=Time.time;
             if(!want || strike>=0){winding=false;loaded=0;}
             if(want && strike<0 && Time.time>=shotAt){

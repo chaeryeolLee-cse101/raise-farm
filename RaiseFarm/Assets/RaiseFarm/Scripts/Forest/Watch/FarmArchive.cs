@@ -8,6 +8,7 @@ namespace RaiseFarm.Forest
     [Serializable] public sealed class FarmOptions
     {
         public float master=1,music=.44f,fx=.86f,sensitivity=1;
+        public int[] buttons;
         public int width=1920,height=1080;
         public bool fullscreen=true,shake=true,bob=true;
     }

@@ -42,6 +42,7 @@ namespace RaiseFarm.Forest
             slot=FarmArchive.Read(data,out var hint);
             ArchiveHint=hint;
             if(slot!=null){medalBits=slot.current.medals;Best=slot.current.best;Options=slot.current.options;Lesson=slot.current.lesson;guideBed=Mathf.Clamp(slot.current.guideBed,0,8);}
+            FarmInput.Attach(this);
             ApplyOptions(slot!=null);
             AtTitle=true;
 #if !UNITY_EDITOR

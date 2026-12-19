@@ -231,7 +231,7 @@ namespace RaiseFarm.Forest
                 Cursor.lockState=CursorLockMode.Locked;
                 return true;
             }
-            if(kb.tabKey.wasPressedThisFrame && (BookOpen || Player.Active))
+            if(FarmInput.Pressed(Key.Tab) && (BookOpen || Player.Active))
             {
                 ToggleBook();
                 return true;

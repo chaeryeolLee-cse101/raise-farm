@@ -14,7 +14,7 @@ namespace RaiseFarm.Forest
         }
         readonly Color page=Ink(0xeee0bb), ink=Ink(0x253d31), muted=Ink(0x73613d);
         Image book,notice,badge;
-        Text counter,era,noticePart,noticeTitle,headline,purpose,ingredients,method,state,tabKey;
+        Text counter,era,noticePart,noticeTitle,headline,purpose,ingredients,method,state,tabKey,bookClose;
         FieldSketch illustration;
         Card[] cards;
         int lastPage=-1;
@@ -57,7 +57,7 @@ namespace RaiseFarm.Forest
                     icon=Element<FieldSketch>("Etching",panel.transform,new(0,21),new(78,78))
                 };
             }
-            Label(left,"방향키 또는 휠  넘기기       Tab  닫기",0,-364,658,48,23,Milk);
+            bookClose=Label(left,"",0,-364,658,48,23,Milk);
             era=Label(right,"",0,351,505,58,23,muted);
             Plate("Rule",right,new(0,298),new(486,2),Ink(0xbba67a));
             illustration=Element<FieldSketch>("Study",right,new(0,178),new(215,215));
@@ -75,7 +75,8 @@ namespace RaiseFarm.Forest
             var data=j.catalog;
             var found=j.Book;
             int n=found.AvailableCount;
-            tabKey.text="Tab   제작 수첩      "+found.Count+" / "+n;
+            bookClose.text=FarmInput.Hints("방향키 또는 휠  넘기기       Tab  닫기");
+            tabKey.text=FarmInput.Hints("Tab   제작 수첩      ")+found.Count+" / "+n;
             badge.gameObject.SetActive(!j.BookOpen && (game.Hints || j.Detailed || j.Ending));
             float remaining=j.NoticeUntil-Time.time;
             bool pop=remaining>0 && !j.BookOpen;

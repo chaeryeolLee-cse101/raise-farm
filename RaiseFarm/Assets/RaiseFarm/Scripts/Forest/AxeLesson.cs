@@ -80,7 +80,7 @@ namespace RaiseFarm.Forest
             if(journey && journey.BookOpen)return;
             var eye=Player.Eye.transform;
             bool playing=Player.Active && FarmPilot.Pointer!=null && FarmPilot.Keys!=null;
-            if(playing && FarmPilot.Keys.hKey.wasPressedThisFrame) HintUntil=Time.time+6;
+            if(playing && FarmInput.Pressed(Key.H)) HintUntil=Time.time+6;
             if(playing && FarmPilot.Keys.f1Key.wasPressedThisFrame) Hints=!Hints;
             float dt=Time.deltaTime;
             if(!State.Fell && (!journey || journey.Chopping && !journey.Reaching && journey.Equipped==Implement.Axe))

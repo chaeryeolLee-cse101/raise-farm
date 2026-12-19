@@ -17,6 +17,7 @@ namespace RaiseFarm.Forest
         public int Attacks {get;private set;}
         public int Blocks {get;private set;}
         public int Frames {get;private set;}
+        public Key TestKey;
         public bool HoldBlock,ConfirmMenus;
         public bool HoldEra,NoForge,StopAtVictory;
         public int GiftBranch=-1;
@@ -64,6 +65,7 @@ namespace RaiseFarm.Forest
             keys=default;pointer=default;left=right=false;
             Frames++;
             if(Policy!=Role.Idle || ConfirmMenus && (w.AtTitle || w.Gifts))Decide();
+            if(TestKey!=Key.None)keys.Press(TestKey);
             if(HoldBlock)right=true;
             if(left && !lastUse){Presses++;if(s.Dark)Attacks++;else FarmPresses++;}
             if(right && !lastBlock){Presses++;Blocks++;}

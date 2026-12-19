@@ -143,27 +143,27 @@ namespace RaiseFarm.Forest
             Options.bob=J.Player.Bob;
             Flash=MoveTowards(Flash,0,dt*3.1f);HitFlash=MoveTowards(HitFlash,0,dt*3.2f);
             Side=Bearing(transform.position-depot.position);
-            if(active && keys.hKey.wasPressedThisFrame)Help=!Help;
+            if(active && FarmInput.Pressed(Key.H))Help=!Help;
             if(active && !J.Reaching && !J.axe.Busy && !J.Player.Guided)
             {
-                if(keys.fKey.wasPressedThisFrame && Time.time>=meals)
+                if(FarmInput.Pressed(Key.F) && Time.time>=meals)
                 {
                     if(State.Heal()){meals=Time.time+2;Notice("식사  ·  체력 회복",1.6f);}
                     else Notice(State.Health==data.playerLife?"체력이 가득 찼어요.":"먹을 낟알이 모자라요.");
                 }
                 if(!State.Dark)
                 {
-                    if(keys.zKey.wasPressedThisFrame)Place(false);
-                    if(keys.xKey.wasPressedThisFrame)Place(true);
-                    if(keys.digit1Key.wasPressedThisFrame)Modes(0);
-                    if(keys.digit2Key.wasPressedThisFrame)Modes(1);
-                    if(keys.digit3Key.wasPressedThisFrame)Modes(2);
-                    if(keys.qKey.wasPressedThisFrame)
+                    if(FarmInput.Pressed(Key.Z))Place(false);
+                    if(FarmInput.Pressed(Key.X))Place(true);
+                    if(FarmInput.Pressed(Key.Digit1))Modes(0);
+                    if(FarmInput.Pressed(Key.Digit2))Modes(1);
+                    if(FarmInput.Pressed(Key.Digit3))Modes(2);
+                    if(FarmInput.Pressed(Key.Q))
                     {
                         State.ChangeSeed();var c=data.crops[State.Seeds];
                         Notice(c.name+" 씨앗    "+c.seconds+"초    "+c.goods+"알    "+c.points+"점");
                     }
-                    if(keys.gKey.wasPressedThisFrame)
+                    if(FarmInput.Pressed(Key.G))
                     {
                         if(RequestAge())
                         {
@@ -171,12 +171,12 @@ namespace RaiseFarm.Forest
                         }
                         else Notice(State.Final?"최종 시대입니다. 농사는 계속됩니다.":"수확으로 발전 점수를 더 모으세요.");
                     }
-                    if(keys.rKey.wasPressedThisFrame)
+                    if(FarmInput.Pressed(Key.R))
                     {
                         if(State.Improve()){J.Chime();Notice("무기 강화  +"+State.Forge+"    공격력 "+State.Damage);}
                         else Notice(State.Cost>0?"강화에 낟알 "+State.Cost+"알이 필요해요.":"무기를 끝까지 강화했어요.");
                     }
-                    if(keys.nKey.wasPressedThisFrame)State.CallDusk();
+                    if(FarmInput.Pressed(Key.N))State.CallDusk();
                 }
             }
             ShowDefences();
@@ -222,6 +222,7 @@ namespace RaiseFarm.Forest
         }
         void OnDestroy()
         {
+            FarmInput.Detach(this);
             AudioListener.volume=beforeVolume;
             ResumeTime();if(Paused || AtTitle || Gifts || Presenting || EndScreen)Time.timeScale=1;
             if(Theme && Theme.clip)Destroy(Theme.clip);

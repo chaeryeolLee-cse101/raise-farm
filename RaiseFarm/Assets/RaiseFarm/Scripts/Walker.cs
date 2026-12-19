@@ -67,12 +67,12 @@ namespace RaiseFarm
             {
                 Cursor.lockState=CursorLockMode.Locked; grabbedFrame=Time.frameCount+1; return;
             }
-            if(kb.bKey.wasPressedThisFrame) Bob=!Bob;
-            Vector2 input=new((kb.dKey.isPressed?1:0)-(kb.aKey.isPressed?1:0),
-                              (kb.wKey.isPressed?1:0)-(kb.sKey.isPressed?1:0));
+            if(Forest.FarmInput.Pressed(Key.B)) Bob=!Bob;
+            Vector2 input=new((Forest.FarmInput.Held(Key.D)?1:0)-(Forest.FarmInput.Held(Key.A)?1:0),
+                              (Forest.FarmInput.Held(Key.W)?1:0)-(Forest.FarmInput.Held(Key.S)?1:0));
             if(Guided) {velocity=Vector3.zero;lookLag=Vector2.zero;return;}
             if(Active) Look(mouse.delta.ReadValue()*.093f*Sensitivity);
-            Step(Active?input:Vector2.zero,kb.leftShiftKey.isPressed,Active&&kb.spaceKey.wasPressedThisFrame,Min(Time.deltaTime,.05f));
+            Step(Active?input:Vector2.zero,Forest.FarmInput.Held(Key.LeftShift),Active&&Forest.FarmInput.Pressed(Key.Space),Min(Time.deltaTime,.05f));
         }
         public void Look(Vector2 delta)
         {

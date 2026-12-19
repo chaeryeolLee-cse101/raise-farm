@@ -58,7 +58,7 @@ namespace RaiseFarm.Forest
     public partial class ForestHud
     {
         Image medalPage,medalToast;
-        Text medalTitle,toastText;
+        Text medalTitle,toastText,medalKeys;
         readonly Text[] medals=new Text[20];
         int lastCount=-1;
 
@@ -91,8 +91,9 @@ namespace RaiseFarm.Forest
                     medals[i]=Caption(strip.transform,new(3,0),new(643,55),Milk,22);
                     medals[i].alignment=TextAnchor.MiddleLeft;
                 }
-                Caption(board.transform,new(0,-376),new(1330,52),Moss,22).text="농장을 새로 시작해도 달성 기록은 유지됩니다.       J  닫기       Esc  일시 정지";
+                medalKeys=Caption(board.transform,new(0,-376),new(1330,52),Moss,22);
             }
+            medalKeys.text=FarmInput.Hints("농장을 새로 시작해도 달성 기록은 유지됩니다.       J  닫기       Esc  일시 정지");
             medalPage.gameObject.SetActive(true);medalPage.transform.SetAsLastSibling();
             int n=w.MedalCount;
             if(n!=lastCount){

@@ -22,8 +22,8 @@
 | 균형 측정표 | 통과 | 3696537 ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent · Evidence/balance.md · rates2.json |
 | 도전 과제 20개 | 통과 | 9c0f056 TwentyAchievementsHaveDistinctRulesNotifyAndPersist · Evidence/ui/medal.png, medals.png · badges.json |
 | 통계 화면 | 통과 | ada0e9b LedgerKeepsThreeTotalsAcrossDaysAndReload · Evidence/ui/ledger.png · ledger2.json |
-| 날씨 두 가지 | 하는 중 |  |
-| 조작 키 바꾸기 | 안 함 |  |
+| 날씨 두 가지 | 통과 | 228066c TailwindAddsGrainWithoutFreePoints, DrizzleOnlyWatersCoveredBedsAndRestores · Evidence/ui/breeze.png, drizzle.png · rewards.csv · weatherFinal.json |
+| 조작 키 바꾸기 | 하는 중 |  |
 | 게임패드 지원 | 안 함 |  |
 | 마지막 깐깐한 재검사 | 안 함 |  |
 
@@ -61,3 +61,4 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 11:23 | 통계 첫 화면 검사 실패 | 64/64였으나 보상 직후 통계를 열면 뒤에 선택지가 남았다. 보상 메뉴를 먼저 닫고 두 화면이 겹치지 않는지도 검사에 추가.
 11:26 | 통계 화면 | 농장별 누적 통계를 K로 열고 새 농장에서 초기화. 보상 직후 화면 재확인. 수확 112알, 방어 1회, 처치 5기. | 64/64 ada0e9b | 다음은 날씨 두 가지
 11:33 | 날씨 첫 검증 | 66/66 후 기존 갈래 측정을 새로 돌리자 대습격 엔딩에서 선택 전 번호 -1 기록. 보상 적용은 다음 날 정상. 최초 자료 rewards-before-continue.csv 보존. 엔딩과 선택 종료를 기다리고 18개 번호까지 대조.
+11:37 | 날씨 두 가지 | 3일 주기 맑음·산들바람(+1알)·이슬비(덮은 땅에 물). 불이익과 자동 수확은 제외. 두 화면 열람. 18개 선택 번호 일치. 6일 총 7,341알·5,238알·5,238알. | 66/66 228066c | 다음은 조작 키 바꾸기

@@ -1,0 +1,25 @@
+{
+    "groundTruth":  {
+                        "sampledUtc":  "2026-12-19T11:39:56.9961041Z",
+                        "ageMs":  756,
+                        "compilationFailed":  false,
+                        "compiling":  false,
+                        "consoleErrors":  0,
+                        "consoleWarnings":  0,
+                        "consoleLogs":  0,
+                        "seeded":  true
+                    },
+    "utc":  "2026-12-19T11:39:57.8207996Z",
+    "head":  "228066c784f45a5b98e6170e47d536675a85eb53",
+    "compiler":  {
+                     "status":  "completed",
+                     "id":  "ac81a707ce484252954d28ae76413b91",
+                     "failed":  false,
+                     "errors":  [
+
+                                ],
+                     "compilationFailed":  false,
+                     "generation":  78,
+                     "updatedUtc":  "2026-12-19T11:39:52.9868215Z"
+                 }
+}

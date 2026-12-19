@@ -29,7 +29,7 @@ namespace RaiseFarm
             if(!Held && Physics.Raycast(eye.position,eye.forward,out var hit,3))
                 Target=hit.collider.GetComponent<Produce>();
             if(walker.Guided || !walker.Active || Forest.FarmPilot.Keys==null || Forest.FarmPilot.Pointer==null) return;
-            if(Forest.FarmPilot.Keys.eKey.wasPressedThisFrame && (!garden || !garden.Busy))
+            if(Forest.FarmInput.Pressed(Key.E) && (!garden || !garden.Busy))
             {
                 if(Held) Release(false);
                 else if(Target) Take(Target);
