@@ -18,7 +18,7 @@ namespace RaiseFarm.Forest
     }
 
     // Discovery survives consumption. A fresh play session owns a fresh copy of this state.
-    public sealed class DiscoveryBook
+    public sealed partial class DiscoveryBook
     {
         readonly RecipeEntry[] entries;
         readonly HashSet<Supply> seen=new();

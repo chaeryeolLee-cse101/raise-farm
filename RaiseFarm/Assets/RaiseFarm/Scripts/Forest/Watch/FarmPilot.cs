@@ -69,6 +69,7 @@ namespace RaiseFarm.Forest
         void Press(Key key){if(!keyboard[key].isPressed){keys.Press(key);Presses++;}}
         void Decide()
         {
+            if(w.AtTitle){Press(w.ConfirmNew?Key.Enter:Key.N);return;}
             if(j.Player.Guided || j.Reaching)return;
             if(s.Dark){
                 goal=-1;fetching=false;

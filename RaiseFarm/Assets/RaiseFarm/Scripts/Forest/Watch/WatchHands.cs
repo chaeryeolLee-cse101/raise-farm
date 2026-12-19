@@ -20,6 +20,7 @@ namespace RaiseFarm.Forest
             WaterLeft=watch.data.waterCapacity;
             watch.Begin(this);
             axe.Prepare(grove[0],beds[3].transform.position);
+            watch.StartSession();
         }
         void WatchFrame(float dt,Keyboard key,Mouse mouse,bool active)
         {

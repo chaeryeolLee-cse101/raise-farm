@@ -7,8 +7,8 @@
 | Tripo 연결·모델 교체 | 막힘 | Evidence/tripo_plan.md |
 | 한 번에 돌리는 검증 | 통과 | dda2e7c Verify.ps1, Evidence/test_results/foundation.json |
 | 봇 | 통과 | 6d34a5b SameInputBotReplaysAndMatchesNormalSpeed pilot1.json · replay.csv |
-| 기준선 | 하는 중 |  |
-| 저장과 이어하기 | 안 함 |  |
+| 기준선 | 통과 | c3fe5ea BaselineProof.MeasuredDaysAndSevenViews, baselineLocal.json, Evidence/baseline.md |
+| 저장과 이어하기 | 하는 중 |  |
 | 시대마다 다른 농사 | 안 함 |  |
 | 전투에 선택지 | 안 함 |  |
 | 수확이 선택으로 이어짐 | 안 함 |  |
@@ -37,3 +37,5 @@
 09:15 | 도구·검증 | dda2e7c | 컴파일 오류 0, 전체 3/3 | 다음은 실제 입력 봇
 09:17 | 봇 | 실제 입력 장치를 가상 키보드·마우스로 대체하고 게임의 이동과 행동 함수는 공유. 순간 이동·수치 직접 대입은 제외 | 6d34a5b 4/4, 12초에 일반·가속 모두 10알 42점, 가속 재현. 오디오 스레드 일시 지연 경고 1개 | 다음은 기준선
 Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 발견했다. 직접 다루는 모든 출력은 프로젝트 안으로 제한한다.
+09:22 | 기준선 | c3fe5ea 5/5. 낮 102·235·431알, 두 밤 승리, 셋째 휴식. 1920×1080 편집기 100.63 FPS, 오류 0. 같은 자리 7장을 열어 확인. 다음은 저장.
+검사 환경 — Unity 성능 패키지가 자동 생성하던 XML 경로를 검증 실행 동안만 프로젝트의 Evidence/test_results로 돌렸다. 기존 시스템 파일은 열거나 삭제하지 않았다.

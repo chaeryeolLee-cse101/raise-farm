@@ -90,7 +90,7 @@ namespace RaiseFarm.Forest
         {
             if(!Player.enabled)return;
             var k=FarmPilot.Keys;var m=FarmPilot.Pointer;
-            if(watch && watch.PauseWhenAway())return;
+            if(watch && (watch.SessionInput(k) || watch.PauseWhenAway()))return;
             if(Browse(k,m))return;
             float dt=Time.deltaTime;
             bool active=Player.Active && k!=null && m!=null && !Player.Guided;

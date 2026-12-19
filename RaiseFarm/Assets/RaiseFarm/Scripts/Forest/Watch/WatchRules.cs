@@ -3,7 +3,7 @@ using System;
 namespace RaiseFarm.Forest
 {
     // Calendar and harvest accounts have no dependency on input or frame rate.
-    public sealed class WatchRules
+    public sealed partial class WatchRules
     {
         public readonly WatchPlan plan;
         public readonly HarvestRules farm;

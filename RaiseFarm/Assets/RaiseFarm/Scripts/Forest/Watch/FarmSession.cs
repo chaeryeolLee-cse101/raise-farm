@@ -1,0 +1,127 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace RaiseFarm.Forest
+{
+    public sealed partial class Journey
+    {
+        internal void RestoreClearing(FarmRecord r)
+        {
+            WaterLeft=r.water;Wood=r.wood;
+            if(Wood>0){stack.gameObject.SetActive(true);stack.localScale=new Vector3(1,Mathf.Clamp(Wood/12f,.35f,1),1);}
+            for(int i=0;i<r.land-3;i++){
+                var t=grove[i];
+                t.standing.enabled=false;t.bole.gameObject.SetActive(false);
+                t.notch.gameObject.SetActive(false);t.arrow.gameObject.SetActive(false);
+                for(int side=0;side<t.cutFaces.Length;side++)t.cutFaces[side].SetActive(side==t.cutFaces.Length-1);
+            }
+            for(int i=0;i<r.land;i++)beds[i].transform.parent.gameObject.SetActive(true);
+            if(r.land<9)axe.Prepare(grove[r.land-3],beds[r.land].transform.position);
+            Shader.SetGlobalFloat(Sky,(r.land-3)/6f);
+            for(int i=0;i<sites.Length && i<r.collected.Length;i++)
+                if(r.collected[i] && sites[i].prop)sites[i].prop.gameObject.SetActive(false);
+            Book.Recall(r);
+        }
+    }
+
+    public sealed partial class FarmWatch
+    {
+        public int Best;
+        public FarmOptions Options=new();
+        FarmRecord morning;
+        FarmSlot slot;
+        bool started;
+        public bool AtTitle {get;private set;}
+        public bool ConfirmNew {get;private set;}
+        public bool HasContinue=>slot!=null;
+        public string ArchiveHint {get;private set;}
+        internal void StartSession()
+        {
+            slot=FarmArchive.Read(data,out var hint);
+            ArchiveHint=hint;
+            if(slot!=null){Best=slot.current.best;Options=slot.current.options;}
+            AtTitle=true;
+            J.Player.Guided=true;Time.timeScale=0;Cursor.lockState=CursorLockMode.None;
+        }
+        public FarmRecord CaptureFarm()
+        {
+            var s=State;
+            var r=new FarmRecord{
+                age=s.AgeIndex,points=s.Score,total=s.Total,food=s.Food,day=s.Day,land=s.farm.Land,
+                harvested=s.farm.Harvested,forge=s.Forge,seed=s.Seeds,water=J.WaterLeft,survived=s.Survived,
+                walls=(int[])s.wall.Clone(),traps=(int[])s.trap.Clone(),rewards=(int[])s.Rewards.Clone(),
+                best=Best,options=Options,seconds=s.Remaining,dayYield=DayYield,wood=J.Wood,
+                collected=new bool[J.sites.Length]
+            };
+            foreach(var piece in J.Timber)if(piece && piece.Type==Kind.Log)r.wood++;
+            J.Book.Remember(r);
+            for(int i=0;i<J.sites.Length;i++)r.collected[i]=J.sites[i].prop && !J.sites[i].prop.gameObject.activeSelf;
+            for(int i=0;i<9;i++)
+                r.beds[i]=s.farm.rows[i].Snapshot(Time.timeAsDouble,s.cultivar[i],data.crops[s.cultivar[i]].seconds);
+            return r;
+        }
+        public bool SaveNow()
+        {
+            if(!started || morning==null)return false;
+            morning.best=Best;morning.options=Options;
+            var next=new FarmSlot{dawn=morning,current=State.Dark?morning:CaptureFarm()};
+            if(!FarmArchive.Write(next,data)){
+                Notice("저장할 수 없어요. 저장 폴더의 공간과 권한을 확인하세요.",8);return false;
+            }
+            slot=next;return true;
+        }
+        void SaveDawn(){morning=CaptureFarm();SaveNow();}
+        void OnApplicationQuit(){if(started)SaveNow();}
+        internal bool AdvanceEra()
+        {
+            if(!State.Advance())return false;
+            J.NewEra();SetEra();SaveNow();
+            return true;
+        }
+        void EnterFarm()
+        {
+            AtTitle=ConfirmNew=false;started=true;
+            J.Player.Guided=false;Cursor.lockState=CursorLockMode.Locked;Time.timeScale=1;
+        }
+        public void NewFarm()
+        {
+            if(!AtTitle)return;
+            EnterFarm();SaveDawn();
+            if(!string.IsNullOrEmpty(ArchiveHint))Notice(ArchiveHint,6);
+        }
+        public void ContinueFarm()
+        {
+            if(!AtTitle || !HasContinue)return;
+            var r=slot.current;morning=slot.dawn;
+            State.Restore(r);DayYield=r.dayYield;
+            J.RestoreClearing(r);SetEra();
+            ShowDefences();
+            EnterFarm();
+            Notice(!string.IsNullOrEmpty(ArchiveHint)?ArchiveHint:State.Day+"일째  ·  농장에 돌아왔어요.");
+        }
+        void ShowDefences()
+        {
+            for(int i=0;i<4;i++){
+                walls[i].SetActive(State.wall[i]>0);
+                stakes[i].SetActive(State.trap[i]>0);
+            }
+        }
+        public void ChooseTitle(int action)
+        {
+            if(!AtTitle)return;
+            if(action==2){ConfirmNew=false;return;}
+            if(action==1){ConfirmNew=true;return;}
+            if(ConfirmNew)NewFarm();else if(HasContinue)ContinueFarm();else ConfirmNew=true;
+        }
+        internal bool SessionInput(Keyboard kb)
+        {
+            if(!AtTitle)return false;
+            if(kb!=null){
+                if(kb.escapeKey.wasPressedThisFrame)ChooseTitle(2);
+                else if(kb.nKey.wasPressedThisFrame)ChooseTitle(1);
+                else if(kb.enterKey.wasPressedThisFrame)ChooseTitle(0);
+            }
+            return true;
+        }
+    }
+}

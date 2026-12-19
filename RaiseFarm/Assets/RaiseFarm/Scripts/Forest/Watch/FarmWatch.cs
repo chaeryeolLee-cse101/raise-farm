@@ -166,9 +166,8 @@ namespace RaiseFarm.Forest
                     }
                     if(keys.gKey.wasPressedThisFrame)
                     {
-                        if(State.Advance())
+                        if(AdvanceEra())
                         {
-                            J.NewEra();SetEra();
                             Notice(State.Age.name+" 시대    "+State.Age.implement+" · "+State.Age.weapon+" · "+data.crops[State.Seeds].name,5);
                         }
                         else Notice(State.Final?"최종 시대입니다. 농사는 계속됩니다.":"수확으로 발전 점수를 더 모으세요.");
@@ -181,16 +180,12 @@ namespace RaiseFarm.Forest
                     if(keys.nKey.wasPressedThisFrame)State.CallDusk();
                 }
             }
-            for(int i=0;i<4;i++)
-            {
-                walls[i].SetActive(State.wall[i]>0);
-                stakes[i].SetActive(State.trap[i]>0);
-            }
+            ShowDefences();
             State.Tick(dt);
             if(!State.Dark && State.Due && !J.axe.Busy && !J.Reaching && !J.Player.Guided)
             {
                 if(J.axe.Grip.Held)J.axe.Grip.Release(false);
-                State.BeginNight();savedMode=Mode;Mode=2;
+                State.BeginNight();SaveNow();savedMode=Mode;Mode=2;
                 BeginRaid();
                 Notice(Calm?"고요한 밤  ·  오늘은 바람 소리뿐이다.":Forecast+"    "+State.Age.threat+"    저장고를 지키세요.",3.3f);
             }
@@ -205,7 +200,7 @@ namespace RaiseFarm.Forest
                 Mode=savedMode==1 && J.Rules.Land<9?1:0;
                 Notice(lost?"새벽  ·  저장고에서 "+State.Loss+"알을 잃었다. 땅과 발전 점수는 그대로다.":
                     (rest?"평온한 아침":"방어 성공    "+down+"기 저지")+"    어제 수확 "+DayYield+"알",4);
-                DayYield=0;J.Chime();
+                DayYield=0;J.Chime();SaveDawn();
             }
             Lighting(dt);
         }
@@ -226,7 +221,7 @@ namespace RaiseFarm.Forest
         }
         void OnDestroy()
         {
-            ResumeTime();
+            ResumeTime();if(AtTitle)Time.timeScale=1;
             Shader.SetGlobalVector(Clock,Vector4.zero);Shader.SetGlobalVector(Hearth,Vector4.zero);
             DisposeDefence();
         }

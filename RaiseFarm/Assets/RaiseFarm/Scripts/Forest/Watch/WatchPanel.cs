@@ -45,8 +45,37 @@ namespace RaiseFarm.Forest
             }
             watchHelp.gameObject.SetActive(false);
         }
+        Image front;
+        Text frontTitle,frontDetail,frontKeys,frontHint;
+        void Title(FarmWatch w)
+        {
+            if(!front){
+                front=Element<Image>("Farm session",root,Vector2.zero,new(5000,5000));
+                front.color=new Color(.015f,.042f,.034f,.54f);
+                var paper=Plate("Evening ledger",front.transform,new(0,0),new(822,496),new Color(.055f,.086f,.064f,.96f));
+                frontTitle=Caption(paper.transform,new(0,135),new(790,90),Milk,52);
+                frontDetail=Caption(paper.transform,new(0,43),new(758,65),Moss,25);
+                frontKeys=Caption(paper.transform,new(0,-56),new(776,85),Amber,28);
+                frontHint=Caption(paper.transform,new(0,-147),new(770,64),Milk,20);
+            }
+            front.gameObject.SetActive(true);front.transform.SetAsLastSibling();
+            frontTitle.text=w.ConfirmNew?"새 농장을 시작할까요?":"레이즈 팜";
+            frontDetail.text=w.ConfirmNew?(w.HasContinue?"지금까지의 농장 기록을 새 기록으로 바꿉니다.":"첫날 아침부터 시작합니다."):
+               "낮에는 농사를, 밤에는 농장 방어를    ·    끝없는 밤 최고 "+w.Best+"일";
+            frontKeys.text=w.ConfirmNew?"Enter   시작하기          Esc   돌아가기":
+                (w.HasContinue?"Enter   이어하기            ":"")+"N   새로 시작";
+            frontHint.text=string.IsNullOrEmpty(w.ArchiveHint)?"매일 아침과 시대가 바뀔 때 자동으로 저장됩니다.":w.ArchiveHint;
+        }
         void WatchOverlay(FarmWatch w)
         {
+            if(w.AtTitle){
+                if(!front)for(int i=0;i<root.childCount;i++)root.GetChild(i).gameObject.SetActive(false);
+                Title(w);return;
+            }
+            if(front && front.gameObject.activeSelf){
+                front.gameObject.SetActive(false);
+                task.transform.parent.gameObject.SetActive(true);
+            }
             if(!dayLabel)CreateWatch();
             ShowJournal();
             var s=w.State;

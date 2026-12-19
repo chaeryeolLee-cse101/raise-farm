@@ -12,16 +12,22 @@ public partial class LiveFarm
     static Type Forest(string type)=>Type.GetType("RaiseFarm.Forest."+type+", Assembly-CSharp",true);
     static object Read(object o,string name)=>o.GetType().GetProperty(name)?.GetValue(o)??o.GetType().GetField(name).GetValue(o);
     static object Watch=>UnityEngine.Object.FindFirstObjectByType(Forest("FarmWatch"));
-    static IEnumerator Open()
+    [SetUp] public void IsolateSaveFiles()
+    {
+        Forest("FarmArchive").GetField("Session").SetValue(null,"Temp/LiveFarm-"+Guid.NewGuid().ToString("N"));
+    }
+    static IEnumerator Open(bool fresh=true)
     {
         Time.timeScale=1;
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode(Path,new LoadSceneParameters(LoadSceneMode.Single));
         yield return null;
         Assert.NotNull(Watch);
+        if(fresh)Call(Watch,"NewFarm");
     }
     [UnityTearDown] public IEnumerator Cleanup()
     {
         Time.timeScale=1;Time.captureDeltaTime=0;
+        if(Watch is Component w && w && w.GetComponent(Forest("FarmPilot")) is Component b)Call(b,"Disconnect");
         yield return null;
     }
     [UnityTest] public IEnumerator RealFarmLoadsWatchAndSharesField()

@@ -3,7 +3,7 @@ using System;
 namespace RaiseFarm.Forest
 {
     public enum Phase { Ground, Hollow, Seeds, Buried, Wet, Ripe }
-    public sealed class Field
+    public sealed partial class Field
     {
         public Phase Phase {get;private set;}
         public int Grade {get;private set;}
