@@ -80,7 +80,7 @@ namespace RaiseFarm.Forest
                 front.gameObject.SetActive(false);
                 task.transform.parent.gameObject.SetActive(true);
             }
-            if(DrawEra(w))return;
+            if(DrawEnding(w) || DrawEra(w))return;
             DrawGifts(w);if(w.Gifts)return;
             if(!dayLabel)CreateWatch();
             ShowJournal();
@@ -134,7 +134,7 @@ namespace RaiseFarm.Forest
                 refreshWatch=Time.unscaledTime+.09f;
                 task.text=s.Age.name+" 시대     "+(s.Final?"누적 "+s.Total+"점":"발전 "+s.Score+" / "+s.Age.target+(s.CanAdvance?"    G  발전":""));
                 int sec=CeilToInt(s.Remaining);
-                dayLabel.text=s.Day+"일째   "+(s.Dark?w.Forecast:w.Alert?"해질녘":"낮")+"   "+(sec/60)+"분 "+(sec%60).ToString("D2")+"초";
+                dayLabel.text=s.Day+"일째   "+(s.Dark?(s.LastRaid?"대습격 "+Max(1,w.SiegePart)+"/3":w.Forecast):w.Alert?"해질녘":"낮")+"   "+(sec/60)+"분 "+(sec%60).ToString("D2")+"초";
                 bank.text="낟알 "+s.Food+"    체력 "+s.Health+"    저장고 "+s.Integrity;
                 feed.text=s.Dark?s.Age.weapon+" +"+s.Forge+"   ·   "+(w.Calm?"휴식":w.EnRoute+"기 남음   F  회복"):
                     "밭 "+j.Rules.Land+"칸   ·   "+d.crops[s.Seeds].name+"   ·   물 "+(w.Irrigated?"물길":j.WaterLeft+"회")+"   ·   H  도움말";

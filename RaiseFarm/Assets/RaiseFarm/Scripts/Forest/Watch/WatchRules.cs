@@ -25,8 +25,8 @@ namespace RaiseFarm.Forest
         public bool Final=>AgeIndex==plan.ages.Length-1;
         public bool CanAdvance=>!Final && Score>=Age.target;
         public bool Due=>Remaining<=0;
-        public RaidKind Event=>plan.calendar[(Day-1)%plan.calendar.Length];
-        public int Wave=>Event==RaidKind.Rest?0:Age.raid+(Event==RaidKind.Siege?3:0);
+        public RaidKind Event=>LastRaid?RaidKind.Siege:Endless && Scheduled==RaidKind.Rest?RaidKind.Pack:Scheduled;
+        public int Wave=>LastRaid?12:Event==RaidKind.Rest?0:Age.raid+(Event==RaidKind.Siege?3:0)+Math.Min(9,EndlessNight/2);
         public int Damage=>Age.power+(Has(6)?7:0)+(int)Math.Round(Age.power*Forge*.25);
         public int Cost=>Forge<plan.temperCost.Length?plan.temperCost[Forge]:0;
         public int Food=>farm.Stored;

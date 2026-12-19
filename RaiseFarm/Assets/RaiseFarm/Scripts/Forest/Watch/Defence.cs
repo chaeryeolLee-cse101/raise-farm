@@ -65,6 +65,7 @@ namespace RaiseFarm.Forest
         }
         void BeginRaid()
         {
+            SiegePart=SiegeKinds=siegeMask=0;
             Spawned=Resolved=TimedKills=0;EliminationSeconds=0;spawnAt=1.2f;damageAt=0;
             if(Calm)return;
             paths.Map(depot,J.Player.Body);
@@ -82,7 +83,7 @@ namespace RaiseFarm.Forest
             int n=Spawned++;
             bool heavy=n==State.Wave-1 || n%4==2;
             var age=State.Age;
-            var kind=heavy?age.lieutenant:age.raider;
+            var kind=State.LastRaid?LastWave(n):heavy?age.lieutenant:age.raider;
             Raider mob=null;
             foreach(var r in pack)if(r.kind==kind && !r.gameObject.activeSelf){mob=r;break;}
             if(!mob)
@@ -91,7 +92,7 @@ namespace RaiseFarm.Forest
                 pack.Add(mob);
             }
             int cell=paths.Spawn(n+State.Day*5+RaidSeed,(State.Day+n*3+RaidSeed)%4);
-            mob.Wake(RoundToInt(age.life*(heavy?1.29f:1)),
+            mob.Wake(RoundToInt(State.RaidPower*age.life*(heavy?1.29f:1)),
                 age.speed*(heavy?.86f:1)*(State.Event==RaidKind.Mist?1.1f:1),
                 cell,paths.Point(cell));
             mob.transform.rotation=Quaternion.LookRotation((depot.position-mob.transform.position).normalized.sqrMagnitude>.1f?
@@ -141,7 +142,7 @@ namespace RaiseFarm.Forest
                         r.wind-=dt;face=r.aimingAtPlayer?player:home;
                         if(r.wind<=0)
                         {
-                            int power=9+State.AgeIndex*2;
+                            int power=RoundToInt((9+State.AgeIndex*2)*State.RaidPower);
                             if(shot){
                                 incoming.SetPosition(0,r.Aim);
                                 incoming.SetPosition(1,r.aimingAtPlayer?Eye.position-Vector3.up*.31f:depot.position+Vector3.up*.87f);

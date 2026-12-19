@@ -29,7 +29,8 @@ namespace RaiseFarm.Forest
         public bool[] collected=Array.Empty<bool>();
         public float seconds=108;
         public int best,techniques,reaped,choices;
-        public bool choosing;
+        public bool choosing,ending,storyWon,lastRaid;
+        public int streak,endless;
         public FarmOptions options=new();
         public bool Valid(WatchPlan p)
         {
@@ -173,6 +174,7 @@ namespace RaiseFarm.Forest
         public int[] Rewards {get;private set;}=new int[18];
         internal void Restore(FarmRecord r)
         {
+            StoryWon=r.storyWon;LastRaid=r.lastRaid;EndlessNight=r.endless;Streak=r.streak;
             Reaped=r.reaped;AgeIndex=r.age;Score=r.points;Total=r.total;Forge=r.forge;Seeds=r.seed;
             Survived=r.survived;Remaining=r.seconds;
             farm.Land=r.land;farm.Day=r.day;farm.Stored=r.food;farm.Harvested=r.harvested;

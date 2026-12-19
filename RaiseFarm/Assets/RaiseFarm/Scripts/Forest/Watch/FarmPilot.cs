@@ -17,7 +17,7 @@ namespace RaiseFarm.Forest
         public int Attacks {get;private set;}
         public int Blocks {get;private set;}
         public int Frames {get;private set;}
-        public bool HoldEra,NoForge;
+        public bool HoldEra,NoForge,StopAtVictory;
         public int GiftBranch=-1;
         public static FarmPilot Active {get;private set;}
         public static Keyboard Keys=>Active?Active.keyboard:Keyboard.current;
@@ -73,6 +73,7 @@ namespace RaiseFarm.Forest
         void Decide()
         {
             if(w.AtTitle){Press(w.ConfirmNew?Key.Enter:Key.N);return;}
+            if(w.EndScreen){if(!StopAtVictory)Press(Key.Enter);return;}
             if(w.Presenting){Press(w.Summary?Key.Enter:Key.Space);return;}
             if(w.Gifts){
                 int branch=GiftBranch<0?(s.Day-2)%3:GiftBranch;

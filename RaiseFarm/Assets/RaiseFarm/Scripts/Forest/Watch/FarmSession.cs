@@ -51,6 +51,7 @@ namespace RaiseFarm.Forest
                 harvested=s.farm.Harvested,forge=s.Forge,seed=s.Seeds,water=J.WaterLeft,survived=s.Survived,
                 walls=(int[])s.wall.Clone(),traps=(int[])s.trap.Clone(),rewards=(int[])s.Rewards.Clone(),
                 best=Best,techniques=Techniques,reaped=s.Reaped,choosing=Gifts,choices=Choices,options=Options,seconds=s.Remaining,dayYield=DayYield,wood=J.Wood,
+                lastRaid=s.LastRaid,storyWon=s.StoryWon,streak=s.Streak,endless=s.EndlessNight,ending=EndScreen,
                 collected=new bool[J.sites.Length]
             };
             foreach(var piece in J.Timber)if(piece && piece.Type==Kind.Log)r.wood++;
@@ -75,6 +76,7 @@ namespace RaiseFarm.Forest
         internal bool AdvanceEra()
         {
             if(!State.Advance())return false;
+            if(State.Final)State.LastRaid=true;
             J.NewEra();SetEra();Teaching();SaveNow();
             return true;
         }
@@ -96,7 +98,9 @@ namespace RaiseFarm.Forest
             State.Restore(r);DayYield=r.dayYield;Techniques=r.techniques;Teaching();
             J.RestoreClearing(r);SetEra();
             ShowDefences();
-            EnterFarm();Choices=r.choices;if(r.choosing)OfferGifts();
+            if(State.Final && !State.StoryWon)State.LastRaid=true;
+            EnterFarm();Choices=r.choices;
+            if(r.ending)ShowEnding();else if(r.choosing)OfferGifts();
             Notice(!string.IsNullOrEmpty(ArchiveHint)?ArchiveHint:State.Day+"일째  ·  농장에 돌아왔어요.");
         }
         void ShowDefences()
@@ -116,7 +120,7 @@ namespace RaiseFarm.Forest
         }
         internal bool SessionInput(Keyboard kb)
         {
-            if(Cinema(kb) || RewardInput(kb))return true;
+            if(EndingInput(kb) || Cinema(kb) || RewardInput(kb))return true;
             if(!AtTitle)return false;
             if(kb!=null){
                 if(kb.escapeKey.wasPressedThisFrame)ChooseTitle(2);

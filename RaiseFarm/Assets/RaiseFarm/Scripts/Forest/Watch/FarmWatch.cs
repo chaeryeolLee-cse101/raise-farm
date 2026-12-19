@@ -33,7 +33,7 @@ namespace RaiseFarm.Forest
         public int DayYield,LastHealth,LastHome;
         public float Daylight {get;private set;}
         public string NameOf(int i)=>data.crops[State.cultivar[i]].name;
-        public string Forecast=>data.forecasts[(int)State.Event];
+        public string Forecast=>State.LastRaid?"마지막 대습격":State.Endless?"끝없는 밤 "+State.EndlessNight:data.forecasts[(int)State.Event];
         public bool Calm=>State.Event==RaidKind.Rest;
         public string SideName=>sides[Side];
         static readonly string[] sides={"북쪽","동쪽","남쪽","서쪽"};
@@ -200,8 +200,7 @@ namespace RaiseFarm.Forest
                 Notice(lost?"새벽  ·  저장고에서 "+State.Loss+"알을 잃었다. 땅과 발전 점수는 그대로다.":
                     (rest?"평온한 아침":"방어 성공    "+down+"기 저지")+"    어제 수확 "+DayYield+"알",4);
                 DayYield=0;J.Chime();Repair();
-                if(!lost)OfferGifts();
-                SaveDawn();
+                CloseNight(lost);
             }
             Lighting(dt);
         }
@@ -222,7 +221,7 @@ namespace RaiseFarm.Forest
         }
         void OnDestroy()
         {
-            ResumeTime();if(AtTitle || Gifts || Presenting)Time.timeScale=1;
+            ResumeTime();if(AtTitle || Gifts || Presenting || EndScreen)Time.timeScale=1;
             if(Theme && Theme.clip)Destroy(Theme.clip);
             Shader.SetGlobalVector(EpochSun,Vector4.zero);
             Shader.SetGlobalVector(Clock,Vector4.zero);Shader.SetGlobalVector(Hearth,Vector4.zero);
