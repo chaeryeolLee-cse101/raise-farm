@@ -464,6 +464,8 @@ namespace RaiseFarm.Forest
             if(Application.isPlaying || scene.name!="HearthWatch" || scene.isDirty)return "Open a clean HearthWatch";
             var w=Object.FindFirstObjectByType<FarmWatch>();var j=Object.FindFirstObjectByType<Journey>();
             plan=w.data;existing=AssetDatabase.LoadAllAssetsAtPath(File).OfType<Mesh>().ToDictionary(m=>m.name);
+            // The original greybox generator cannot rebuild the Blender UVs or material channels.
+            if(existing.ContainsKey("Harvest 0"))return "This scene uses the Blender art set. See docs/WOODLAND_ART.md.";
             for(int n=0;n<7;n++)Weapon(n);
             Crop(3);Home(0);
             Surfaces(w,j);

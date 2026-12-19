@@ -52,14 +52,15 @@ Shader "RaiseFarm/Woodland"
             return lerp(c,moon,_HearthHour.x)+c*half3(.66,.16,.003)*_HearthHour.y;
         }
         float4 _NewLoam;
-        struct In { float3 p:POSITION; float3 n:NORMAL; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-        struct Out {float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 obj:TEXCOORD1;half3 n:TEXCOORD2;half3 col:COLOR;};
+        struct In { float3 p:POSITION; float3 n:NORMAL; float4 c:COLOR; float2 uv:TEXCOORD0; float2 surface:TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
+        struct Out {float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 obj:TEXCOORD1;half3 n:TEXCOORD2;half3 col:COLOR; float3 craft:TEXCOORD3;};
         Out vert(In i)
         {
             UNITY_SETUP_INSTANCE_ID(i);
             Out o;
             o.w=TransformObjectToWorld(i.p);
             o.obj=i.p;
+            o.craft=float3(i.uv,i.surface.x);
             // Keep the grain continuous across the stump, rotatable notch and hinged trunk.
             if(_Kind==2)
             {
@@ -154,7 +155,36 @@ Shader "RaiseFarm/Woodland"
             half diffuse=saturate(dot(n,lightDir));
             half cavity=1;
             half sheen=0;
-            if(_Kind==1 || _Kind==4)
+            // Blender's hand-aligned grain, surface channel and baked crevice shading.
+            if(_Kind==15)
+            {
+                float2 st=i.craft.xy;
+                half family=i.craft.z;
+                half wood=1-step(.5,family);
+                half strand=step(.5,family)*(1-step(1.5,family))+step(4.5,family)*(1-step(5.5,family));
+                half metal=step(1.5,family)*(1-step(2.5,family));
+                half leaf=step(3.5,family)*(1-step(4.5,family));
+                half weave=step(2.5,family)*(1-step(3.5,family));
+                half3 g=SAMPLE_TEXTURE2D(_Albedo,sampler_Albedo,st).rgb;
+                half3 grain=SAMPLE_TEXTURE2D(_Albedo,sampler_Albedo,st*float2(2.31,1.89)+.325).rgb;
+                half pattern=lerp(g.g,g.r,wood);
+                pattern=lerp(pattern,g.b,strand);
+                half loft=.5+.5*sin(653*st.x)*sin(615*st.y);
+                half fibre=(pattern-.51)*1.86+(grain.g-.5)*.82;
+                base*=max(.18,1+fibre*(1.04-.46*metal-.35*leaf)+weave*(loft-.5)*.37);
+                base*=lerp(half3(.84,.86,.9),half3(1.1,1.05,.93),g.g);
+                float3 reliefN=n;
+                field(st,w,reliefN);
+                n=normalize(lerp(n,reliefN,.31+.5*wood+.19*strand));
+                diffuse=saturate((dot(n,lightDir)+.13)*.925);
+                diffuse+=leaf*.34*saturate(dot(-n,lightDir));
+                sheen=.011+.41*metal*saturate(g.g+.12)+.033*leaf;
+                ao=lerp(.53,1,smoothstep(-.04,.32,w.y));
+                half rim=1-saturate(dot(n,normalize(view)));
+                base+=metal*(.012+.043*rim*rim)*half3(.76,.85,1);
+                if(abs(family-6)<.3)return half4(base*half3(1.59,1.54,1.35)*(.92+.08*sin(_Time.y*8.5+w.y*5)),1);
+            }
+            else if(_Kind==1 || _Kind==4)
             {
                 float2 ground=_Kind==1?w.xz:uv*1.4;
                 half3 dirt=SAMPLE_TEXTURE2D(_Relief,sampler_Relief,ground*.54).rgb;

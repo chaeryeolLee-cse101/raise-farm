@@ -28,6 +28,9 @@
 - 장면과 프리팹은 편집기를 통해 바꾼다. `.unity`, `.prefab` 파일의 글자를 직접 고치지 않는다.
 - `.meta` 파일은 지우지 않고, 짝이 되는 파일과 함께 커밋한다.
 
+## HearthWatch 소품
+- 물건을 추가하거나 바꿀 때 `docs/WOODLAND_ART.md`에 맞춰 모양, 재질과 크기를 정한다. 전용 FBX는 `Assets/RaiseFarm/Models/Woodland/`에 둔다. Unity의 ‘Raise Farm → 숲 소품 검사’와 낮·밤의 실제 화면으로 확인한다.
+
 ## 이 PC의 한계
 내장 그래픽(Radeon 760M), 메모리 16GB(그래픽이 일부를 나눠 씀).
 - Quality는 Mobile 단계를 기본으로 쓴다. 실시간 전역 조명, SSAO, 무거운 후처리를 켜지 않는다.
