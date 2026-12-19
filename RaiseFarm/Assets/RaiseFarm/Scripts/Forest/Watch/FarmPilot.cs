@@ -17,7 +17,7 @@ namespace RaiseFarm.Forest
         public int Attacks {get;private set;}
         public int Blocks {get;private set;}
         public int Frames {get;private set;}
-        public bool HoldBlock;
+        public bool HoldBlock,ConfirmMenus;
         public bool HoldEra,NoForge,StopAtVictory;
         public int GiftBranch=-1;
         public static FarmPilot Active {get;private set;}
@@ -63,7 +63,7 @@ namespace RaiseFarm.Forest
             if(InputState.currentUpdateType!=InputUpdateType.Dynamic || !w || !w.J)return;
             keys=default;pointer=default;left=right=false;
             Frames++;
-            if(Policy!=Role.Idle)Decide();
+            if(Policy!=Role.Idle || ConfirmMenus && (w.AtTitle || w.Gifts))Decide();
             if(HoldBlock)right=true;
             if(left && !lastUse){Presses++;if(s.Dark)Attacks++;else FarmPresses++;}
             if(right && !lastBlock){Presses++;Blocks++;}

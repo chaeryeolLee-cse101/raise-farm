@@ -11,7 +11,7 @@ namespace RaiseFarm.Forest
         public int EndlessNight {get;internal set;}
         public int Streak {get;internal set;}
         public bool Endless=>EndlessNight>0;
-        public float RaidPower=>1+.095f*EndlessNight;
+        public float RaidPower=>1+.13f*EndlessNight;
         RaidKind Scheduled=>plan.calendar[(Day-1)%plan.calendar.Length];
     }
 
