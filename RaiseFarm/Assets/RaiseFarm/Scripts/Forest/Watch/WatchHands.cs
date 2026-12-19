@@ -34,6 +34,7 @@ namespace RaiseFarm.Forest
             {
                 int slot=Rules.Land++;
                 felled=slot;
+                grove[slot-3].gameObject.SetActive(false);
                 beds[slot].transform.parent.gameObject.SetActive(true);
                 Shader.SetGlobalFloat(Sky,(Rules.Land-3)/6f);
                 w.Notice("나무를 벤 자리에 햇빛이 든다.    밭 "+Rules.Land+"칸    목재 +3");

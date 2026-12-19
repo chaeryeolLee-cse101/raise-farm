@@ -12,6 +12,7 @@ namespace RaiseFarm.Forest
             for(int i=0;i<r.land-3;i++){
                 var t=grove[i];
                 t.standing.enabled=false;t.bole.gameObject.SetActive(false);
+                t.gameObject.SetActive(false);
                 t.notch.gameObject.SetActive(false);t.arrow.gameObject.SetActive(false);
                 for(int side=0;side<t.cutFaces.Length;side++)t.cutFaces[side].SetActive(side==t.cutFaces.Length-1);
             }
