@@ -40,3 +40,168 @@ def defences():
         for side in [-1,1]:box((side*.5,.029,0),(.075,.058,.43),wood)
         if i>=4:hoop((0,.067,0),.126,.023,teal if i==6 else steel,GLASS if i==6 else IRON,Y,24,8)
         finish(.004)
+
+def landscape(section):
+    if section=='epochs':
+        for i in range(7): epoch(i)
+    else:
+        surroundings()
+
+def epoch(i):
+    # Units are metres. Positive Y is up, the player approaches from +X.
+    wood=[0x694129,0xa95628,0x4b3930,0x653726,0x4c3731,0x687677,0x283b47][i]
+    panel=[0x775437,0xe2ab63,0x374653,0xe9ce95,0x9c4628,0xe5e1c8,0x445c70][i]
+    lid=[0x967340,0x4eaca0,0x283038,0xbf603d,0x455156,0x36778e,0x223343][i]
+    band=[rope,0xd89c53,0xb1afb2,0x704734,0xcf8e49,0x444e55,0x77e5dd][i]
+    base=[0x59402b,0xbd8555,0x503129,0xcaaf80,0x6c4533,0xbfc4bf,0x283c48][i]
+    body=WOOD if i<2 else IRON
+    roofkind=REED if i==0 else WOOD if i==3 else IRON
+    stripe=REED if not i else GLASS if i==6 else IRON
+    begin('Granary'+str(i))
+    h=[1.02,1.28,1.35,1.36,1.47,1.49,1.62][i]
+    for a in [-1,1]:
+        for b in [-1,1]:
+            x=a*.56;z=b*.49
+            box((x,.086,z),(.203,.18,.195),tone(bark,1.2) if i==0 else 0x696462,IRON)
+            if i<2:
+                tube((x,.08,z),(x,h,z),.085,.064,wood,WOOD,13,.04)
+                wrap((x,h-.15,z),Y,.069,4,.014)
+            else:
+                box((x,(h+.14)*.5,z),(.115,h-.14,.125),wood,WOOD if i==3 else IRON)
+                box((x,h-.13,z),(.145,.12,.147),band,stripe)
+    for y in [.22,.78,h-.02]:box((0,y,0),(1.29,.084,1.16),wood,body)
+    for side in [-1,1]:
+        for t in range(6):
+            y=.303+.083*t
+            box((side*.587,y,0),(.058,.078,1.05),tone(panel,U(.82,1.09)),body)
+            box((0,y,side*.538),(1.12,.078,.06),tone(panel,U(.82,1.12)),body)
+        # Storage slot below the eaves, on each face.
+        for x in [-.42,.42]:
+            box((x,(h+.8)*.5,side*.513),(.205,h-.82,.079),panel,body)
+        for z in [-.356,.356]:
+            box((side*.556,(h+.8)*.5,z),(.075,h-.82,.192),panel,body)
+        if i in [0,1,3]:
+            for x in [-.45,.45]:
+                block((x,.25,side*.58),(0,.77,side*.58),.047,.062,wood,WOOD,Z)
+            for z in [-.42,.42]:
+                block((side*.623,.28,z),(side*.623,.75,0),.046,.059,wood,WOOD,X)
+        elif i in [2,4]:
+            for x in range(-2,3):
+                for y in [.305,.706]:
+                    oval((x*.22,y,side*.58),(.028,.027,.02),band,IRON,9,4)
+                    oval((side*.635,y,x*.19),(.02,.027,.028),band,IRON,9,4)
+        else:
+            for y in [.34,.68,.84]:
+                box((0,y,side*.588),(1.22,.026,.023),band,stripe)
+                box((side*.634,y,0),(.029,.026,1.05),band,stripe)
+        if i>0:
+            hoop((side*.657,.48,0),.122,.021,band,stripe,X,24,6)
+            for n in range(3):tube((side*.654,.42,-.068+n*.062),(side*.654,.54-.027*(n%2),-.038+n*.058),.009,None,band,stripe)
+        if i==1:
+            for z in [-.408,.408]:
+                tube((side*.66,.14,z),(side*.66,1.275,z),.091,.068,band,IRON,14)
+                for y in [.22,.78,1.19]:
+                    hoop((side*.66,y,z),.086,.014,0x358479,IRON,Y,18,6)
+            for j in range(5):
+                a=j*pi/4
+                tube((side*.666,.47,0),(side*.666,.47+.18*sin(a),.218*cos(a)),.011,None,0xf6c965,IRON,8)
+            box((side*.069,1.23,side*.616),(1.26,.14,.129),0xd39c53,IRON)
+        if i==2:
+            for z in [-.4,.4]:
+                block((side*.697,.09,z),(side*.597,1.28,z),.085,.121,0x383d3c,IRON,Z)
+                for y in [.33,.71,1.07]:
+                    oval((side*(.745-y*.074),y,z),(.025,.037,.037),steel,IRON,10,4)
+            box((0,.93,side*.595),(1.23,.151,.12),wood)
+        if i==3:
+            for x in [-.35,.35]:
+                box((x,.16,side*.565),(.64,.224,.14),0xd4b182,WOOD)
+            block((side*.643,.87,-.46),(side*.643,1.32,-.15),.057,.065,wood,WOOD,X)
+            block((side*.643,.87,.46),(side*.643,1.32,.15),.057,.065,wood,WOOD,X)
+        if i==5:
+            box((side*.644,.65,0),(.092,.057,1.032),0x26576f,IRON)
+            box((side*.63,1.41,0),(.09,.073,1.08),0x26576f,IRON)
+            for z in [-.427,.427]:
+                box((side*.65,.74,z),(.077,1.217,.074),0xe4dfcb,IRON)
+    # Peaked thatch, a two-tier patinated copper canopy, gambrel tiles,
+    # terracotta gables, factory clerestory, compact barrel roof, energy louvers.
+    if i<4:
+        slope=[.72,.52,.39,.83][i]
+        for sign in [-1,1]:
+            for k in range(6):
+                x0=k/6*.84;x1=(k+1.22)/6*.84
+                a=V((sign*x0,h+slope*(1-x0/.84),0))
+                b=V((sign*x1,h+slope*(1-x1/.84),0))
+                block(a,b,1.53,.061,lid,roofkind,Z)
+                for n in range(-5,6):
+                    z=(n+.14*(k%2))*.136
+                    if i==0:
+                        for s in [-.043,0,.043]:
+                            tube(a+Z*(z+s)+Y*.024,b+Z*(z+s)+Y*.042,.025,.018,tone(lid,U(.75,1.2)),REED,6)
+                    else:
+                        block(a+Z*z+Y*.053,b+Z*z+Y*.043,.131,.039,tone(lid,U(.82,1.17)),roofkind,Z)
+            for z in [-.775,.775]:
+                block((0,h+slope+.032,z),(sign*.919,h-.055,z),.064,.102,wood,WOOD,Z)
+        tube((0,h+slope+.073,-.822),(0,h+slope+.073,.822),.072,None,wood,WOOD,14)
+        if i==1:
+            for k in range(3): box((0,h+.55+k*.072,0),(.68-.16*k,.076,.92-.12*k),band if k==1 else lid,IRON)
+            for edge in [-1,1]:
+                tube((edge*.76,h+.018,-.779),(edge*.76,h+.018,.779),.046,None,band,IRON,16)
+                for z in [-.78,.78]:
+                    tube((edge*.757,h+.013,z),(edge*.93,h+.165,z),.052,.02,band,IRON,14)
+                    oval((edge*.93,h+.185,z),(.031,.042,.031),0xdaa04a,IRON,12,6)
+        if i==3:
+            for z in [-.57,.57]:
+                loft([((0,h,z),.57,.041),((0,h+.655,z),.023,.035)],panel,WOOD,14)
+                box((0,h+.289,z*1.1),(.065,.664,.047),wood)
+    elif i==4:
+        box((0,h+.04,0),(1.56,.137,1.31),lid,IRON)
+        for j in range(-6,7):box((.114*j,h+.131,0),(.051,.061,1.33),tone(lid,U(.85,1.2)),IRON)
+        for x in [-.5,-.2]:
+            tube((x,h,.38),(x,h+.73,.38),.106,.073,wood,IRON,18)
+            for y in [h+.22,h+.61,h+.71]:hoop((x,y,.38),.081,.015,band,IRON)
+        oval((.31,h+.12,0),(.332,.235,.387),panel,IRON,18,9)
+    elif i==5:
+        for n in range(-9,10):
+            x=n*.08
+            box((x,h+.32*(1-(x/.76)**2),0),(.092,.091,1.34),tone(lid,U(.88,1.21)),IRON)
+        for side in [-1,1]:box((0,h,side*.64),(1.52,.087,.107),panel,IRON)
+        box((0,h+.369,0),(.325,.081,.53),band,IRON)
+    else:
+        for k in range(3):
+            box((0,h+k*.091,0),(1.61-k*.175,.065,1.42-k*.156),band if k==1 else lid,GLASS if k==1 else IRON)
+        for n in range(9):box(((n-4)*.124,h+.265,0),(.106,.076,.97),panel,IRON)
+        for k in range(2):hoop((0,h+.32+k*.05,0),.32-k*.11,.014,teal,GLASS,Y,28,5)
+    finish(.005,.12)
+    begin('Furrow'+str(i))
+    # Keep the hand contact patch clear. Layer the bed edges low to the soil.
+    for sign in [-1,1]:
+        if i==0:
+            for n in range(-4,5):
+                oval((sign*.58,.013,n*.13),(.082,.045,.086),tone(base,U(.61,1.41)),WOOD,8,4)
+            for n in range(-4,5):tube((n*.138,.025,sign*.463),(n*.136+.14,.027,sign*.454),.02,None,oak,WOOD,6)
+        elif i in [1,3,5]:
+            for n in range(-3,4):
+                box((sign*.579,.039,n*.167),(.17,.087,.157),tone(base,U(.85,1.13)),body)
+                box((n*.138,.033,sign*.517),(.134,.071,.154),tone(base,U(.88,1.13)),body)
+            if i==3:box((sign*.68,.033,0),(.059,.038,1.2),0x488287,IRON)
+        else:
+            box((sign*.563,.057,0),(.182,.115,1.14),base,body)
+            box((0,.054,sign*.515),(.99,.112,.104),base,body)
+            for z in [-.45,.45]:oval((sign*.56,.121,z),(.029,.012,.034),band,stripe,8,4)
+            if i==6:
+                for z in [-.25,.25]:box((sign*.558,.118,z),(.018,.017,.404),band,stripe)
+                box((0,.114,sign*.52),(.903,.018,.016),teal,GLASS)
+        for j in range(2):
+            x=sign*(.343+j*.089)
+            tube((x,.012,-.41),(x,.012,.41),.041,.042,0x4d3321,WOOD,9,.07)
+        if i==4:tube((sign*.63,.118,-.59),(sign*.63,.118,.59),.026,None,brass,IRON,12)
+    if i in [1,3,5]:
+        for sign in [-1,1]:
+            for n in range(-5,6):
+                if i==3:
+                    box((n*.126,.021,sign*.611),(.125,.05,.09),0x6d9c96,IRON)
+                elif i==1:
+                    tube((sign*.688,.026,n*.103),(sign*.69,.037,n*.103+.093),.039,None,0xc79157,WOOD,8)
+                else:
+                    box((sign*.692,.023,n*.105),(.055,.048,.101),0x2579a2,IRON)
+    finish(.004,.06)

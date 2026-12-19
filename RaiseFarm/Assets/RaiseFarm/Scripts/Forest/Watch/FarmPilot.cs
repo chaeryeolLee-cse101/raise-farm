@@ -73,6 +73,7 @@ namespace RaiseFarm.Forest
         void Decide()
         {
             if(w.AtTitle){Press(w.ConfirmNew?Key.Enter:Key.N);return;}
+            if(w.Presenting){Press(w.Summary?Key.Enter:Key.Space);return;}
             if(w.Gifts){
                 int branch=GiftBranch<0?(s.Day-2)%3:GiftBranch;
                 Press(branch==0?Key.Digit1:branch==1?Key.Digit2:Key.Digit3);return;

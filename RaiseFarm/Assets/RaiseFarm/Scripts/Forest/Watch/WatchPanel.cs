@@ -80,6 +80,7 @@ namespace RaiseFarm.Forest
                 front.gameObject.SetActive(false);
                 task.transform.parent.gameObject.SetActive(true);
             }
+            if(DrawEra(w))return;
             DrawGifts(w);if(w.Gifts)return;
             if(!dayLabel)CreateWatch();
             ShowJournal();
@@ -125,8 +126,9 @@ namespace RaiseFarm.Forest
             scoreLine.rectTransform.sizeDelta=new Vector2(380*(s.Final?1:Clamp01((float)s.Score/s.Age.target)),4);
             var fraction=s.Remaining/(s.Dark?(w.Calm?Min(12,d.nightSeconds):d.nightSeconds):d.daySeconds);
             timeLine.rectTransform.sizeDelta=new Vector2(350*Clamp01(fraction),3);
-            timeLine.color=w.Alert||s.Dark?Cinder:Amber;
-            task.color=Color.Lerp(Moss,Color.white,w.Flash);
+            timeLine.color=w.Alert||s.Dark?Cinder:w.InkColor;
+            scoreLine.color=w.InkColor;
+            task.color=Color.Lerp(w.InkColor,Color.white,w.Flash);
             if(Time.unscaledTime>=refreshWatch)
             {
                 refreshWatch=Time.unscaledTime+.09f;

@@ -11,8 +11,8 @@
 | 저장과 이어하기 | 통과 | a82dc91 FullSceneArchiveEra0~6, ArchiveCases, Evidence/archive · archive1.json |
 | 시대마다 다른 농사 | 통과 | c292a2c SeasonalFarmActionsAndHints 등 4건, Evidence/farming.md · farm1.json |
 | 전투에 선택지 | 통과 | c149f47 MatchedRaidsAndEnemyResponses 외 2건, Evidence/combat.md, defence · raid3.json |
-| 수확이 선택으로 이어짐 | 하는 중 |  |
-| 시대가 바뀌면 세상이 바뀜 | 안 함 |  |
+| 수확이 선택으로 이어짐 | 통과 | 4506027 Reward00~17ChangesAnAction, ThreeOptionsSaveAndRepeat, NoBranchDominatesBoth, Evidence/rewards.md · gifts2.json |
+| 시대가 바뀌면 세상이 바뀜 | 하는 중 |  |
 | 미래 시대 이후의 목표 | 안 함 |  |
 | 처음 하는 사람도 헤매지 않음 | 안 함 |  |
 | 안 죽고 잘 돈다 | 안 함 |  |
@@ -44,3 +44,4 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 09:39 | 전투 첫 검증 실패 | 첫 160판에서 일부 밤 38.1초, 약탈자 상대 시간 단축 22.2%로 미달. 남은 초 누적값에 배정밀도를 쓰고 두 봇 모두 시야 확보를 위해 옆걸음·뒷걸음을 치도록 수정. 판정선 38초와 30%는 그대로.
 09:44 | 전투 두 번째 검증 실패 | 밤 38초 이내. 약탈자 처리 77/80, 기본 80/80. 추적 결과 멧돼지가 우회 후 느릅나무 안으로 진입. 복귀 때 전체 연결 칸과 통과 폭을 검사하도록 고침. 마지막 검증 시작.
 09:49 | 전투에 선택지 | 세 번째 측정 160판, 처치 시간 63.3~95.5% 감소. 38초 이내. Blender 14개와 화면 8장 확인. 모아치기와 약점 위주였고 받아치기는 별도 검사. 측정에서 미처치 적은 38초로 반영. | 23/23 c149f47 | 다음은 수확이 선택으로 이어짐
+09:55 | 수확이 선택으로 이어짐 | 밤 생존 보상 3개 중 1개를 선택. 6일 주기로 같은 기술 대신 4알. 세 갈래 6일 모두 생존. 농사 7,259알, 나머지 각각 5,173알. 중복 필드명 수정 후 검증. | 43/43 4506027 | 다음은 시대가 바뀌면 세상이 바뀜

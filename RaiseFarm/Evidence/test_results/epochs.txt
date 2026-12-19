@@ -1,0 +1,16 @@
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:34:15)
+Granary0 29256 verts 15928 tris
+Furrow0 2048 verts 1856 tris
+Granary1 49412 verts 27660 tris
+Furrow1 7104 verts 3768 tris
+Granary2 48280 verts 27144 tris
+Furrow2 1288 verts 864 tris
+Granary3 47008 verts 23952 tris
+Furrow3 11408 verts 5744 tris
+Granary4 18476 verts 12392 tris
+Furrow4 1400 verts 952 tris
+Granary5 20040 verts 10404 tris
+Furrow5 10976 verts 5528 tris
+Granary6 16704 verts 9020 tris
+Furrow6 2584 verts 1512 tris
+Info: Saved as "Annex.blend"

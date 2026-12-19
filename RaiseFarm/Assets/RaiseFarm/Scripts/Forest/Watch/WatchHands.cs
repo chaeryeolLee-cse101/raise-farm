@@ -42,6 +42,7 @@ namespace RaiseFarm.Forest
             }
             if(Timber.Count>0 && !axe.Grip.Held && !axe.Busy && Time.time-axe.LandTime>3)StackWood();
             w.InputAndTime(dt,key,active);
+            if(w.Presenting || w.Gifts)return;
             if(!w.Armed)w.weapon.gameObject.SetActive(false);
             active=active && !Player.Guided && !axe.Grip.Held && !Reaching && axe.Grip.LastUse!=Time.frameCount;
             bool use=active && mouse.leftButton.isPressed;

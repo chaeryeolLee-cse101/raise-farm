@@ -35,7 +35,7 @@ Shader "RaiseFarm/Woodland"
         float _ClearedLand;
         float4 _GuideAt;
         float4 _Furrow, _FingerStroke;
-        float4 _HearthHour, _HearthCenter;
+        float4 _HearthHour, _HearthCenter, _EpochSun, _FarmSky;
         half3 watchLight(half3 c,float3 w)
         {
             if(_HearthHour.x<.001)return c;
@@ -111,6 +111,10 @@ Shader "RaiseFarm/Woodland"
             half through=.28+.64*abs(dot(o.n,sun))+.51*warm*warm;
             half3 sky=half3(.198,.263,.296)*(.81+.38*pool);
             half3 bounce=half3(2.34,2.08,1.52)*through*.76*(sunlit+.32*gap);
+            if(_EpochSun.w>0){
+                sky=_FarmSky.rgb*(.62+.42*pool);
+                bounce*=_EpochSun.rgb*_FarmSky.w;
+            }
             half mist=1-exp(-.0037*pow(max(0,length(eye)-3.3),1.76));
             o.col*=half3(1.05,1.04,.88)*(sky+bounce)*(1-mist);
             o.n=lerp(half3(.122,.17,.19),half3(.48,.435,.351),warm*.82)*mist*1.3;
@@ -338,6 +342,13 @@ Shader "RaiseFarm/Woodland"
             sun=max(sun,opening*(.61+lace*.44));
             half3 indirect=half3(.198,.263,.296)*(.81+.38*skylight)*ao;
             half3 beam=half3(2.34,2.08,1.52)*(sun*shade+.32*opening)*diffuse;
+            if(_EpochSun.w>0){
+                half skyMask=saturate(.59+.37*skylight+.18*n.y);
+                beam*=_EpochSun.rgb*_EpochSun.w*_FarmSky.w;
+                indirect=_FarmSky.rgb*skyMask*ao;
+                // Diffuse light through the canopy varies with the local gap.
+                indirect*=.89+.24*lace;
+            }
             if(_Kind==5 || _Kind==12)
             {
                 half cuff=saturate(1.19-1.22*length(i.obj));

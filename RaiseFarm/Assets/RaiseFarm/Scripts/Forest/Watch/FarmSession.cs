@@ -116,7 +116,7 @@ namespace RaiseFarm.Forest
         }
         internal bool SessionInput(Keyboard kb)
         {
-            if(RewardInput(kb))return true;
+            if(Cinema(kb) || RewardInput(kb))return true;
             if(!AtTitle)return false;
             if(kb!=null){
                 if(kb.escapeKey.wasPressedThisFrame)ChooseTitle(2);

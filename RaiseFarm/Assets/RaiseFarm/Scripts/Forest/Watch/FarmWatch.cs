@@ -98,6 +98,7 @@ namespace RaiseFarm.Forest
                 changes[i].gameObject.SetActive(i<=State.AgeIndex);
             for(int i=0;i<machines.Length;i++)machines[i].SetActive(State.AgeIndex>=data.machineAge+i);
             for(int i=0;i<9;i++)RefreshCrop(i);
+            DressFarm();
         }
         internal void RefreshCrop(int i)
         {
@@ -163,9 +164,9 @@ namespace RaiseFarm.Forest
                     }
                     if(keys.gKey.wasPressedThisFrame)
                     {
-                        if(AdvanceEra())
+                        if(RequestAge())
                         {
-                            Notice(State.Age.name+" 시대    "+State.Age.implement+" · "+State.Age.weapon+" · "+data.crops[State.Seeds].name,5);
+                            Notice(State.Age.name+" 시대    "+State.Age.implement+" · "+State.Age.weapon+" · "+data.crops[State.Seeds].name,5);return;
                         }
                         else Notice(State.Final?"최종 시대입니다. 농사는 계속됩니다.":"수확으로 발전 점수를 더 모으세요.");
                     }
@@ -182,7 +183,7 @@ namespace RaiseFarm.Forest
             if(!State.Dark && State.Due && !J.axe.Busy && !J.Reaching && !J.Player.Guided)
             {
                 if(J.axe.Grip.Held)J.axe.Grip.Release(false);
-                State.BeginNight();SaveNow();savedMode=Mode;Mode=2;
+                State.BeginNight();PlayMotif();SaveNow();savedMode=Mode;Mode=2;
                 BeginRaid();
                 Notice(Calm?"고요한 밤  ·  오늘은 바람 소리뿐이다.":Forecast+"    "+State.Age.threat+"    저장고를 지키세요.",3.3f);
             }
@@ -194,7 +195,7 @@ namespace RaiseFarm.Forest
                 bool rest=Calm;
                 int down=State.Kills;
                 LastHealth=State.Health;LastHome=State.Integrity;
-                State.Dawn();EndRaid();
+                State.Dawn();EndRaid();PlayMotif();
                 Mode=savedMode==1 && J.Rules.Land<9?1:0;
                 Notice(lost?"새벽  ·  저장고에서 "+State.Loss+"알을 잃었다. 땅과 발전 점수는 그대로다.":
                     (rest?"평온한 아침":"방어 성공    "+down+"기 저지")+"    어제 수확 "+DayYield+"알",4);
@@ -221,7 +222,9 @@ namespace RaiseFarm.Forest
         }
         void OnDestroy()
         {
-            ResumeTime();if(AtTitle || Gifts)Time.timeScale=1;
+            ResumeTime();if(AtTitle || Gifts || Presenting)Time.timeScale=1;
+            if(Theme && Theme.clip)Destroy(Theme.clip);
+            Shader.SetGlobalVector(EpochSun,Vector4.zero);
             Shader.SetGlobalVector(Clock,Vector4.zero);Shader.SetGlobalVector(Hearth,Vector4.zero);
             DisposeDefence();
         }
