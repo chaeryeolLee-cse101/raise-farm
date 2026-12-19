@@ -18,10 +18,18 @@ try{
     var w=UnityEngine.Object.FindFirstObjectByType<FarmWatch>();
     var bot=w.gameObject.AddComponent<FarmPilot>();bot.Connect("Full",423);bot.StopAtVictory=true;
     Time.captureDeltaTime=1f/80;OnDemandRendering.renderFrameInterval=48;
+    var story=new System.Text.StringBuilder("seconds,day,era,points,grain,phase,spawned,kills,remaining,inputs\n");
+    var s=w.State;int lastAge=-1,lastDay=-1,lastKills=-1,lastPhase=-1;double start=Time.timeAsDouble;
     for(int i=0;i<16000 && !w.EndScreen;i++){
         if(!w.AtTitle && !w.Gifts && !w.Presenting)Time.timeScale=8;
         await Awaitable.NextFrameAsync();
+        if(!w.AtTitle && (s.AgeIndex!=lastAge || s.Day!=lastDay || w.SiegePart!=lastPhase || s.Kills!=lastKills)){
+            lastAge=s.AgeIndex;lastDay=s.Day;lastKills=s.Kills;lastPhase=w.SiegePart;
+            story.AppendLine(System.FormattableString.Invariant($"{Time.timeAsDouble-start:F2},{s.Day},{s.AgeIndex},{s.Total},{s.farm.Harvested},{w.SiegePart},{w.Spawned},{s.Kills},{s.Remaining:F2},{bot.Presses}"));
+        }
     }
+    if(!w.EndScreen || w.SiegePart!=3 || !s.StoryWon || errors!=0)throw new System.Exception("Ending did not pass");
+    File.WriteAllText("Evidence/final-story.csv",story.ToString());
     OnDemandRendering.renderFrameInterval=1;
     for(int i=0;i<5;i++)await Awaitable.NextFrameAsync();
     await Awaitable.EndOfFrameAsync();

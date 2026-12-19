@@ -6,10 +6,10 @@ $entries=@"
 item,group,commit,file,test
 0,되돌릴 지점,b3255fe,start.txt,git cat-file · 기준 SHA-256
 1,도구 점검,dda2e7c,single.json,StartingRules.WatchChecksOnSceneData
-3,한 번에 돌리는 검증,dda2e7c,foundation.json,RealFarmLoadsWatchAndSharesField
+3,한 번에 돌리는 검증,dda2e7c,foundation.json,RealFarmLoadsWatchAndSharesField StartingRules.NoMissingInvaderPrefabs
 4,봇,6d34a5b,pilot1.json,SameInputBotReplaysAndMatchesNormalSpeed
 5,기준선,c3fe5ea,baselineLocal.json,BaselineProof.MeasuredDaysAndSevenViews
-6,저장과 이어하기,a82dc91,archive1.json,FullSceneArchiveEra0 CorruptionFallsBackAndWarns DawnAdvanceQuitAndNightRollback ReadLegacyAndInterruptedWrite
+6,저장과 이어하기,a82dc91,archive1.json,FullSceneArchiveEra0 NewGameRequiresConfirmation CorruptionFallsBackAndWarns DawnAdvanceQuitAndNightRollback ReadLegacyAndInterruptedWrite
 7,시대마다 다른 농사,c292a2c,farm1.json,SeasonalFarmActionsAndHints HarvestPerDayAndPerInputRise AppendCultivarAtRuntime EveryEraNeedsPlayerInput
 8,전투에 선택지,c149f47,raid3.json,DodgeParryShovePauseAndFeedback FarmPaysForPalisadeAndSnare MatchedRaidsAndEnemyResponses
 9,수확이 선택으로 이어짐,4506027,gifts2.json,Reward00ChangesAnAction Reward17ChangesAnAction NoBranchDominatesBoth ThreeOptionsSaveAndRepeat
@@ -26,6 +26,11 @@ item,group,commit,file,test
 20,날씨 두 가지,228066c,weatherFinal.json,TailwindAddsGrainWithoutFreePoints DrizzleOnlyWatersCoveredBedsAndRestores
 21,조작 키 바꾸기,8838dd8,keyMap.json,RebindThroughPausePersistsAndOnlyNewKeyWorks
 22,게임패드 지원,ed80788,gamepad2.json,PadStartsNavigatesFarmsAndLooks PadBuildsFightsAndChooses
+4,봇 입력 복구,f2a1c13,pilotRestore2.json,PilotOnlyUsesTemporaryFocusSettingsAndRestores SameInputBotReplaysAndMatchesNormalSpeed
+7,시대별 작물 실전,f2a1c13,pilotRestore2.json,EachAgeCropPlantedAndReapedInOneCampaign
+8,전투 실전,6de06c7,guardCampaign.json,FoughtWithTimedAndHeldGuardInOneCampaign
+11,엔딩 재검증,f2a1c13,pilotRestore2.json,TrueCampaignFromTitleToLastRaid
+16,18종 실전 소리,786d44e,audioCampaign.json,PlayedAllEighteenCuesAndBothThemesInOneCampaign
 "@ | ConvertFrom-Csv
 function Check-Suite([string]$path){
     $suite=Get-Content -LiteralPath $path -Raw -Encoding utf8 | ConvertFrom-Json
@@ -35,6 +40,7 @@ function Check-Suite([string]$path){
 }
 $full=Check-Suite "$dir/$Run.json"
 $root=git rev-parse --show-prefix
+$matched=[Collections.Generic.HashSet[string]]::new()
 $log=foreach($row in $entries){
     $rev=$row.commit
     git merge-base --is-ancestor $rev HEAD
@@ -57,10 +63,13 @@ $log=foreach($row in $entries){
         if($row.item -eq 9){$names+=1..16|ForEach-Object {'Reward{0:00}ChangesAnAction' -f $_}}
         foreach($n in $names){
             $t=if($n.Contains('.')){$n}else{"LiveFarm.$n"}
+            [void]$matched.Add($t)
             if($original -notcontains $t -or $full -notcontains $t){throw "test $t"}
         }
     }
     [pscustomobject]@{id=$row.item;group=$row.group;implementation=$rev;evidence=$src;result=$path;blob=$sha;test=$row.test;status="matched"}
 }
-$log|Export-Csv "$dir/$Run-proof.csv" -NoTypeInformation -Encoding utf8
-"Matched $($log.Count) items. $($full.Count) tests passed."
+$missed=@($full|Where-Object {!$matched.Contains($_)})
+if($missed.Count){throw "Unmatched tests $missed"}
+$log|Export-Csv "$dir/$Run-proof.csv" -Encoding utf8
+"Matched $($log.Count) evidence records. $($full.Count) tests passed."

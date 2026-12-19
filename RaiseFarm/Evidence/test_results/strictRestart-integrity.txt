@@ -1,0 +1,19 @@
+Time 2026-12-19 15:28:12Z
+OVERNIGHT_GOAL (1).md
+start git blob 84f75c5cbb5261d5aec5fbe7e229affaf97b328a
+current git blob 84f75c5cbb5261d5aec5fbe7e229affaf97b328a
+SHA256 75AE87716E2DD6B06F42881109DD46FBFF3E338BE326F4E8F64C7ECB09E921C1
+git diff b3255fe clean. No test exclusions in farm test sources.
+Player SHA256 281A43F39D6083EAA0F2C2CB496EE53B62B62123DD20C1F52D7A4591CF615AE1
+strictRestart  JSON 73  XML 73  passed 73 failed 0 skipped 0
+audit01  Reward06ChangesAnAction  Has(6)?7:0 -> Has(6)?0:0  SHA256 restored 0BC704632032672CB537785A954307A0278E3BEABF34867E4E37BC5FD971D037
+audit01  JSON 73  XML 73  passed 72 failed 1 skipped 0
+audit02  NoBindPoseTurnSnapsOrMissingHitAndFall  305*dt -> 1500*dt  SHA256 restored 455CEA85E88345CDDC7239056510889F220D1DD0FC33C1DD73EEB1EFD632752A
+audit02  JSON 73  XML 73  passed 72 failed 1 skipped 0
+audit03  TwentyAchievementsHaveDistinctRulesNotifyAndPersist  Grant(0,s.Reaped>=1) -> Grant(0,s.Reaped>=91)  SHA256 restored 0A756168B4BF6DF8151433854FFD036B88825953D59E60A3F9A73F12905F6E3C
+audit03  JSON 73  XML 73  passed 72 failed 1 skipped 0
+audit04  LedgerKeepsThreeTotalsAcrossDaysAndReload  Kills++;TotalDefeats++; -> Kills++;TotalDefeats+=7;  SHA256 restored 0BC704632032672CB537785A954307A0278E3BEABF34867E4E37BC5FD971D037
+audit04  JSON 73  XML 73  passed 72 failed 1 skipped 0
+audit05  TailwindAddsGrainWithoutFreePoints  FieldWeather.Breeze?1:0 -> FieldWeather.Breeze?2:0  SHA256 restored 58B7C1E868273D5536AD903E6CCE0C74759894857377667D909819564C87868B
+audit05  JSON 73  XML 73  passed 72 failed 1 skipped 0
+strictRestart  JSON 73  XML 73  passed 73 failed 0 skipped 0

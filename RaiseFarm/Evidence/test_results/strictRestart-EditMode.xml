@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 15:01:59Z" end-time="2026-12-19 15:01:59Z" duration="0.1910527">
+  <test-suite type="TestSuite" id="1092" name="RaiseFarm" fullname="RaiseFarm" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 15:01:59Z" end-time="2026-12-19 15:01:59Z" duration="0.191053" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1083" name="RaiseFarm.EditTests.dll" fullname="C:/UnityProjects/raise-farm/RaiseFarm/Library/ScriptAssemblies/RaiseFarm.EditTests.dll" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 15:01:59Z" end-time="2026-12-19 15:01:59Z" duration="0.178234" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="12660" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1078" name="BaselineProof" fullname="BaselineProof" classname="BaselineProof" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-19 15:01:59Z" end-time="2026-12-19 15:01:59Z" duration="0.093290" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1079" name="MeasuredDaysAndSevenViews" fullname="BaselineProof.MeasuredDaysAndSevenViews" methodname="MeasuredDaysAndSevenViews" classname="BaselineProof" runstate="Runnable" seed="1772430063" result="Passed" start-time="2026-12-19 15:01:59Z" end-time="2026-12-19 15:01:59Z" duration="0.075818" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1080" name="StartingRules" fullname="StartingRules" classname="StartingRules" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 15:01:59Z" end-time="2026-12-19 15:01:59Z" duration="0.084541" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1082" name="NoMissingInvaderPrefabs" fullname="StartingRules.NoMissingInvaderPrefabs" methodname="NoMissingInvaderPrefabs" classname="StartingRules" runstate="Runnable" seed="1843842746" result="Passed" start-time="2026-12-19 15:01:59Z" end-time="2026-12-19 15:01:59Z" duration="0.082209" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1081" name="WatchChecksOnSceneData" fullname="StartingRules.WatchChecksOnSceneData" methodname="WatchChecksOnSceneData" classname="StartingRules" runstate="Runnable" seed="1531105843" result="Passed" start-time="2026-12-19 15:01:59Z" end-time="2026-12-19 15:01:59Z" duration="0.001541" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:\UnityProjects\raise-farm\RaiseFarm\Evidence\test_results\strictRestart-EditMode.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

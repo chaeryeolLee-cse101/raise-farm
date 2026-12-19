@@ -1,0 +1,50 @@
+error: 1 of 73 tests failed: LiveFarm.Reward06ChangesAnAction
+error: 1 of 73 tests failed: LiveFarm.Reward06ChangesAnAction
+
+
+total        : 73
+passed       : 72
+failed       : 1
+skipped      : 0
+inconclusive : 0
+
+
+
+
+
+fullName   : LiveFarm.Reward06ChangesAnAction
+status     : Failed
+duration   : 0.6452088
+message    : System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.
+               ----> System.InvalidOperationException : no change 6 24 -> 24
+stackTrace :   at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags 
+             invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo 
+             culture) [0x00083] in <d094af3c90ff46d29f9f86b62f6117c3>:0 
+               at System.Reflection.MethodBase.Invoke (System.Object obj, System.Object[] parameters) [0x00000] in 
+             <d094af3c90ff46d29f9f86b62f6117c3>:0 
+               at LiveFarm.Inspect (System.String test, System.Object[] inputs) [0x00000] in 
+             C:\UnityProjects\raise-farm\RaiseFarm\Assets\RaiseFarm\Tests\Play\ArchiveCases.cs:10 
+               at LiveFarm+<Reward06ChangesAnAction>d__56.MoveNext () [0x00033] in 
+             C:\UnityProjects\raise-farm\RaiseFarm\Assets\RaiseFarm\Tests\Play\RewardCases.cs:36 
+               at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\co
+             m.unity.test-framework@bd7f943e9647\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+              
+             --InvalidOperationException
+               at RaiseFarm.Forest.FieldInspection.ProveChoice (RaiseFarm.Forest.FarmWatch w, System.Int32 id) 
+             [0x000bb] in 
+             C:\UnityProjects\raise-farm\RaiseFarm\Assets\RaiseFarm\Scripts\Forest\Watch\RewardsInspection.cs:67 
+               at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.Runt
+             imeMethodInfo,object,object[],System.Exception&)
+               at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags 
+             invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo 
+             culture) [0x0006a] in <d094af3c90ff46d29f9f86b62f6117c3>:0 
+
+
+
+Verification failed
+At C:\UnityProjects\raise-farm\RaiseFarm\Verify.ps1:57 char:5
++     throw 'Verification failed'
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Verification failed:String) [], RuntimeException
+    + FullyQualifiedErrorId : Verification failed
+ 

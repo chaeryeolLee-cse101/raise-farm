@@ -1,0 +1,21 @@
+{
+  "file": "Assets/RaiseFarm/Scripts/Forest/Watch/Raider.cs",
+  "change": "305*dt -> 1500*dt",
+  "head": "786d44ec1c7f609910ebe52287f64dc7ff2c51a3",
+  "started": "2026-12-19T15:09:14.5891383Z",
+  "restored": "2026-12-19T15:11:52.118422Z",
+  "before": "455CEA85E88345CDDC7239056510889F220D1DD0FC33C1DD73EEB1EFD632752A",
+  "altered": "BEC237B07A1A9712F0748B5103CD965EB2DB0F0EDA8626607C0D1C9AEFA5671F",
+  "after": "455CEA85E88345CDDC7239056510889F220D1DD0FC33C1DD73EEB1EFD632752A",
+  "target": "NoBindPoseTurnSnapsOrMissingHitAndFall",
+  "status": "Failed",
+  "message": "System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.\r\n  ----> System.InvalidOperationException : actions Wolf 1500.003 8.993072 14.83254 86.16828 0.15",
+  "summary": {
+    "total": 73,
+    "passed": 72,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "otherFailures": []
+}

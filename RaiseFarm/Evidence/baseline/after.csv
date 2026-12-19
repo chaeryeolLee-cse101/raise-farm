@@ -1,0 +1,4 @@
+day,grain,result,wallFPS,errors,frames,realSeconds,age,kills,inputs,attacks,blocks,scoreTotal,food
+1,136,win,85.69,0,2045,23.864,철기,5,83,0,0,415,110
+2,564,win,89.65,0,2105,23.481,미래,12,81,6,1,1569,674
+3,1248,win,90.07,0,2117,23.504,미래,8,49,0,0,4065,1922

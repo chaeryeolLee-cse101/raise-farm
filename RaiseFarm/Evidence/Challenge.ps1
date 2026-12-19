@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateRange(1,5)][int]$Case)
+param([Parameter(Mandatory=$true)][ValidateRange(1,5)][int]$Case,[ValidatePattern("^[a-zA-Z0-9]+$")][string]$Series="mutation")
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $plans=@(
@@ -9,7 +9,7 @@ $plans=@(
     @('HarvestGifts','FieldWeather.Breeze?1:0','FieldWeather.Breeze?2:0','TailwindAddsGrainWithoutFreePoints')
 )
 $file,$from,$to,$name=$plans[$Case-1]
-$run="mutation0$Case"
+$run="${Series}0$Case"
 $base="Evidence/test_results/$run"
 if(Test-Path "$base.json"){throw "Evidence already exists"}
 $target="Assets/RaiseFarm/Scripts/Forest/Watch/$file.cs"

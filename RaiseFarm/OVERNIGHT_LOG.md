@@ -18,14 +18,14 @@
 | 안 죽고 잘 돈다 | 통과 | 90eaf27 EveryReferenceAndShaderSurvivesAllAges, ThirtyDaysBothWithAndWithoutTenReloads, WindowsReleaseRunsTwoMinutesAtFullHD · Evidence/build.md, Builds/Windows/RaiseFarm.exe · endurance.json |
 | 겉모습과 움직임 | 통과 | 0e4555b TravelMatchesPlantedFeetAtWalkFlankAndRun, NoBindPoseTurnSnapsOrMissingHitAndFall · Evidence/looks/inspection.md · motion.json |
 | 시대별 농장 풍경 | 통과 | 4e05298 NineBlenderSetsAndNewClearingsEveryAge, PanoramasCoverAllSevenAges, Evidence/eras/yard.md · diff.md · yard.json |
-| 소리 | 하는 중 | 대습격과 끝없는 밤을 거친 판의 18개 효과음 재생 검증 |
+| 소리 | 통과 | ced0a9b melody2 · 786d44e PlayedAllEighteenCuesAndBothThemesInOneCampaign, audioCampaign.json · usage.csv, events.csv |
 | 균형 측정표 | 통과 | 3696537 ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent · Evidence/balance.md · rates2.json |
 | 도전 과제 20개 | 통과 | 9c0f056 TwentyAchievementsHaveDistinctRulesNotifyAndPersist · Evidence/ui/medal.png, medals.png · badges.json |
 | 통계 화면 | 통과 | ada0e9b LedgerKeepsThreeTotalsAcrossDaysAndReload · Evidence/ui/ledger.png · ledger2.json |
 | 날씨 두 가지 | 통과 | 228066c TailwindAddsGrainWithoutFreePoints, DrizzleOnlyWatersCoveredBedsAndRestores · Evidence/ui/breeze.png, drizzle.png · rewards.csv · weatherFinal.json |
 | 조작 키 바꾸기 | 통과 | 8838dd8 RebindThroughPausePersistsAndOnlyNewKeyWorks · Evidence/ui/key-*.png · keyMap.json |
 | 게임패드 지원 | 통과 | ed80788 PadStartsNavigatesFarmsAndLooks, PadBuildsFightsAndChooses · Evidence/ui/gamepad*.png · gamepad2.json |
-| 마지막 깐깐한 재검사 | 하는 중 | 1~5 수행 후 6번 규정에 따라 취소 항목 재검증 |
+| 마지막 깐깐한 재검사 | 하는 중 | 보류 항목 재검증 완료. 9번 전체 확인 |
 
 ## 작업 시작 시점
 편집기에서 열린 HearthWatch.unity의 FarmWatch와 WatchPlan을 조회했다. WatchRules에서 낮 108초, 밤 최대 38초, 패배 손실은 식량의 1/4 내림과 12 중 작은 값, 시대와 밭은 유지한다. 시작 식량 5, 저장고와 체력 각 100. 빌드 목록은 SampleScene만 등록돼 있다.
@@ -71,3 +71,4 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 12:21 | 봇 두 번째 실패 | pilotRestore 56/71. InputManager.settings가 HideAndDontSave 상태의 원본을 즉시 삭제해 다음 연결부터 MissingReferenceException. 마지막 방법으로 소유권을 바꾸는 동안만 임시 원본을 보존하고 마친 뒤 참조와 표시 플래그 모두 비교.
 12:24 | 봇·농사 재검증 | 71/71 f2a1c13. 포커스 없는 편집기에서도 일반과 가속 각 10알·7입력, 임시 설정 원복. 새 엔딩 2일 661알 149입력. 농사 재생에서 나무 1그루와 시대별 파종→수확 모두 관측. 다음 전투.
 14:58 | 전투 실전 | 72/72 6de06c7. 가상 패드 시야가 늑대를 따라가지 못해 마우스로 추적. 막기 1, 받아치기 1, 방패 파괴 3. 12:31 검증 완료 뒤 14:57 재개 시 편집기 종료 확인. 동일 버전으로 다시 열고 30초 후 첫 재접속 성공, 오류 0. 다음은 소리.
+15:01 | 소리 실전 | 73/73 786d44e. 18종 재생과 낮·밤 배경음 재생 지점 변화. 접속 복구 직후 검사 전 콘솔 수치 1, 컴파일 오류 없음, 종료 오류·경고 0. 실제 스피커는 사람 확인. 다음은 마지막 재검사.

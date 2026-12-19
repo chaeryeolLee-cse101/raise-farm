@@ -1,22 +1,25 @@
-# Windows 64비트 · 실행 및 내구성 검사
+# Windows 64비트 실행과 내구성 검사
 
-[실행 파일](../Builds/Windows/RaiseFarm.exe)과 동봉한 데이터 폴더를 함께 사용한다. HearthWatch만 명시해 로컬 빌드. 재현은 프로젝트 루트에서 `./Evidence/Release.ps1 -Run visible`. 이 측정은 해당 PC의 AMD Radeon 760M Graphics 기준이다.
+[RaiseFarm.exe](../Builds/Windows/RaiseFarm.exe)를 원래 폴더에서 실행한다. 옆의 데이터 폴더와 DLL도 필요하다. Unity 6000.3.30f1에서 HearthWatch 장면을 명시했다. 빌드 시점 ed80788 이후 실행 파일에 포함되는 게임 코드는 바뀌지 않았다. 봇의 포커스 복구 코드는 편집기 전용이다.
 
-| 빌드 | 출력 | 초 | 프레임 | 평균 FPS | 가장 느린 1% FPS | 최대 ms | 게임 오류 | 로그 경보 |
+| 빌드 | 출력 | 초 | 프레임 | 평균 FPS | 하위 1% FPS | 가장 긴 프레임 | 게임 오류 | 시작 진단 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| visible | 1920×1080 | 120.006 | 12834 | 106.95 | 50.81 | 219.87 | 0 | 2 |
+| 이전 visible | 1920×1080 | 120.006 | 12,834 | 106.95 | 50.81 | 219.87 ms | 0 | 2 |
+| 최종 final | 1920×1080 | 120.010 | 12967 | 108.05 | 52.83 | 134.92 ms | 0 | 2 |
 
-시간 가속 없이 첫날 아침부터 실제 입력 Full 225, 렌더 배율 1.00 · 매 1프레임 렌더링 · 수직동기 끔. 입력 87회, 총 수확 136알. 가장 느린 129프레임의 소요 시간 합으로 해당 프레임 수를 나눴다. 원본은 build/frames.csv, release.csv, visible-meter.json과 visible-player.txt. 빌드 Succeeded, 227135192바이트, 전체 오류 0, 경고 0. 빌드 ID 813f02008fcf47f7b75dde15b7124242.
+AMD Radeon 760M Graphics에서 시간 가속 없이 Full 225를 돌렸다. 렌더 배율 1.00, 매 프레임 렌더링, 수직동기 끔. 87회 입력해 136알을 거뒀고 철기 첫 밤에 측정을 마쳤다. 가장 느린 130프레임의 소요 시간 합으로 해당 프레임 수를 나눴다. 이틀째 이후의 성능은 이 측정에 포함되지 않는다.
 
-측정 구간의 Unity Error·Assert·Exception은 0건. 원본 로그의 문구 검색은 검토 대상으로 2건을 반환해 Release.ps1이 재검토를 요구했다. 둘 다 MonoManager와 첫 장면이 시작되기 전이다. D3D12 진단 큐 인터페이스 조회 불가, FMOD 오디오 장치 초기화 불가로 소프트웨어 출력 전환. Windows에서 확인된 오디오 단자는 마이크뿐이었다. 스피커 출력 확인 불가. 시작 시 장치 관련 실패까지 0이라고 볼 수 없다. 첫 시도에서 숨긴 창은 캡처에 실패해 폐기했다. 재측정은 표시된 게임 창에서 실제 12834프레임을 그렸다. 마지막 프레임은 build/release.png.
+[빌드 결과](build/final-build.json) Succeeded, 235575656바이트, 오류 0, 경고 0. 빌드 ID 6cb20e1247104308a60e498082f47be8. [속도 원본](build/frames.csv) · [플레이 결과](build/release.csv) · [실행 파일 해시와 측정값](build/final-meter.json) · [플레이어 로그](build/final-player.txt) · [마지막 화면](build/release.png). 이전 수치는 [visible](build/visible-meter.json)과 90eaf27의 원본에 있다.
 
-## 게임 시간으로 30일씩 두 번
+측정 구간의 Unity Error·Assert·Exception은 0건이다. Release.ps1이 시작 진단 두 건 때문에 재검토를 요구하며 종료 코드 1을 냈다. 둘 다 MonoManager 시작 전이다. D3D12 진단 큐를 읽지 못했고 FMOD가 오디오 출력 장치를 찾지 못해 무음 소프트웨어 출력으로 전환했다. 실행 초기화까지 모든 실패 문구가 사라진 상태는 아니다. 실제 스피커 출력은 미확인이다. 최초의 숨겨진 창은 캡처 실패로 폐기했고, 표는 실제로 창을 띄워 측정한 결과만 포함한다.
 
-Unity 편집기에서 Full 225가 실제 입력. 첫 아침과 이후 매일 아침 GC 후 Profiler.GetTotalAllocatedMemoryLong으로 측정한 Unity 할당량 기준. 운영체제 작업 집합과 다르다. 매 프레임 식량, 체력, 점수, 남은 시간, 플레이어와 적의 위치, 시선과 진행도를 확인했다. 2차는 사흘에 한 번 SaveNow 후 장면을 교체하고 이어하기. Endurance.cs와 build/days0.csv, days1.csv.
+## 게임 시간 30일씩 두 번
 
-| 회 | 밤 | 불러오기 | 시작 MiB | 최대 MiB | 마지막 MiB | 증감 | 오류 | 이상 수치 |
+[Endurance.cs](Endurance.cs)가 Full 225로 매 프레임 플레이어와 적의 위치, 점수, 시간, 체력, 식량과 진행률을 확인한다. 첫날부터 매일 아침 가비지 수집 후 Unity 할당량을 Profiler.GetTotalAllocatedMemoryLong으로 측정한다. 두 번째 판은 사흘마다 장면을 다시 열어 저장한 농장을 불러온다.
+
+| 판 | 밤 | 불러오기 | 시작 MiB | 최대 MiB | 마지막 MiB | 증감 | 오류 | 이상 수치 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 30 | 0 | 456.54 | 481.87 | 477.90 | 4.68% | 0 | 0 |
-| 2 | 30 | 10 | 457.03 | 478.76 | 459.75 | 0.59% | 0 | 0 |
+| [1](build/days0.csv) | 30 | 0 | 457.56 | 498.06 | 495.04 | 8.19% | 0 | 0 |
+| [2](build/days1.csv) | 30 | 10 | 458.10 | 495.02 | 462.17 | 0.89% | 0 | 0 |
 
-LiveFarm.WindowsReleaseRunsTwoMinutesAtFullHD가 원본 프레임으로 재계산. ThirtyDaysBothWithAndWithoutTenReloads가 날짜별 출력과 상한을 대조. EveryReferenceAndShaderSurvivesAllAges가 장면 전체와 적 프리팹, 시대별 자료와 셰이더를 검사한다. test_results/references.txt에 검사량을 남긴다.
+WindowsReleaseRunsTwoMinutesAtFullHD가 원본 프레임으로 재계산한다. ThirtyDaysBothWithAndWithoutTenReloads는 날짜별 기록을 대조한다. EveryReferenceAndShaderSurvivesAllAges는 [장면과 적, 시대별 셰이더와 참조](test_results/references.txt)를 검사한다.

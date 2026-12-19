@@ -1,0 +1,21 @@
+{
+  "file": "Assets/RaiseFarm/Scripts/Forest/Watch/WatchRules.cs",
+  "change": "Has(6)?7:0 -> Has(6)?0:0",
+  "head": "786d44ec1c7f609910ebe52287f64dc7ff2c51a3",
+  "started": "2026-12-19T15:06:43.4950711Z",
+  "restored": "2026-12-19T15:09:14.0612195Z",
+  "before": "0BC704632032672CB537785A954307A0278E3BEABF34867E4E37BC5FD971D037",
+  "altered": "D886BE2037DC679B652B06918DF90542AED4D37891585EE6F39F8596DD88ADE0",
+  "after": "0BC704632032672CB537785A954307A0278E3BEABF34867E4E37BC5FD971D037",
+  "target": "Reward06ChangesAnAction",
+  "status": "Failed",
+  "message": "System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.\r\n  ----> System.InvalidOperationException : no change 6 24 -> 24",
+  "summary": {
+    "total": 73,
+    "passed": 72,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "otherFailures": []
+}

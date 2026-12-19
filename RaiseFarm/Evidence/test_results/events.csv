@@ -1,5 +1,5 @@
 event,clip,available_samples,playing_sample,volume,peak
-Theme,Farm 0 at noon,192000,682,0.185,0.3945
+Theme,Farm 0 at noon,192000,1365,0.185,0.3945
 Dig,Hoe,7440,512,0.860,0.7334
 Seed,Seeds,4320,512,0.860,0.1361
 Cover,Scrape,9839,512,0.860,0.4027
@@ -18,5 +18,5 @@ Attack,Spear,7440,512,0.860,0.4985
 Defeat,Collapse,14640,512,0.860,0.4752
 Dodge,Spear,7440,512,0.860,0.4985
 Dawn,Dawn,23940,512,0.860,0.5211
-Theme,Farm 1 at noon,192000,341,0.185,0.3500
+Theme,Farm 1 at noon,192000,682,0.185,0.3500
 Reward,Reward,20780,512,0.860,0.4877
