@@ -51,7 +51,7 @@ namespace RaiseFarm.Forest
             else State.Rewards[id]=1;
             Choices++;
             J.Player.Guided=false;Gifts=false;Time.timeScale=giftScale;
-            J.Chime();Notice(owned?"이미 익힌 기술  ·  낟알 4개":Titles[id]+"  ·  "+Effects[id]);
+            Emit(Chirp.Reward);Notice(owned?"이미 익힌 기술  ·  낟알 4개":Titles[id]+"  ·  "+Effects[id]);
             SaveDawn();
             return true;
         }

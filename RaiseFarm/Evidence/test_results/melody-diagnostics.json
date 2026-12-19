@@ -1,0 +1,60 @@
+{
+    "entries":  [
+                    {
+                        "seq":  1,
+                        "timestampUtc":  "2026-12-19T09:13:03.3765585Z",
+                        "level":  "error",
+                        "logType":  "Error",
+                        "message":  "Assembly has duplicate references: UnityEngine.TestRunner,UnityEditor.TestRunner (Assets/RaiseFarm/Tests/Edit/RaiseFarm.EditTests.asmdef)",
+                        "stackTrace":  "",
+                        "seeded":  false
+                    },
+                    {
+                        "seq":  2,
+                        "timestampUtc":  "2026-12-19T09:13:03.3778867Z",
+                        "level":  "error",
+                        "logType":  "Error",
+                        "message":  "Assembly has duplicate references: UnityEngine.TestRunner,UnityEditor.TestRunner (Assets/RaiseFarm/Tests/Play/RaiseFarm.PlayTests.asmdef)",
+                        "stackTrace":  "",
+                        "seeded":  false
+                    },
+                    {
+                        "seq":  46,
+                        "timestampUtc":  "2026-12-19T09:18:54.444807Z",
+                        "level":  "error",
+                        "logType":  "Error",
+                        "message":  "Assets\\RaiseFarm\\Tests\\Edit\\BaselineProof.cs(16,38): error CS0117: \u0027Is\u0027 does not contain a definition for \u0027AnyOf\u0027",
+                        "stackTrace":  "",
+                        "seeded":  false
+                    },
+                    {
+                        "seq":  122,
+                        "timestampUtc":  "2026-12-19T09:52:20.5868101Z",
+                        "level":  "error",
+                        "logType":  "Error",
+                        "message":  "Assets\\RaiseFarm\\Scripts\\Forest\\Watch\\HarvestGifts.cs(79,31): error CS0102: The type \u0027ForestHud\u0027 already contains a definition for \u0027cards\u0027",
+                        "stackTrace":  "",
+                        "seeded":  false
+                    }
+                ],
+    "cursor":  399,
+    "session":  "9b0fd98f2ca64ddf86e89c880748dacd",
+    "returned":  4,
+    "dropped":  false,
+    "reset":  false,
+    "counts":  {
+                   "error":  4,
+                   "warn":  0,
+                   "log":  395
+               },
+    "groundTruth":  {
+                        "sampledUtc":  "2026-12-19T10:51:24.7615336Z",
+                        "ageMs":  236,
+                        "compilationFailed":  false,
+                        "compiling":  false,
+                        "consoleErrors":  0,
+                        "consoleWarnings":  1,
+                        "consoleLogs":  29,
+                        "seeded":  true
+                    }
+}

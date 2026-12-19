@@ -32,7 +32,7 @@ namespace RaiseFarm
             if(bank[i]) Destroy(bank[i]);
             return bank[i]=Synthesize((Sound)i);
         }
-        static AudioClip Synthesize(Sound sound)
+        internal static AudioClip Synthesize(Sound sound)
         {
             const int rate=24000;
             float length=sound switch { Sound.Stream=>1.02f, Sound.Pull=>.43f, Sound.Scrape=>.41f, Sound.Hoe=>.31f, _=>.18f };

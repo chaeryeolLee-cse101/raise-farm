@@ -14,7 +14,7 @@ namespace RaiseFarm.Forest
         internal void NewEra()
         {
             if(Book.Era==0)Settle();
-            Chime();
+            watch.Emit(Chirp.Era);
         }
         internal void StartWatch()
         {
@@ -172,17 +172,15 @@ namespace RaiseFarm.Forest
                 case TaskId.Dig:
                     if(implement!=Implement.Hand)gathering.Soil(bed.transform.position,7);
                     FinishScratch();
-                    if(implement!=Implement.Hand){impulse=.28f;sound.Play(Sound.Hoe);}
+                    if(implement!=Implement.Hand){impulse=.28f;}
                     break;
-                case TaskId.Sow:
-                    sound.Play(Sound.Seeds);break;
                 case TaskId.Cover:
-                    gathering.Soil(bed.transform.position,6);sound.Play(Sound.Scrape);break;
+                    gathering.Soil(bed.transform.position,6);break;
                 case TaskId.Water:
                     if(!w.Irrigated)WaterLeft--;
-                    gathering.Pour(eye,Target);sound.Play(Sound.Stream);break;
+                    gathering.Pour(eye,Target);break;
                 case TaskId.Reap:
-                    sound.Play(Sound.Pull);gathering.Spill(Target,2,false);
+                    gathering.Spill(Target,2,false);
                     replantAt=Time.time+.46f;break;
             }
 

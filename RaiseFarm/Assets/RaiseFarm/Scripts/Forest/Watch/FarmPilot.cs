@@ -17,6 +17,7 @@ namespace RaiseFarm.Forest
         public int Attacks {get;private set;}
         public int Blocks {get;private set;}
         public int Frames {get;private set;}
+        public bool HoldBlock;
         public bool HoldEra,NoForge,StopAtVictory;
         public int GiftBranch=-1;
         public static FarmPilot Active {get;private set;}
@@ -63,6 +64,7 @@ namespace RaiseFarm.Forest
             keys=default;pointer=default;left=right=false;
             Frames++;
             if(Policy!=Role.Idle)Decide();
+            if(HoldBlock)right=true;
             if(left && !lastUse){Presses++;if(s.Dark)Attacks++;else FarmPresses++;}
             if(right && !lastBlock){Presses++;Blocks++;}
             lastUse=left;lastBlock=right;

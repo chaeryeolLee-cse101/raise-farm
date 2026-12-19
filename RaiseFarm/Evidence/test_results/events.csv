@@ -1,0 +1,22 @@
+event,clip,available_samples,playing_sample,volume,peak
+Theme,Farm 0 at noon,192000,1024,0.185,0.3945
+Dig,Hoe,7440,512,0.860,0.7334
+Seed,Seeds,4320,512,0.860,0.1361
+Cover,Scrape,9839,512,0.860,0.4027
+Water,Stream,24479,512,0.860,0.3474
+Harvest,Pull,10320,512,0.860,0.4819
+Chop,Grove 1,14720,677,0.860,0.8933
+Build,Joinery,9600,512,0.860,0.4345
+Era,Era,27100,1024,0.860,0.5412
+Warning,Warning,29000,512,0.860,0.3743
+Night,Distant horn,38400,512,0.860,0.2920
+Theme,Farm 1 at night,128000,341,0.185,0.3256
+Parry,Parry,13140,512,0.860,0.6450
+Block,Shield,8160,512,0.860,0.5233
+Hit,Thud,6239,512,0.860,0.5024
+Attack,Spear,7440,512,0.860,0.4985
+Defeat,Collapse,14640,512,0.860,0.4752
+Dodge,Spear,7440,512,0.860,0.4985
+Dawn,Dawn,23940,512,0.860,0.5211
+Theme,Farm 1 at noon,192000,341,0.185,0.3500
+Reward,Reward,20780,512,0.860,0.4877

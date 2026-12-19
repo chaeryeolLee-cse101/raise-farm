@@ -28,10 +28,7 @@ namespace RaiseFarm.Forest
         void InitDefence()
         {
             speaker=gameObject.AddComponent<AudioSource>();speaker.playOnAwake=false;
-            whoosh=Noise("Spear",.31f,102,.53f,-.24f);
-            hit=Noise("Impact",.19f,176,.41f,-.67f);
-            danger=Noise("Distant horn",1.6f,101,.026f,.07f);
-            volley=Noise("Crack",.29f,82,.7f,-.64f);
+            LoadCombatSounds();
             var ray=new GameObject("Short lived projectile trail");
             trail=ray.AddComponent<LineRenderer>();
             trail.positionCount=2;trail.startWidth=.013f;trail.endWidth=.004f;
@@ -69,7 +66,7 @@ namespace RaiseFarm.Forest
             Spawned=Resolved=TimedKills=0;EliminationSeconds=0;spawnAt=1.2f;damageAt=0;
             if(Calm)return;
             paths.Map(depot,J.Player.Body);
-            speaker.PlayOneShot(danger,.93f);
+            Emit(Chirp.Night,danger);
         }
         void EndRaid()
         {
@@ -191,7 +188,7 @@ namespace RaiseFarm.Forest
             enemy.hit=1;enemy.wind=0;enemy.delay=.27f;enemy.stagger=.19f;
             enemy.warning.SetActive(false);
             speaker.PlayOneShot(hit,.75f);Cross=1;
-            if(enemy.Dead){State.Defeat();KillRecord(enemy);}
+            if(enemy.Dead){State.Defeat();Emit(Chirp.Defeat);KillRecord(enemy);}
         }
         Raider Closest(float reach,bool ranged)
         {
@@ -229,7 +226,7 @@ namespace RaiseFarm.Forest
                 loaded=0;winding=false;
                 shotAt=Time.time+age.interval+(heavy?.17f:0);
                 strike=0;delivered=false;
-                speaker.PlayOneShot(gun?volley:whoosh,.66f);
+                Emit(Chirp.Attack,gun?volley:whoosh);
             }
             float t=Max(0,strike);
             float pull=SmoothStep(0,1,t/.3f)*(1-SmoothStep(0,1,(t-.3f)/.19f));

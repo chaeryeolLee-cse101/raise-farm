@@ -180,7 +180,7 @@ namespace RaiseFarm.Forest
                 }
             }
             ShowDefences();
-            State.Tick(dt);
+            State.Tick(dt);WarnAtDusk();
             if(!State.Dark && State.Due && !J.axe.Busy && !J.Reaching && !J.Player.Guided)
             {
                 if(J.axe.Grip.Held)J.axe.Grip.Release(false);
@@ -200,7 +200,7 @@ namespace RaiseFarm.Forest
                 Mode=savedMode==1 && J.Rules.Land<9?1:0;
                 Notice(lost?"새벽  ·  저장고에서 "+State.Loss+"알을 잃었다. 땅과 발전 점수는 그대로다.":
                     (rest?"평온한 아침":"방어 성공    "+down+"기 저지")+"    어제 수확 "+DayYield+"알",4);
-                DayYield=0;J.Chime();Repair();
+                DayYield=0;Emit(Chirp.Dawn);Repair();
                 CloseNight(lost);
             }
             Lighting(dt);
@@ -227,7 +227,7 @@ namespace RaiseFarm.Forest
             if(Theme && Theme.clip)Destroy(Theme.clip);
             Shader.SetGlobalVector(EpochSun,Vector4.zero);
             Shader.SetGlobalVector(Clock,Vector4.zero);Shader.SetGlobalVector(Hearth,Vector4.zero);
-            DisposeDefence();
+            DisposeCues();DisposeDefence();
         }
     }
 }

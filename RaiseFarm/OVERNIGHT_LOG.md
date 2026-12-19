@@ -17,8 +17,8 @@
 | 처음 하는 사람도 헤매지 않음 | 통과 | 7c56f77 LessonsFollowWorkOnlyThenRetire 등 5건 · Evidence/ui/sizes.csv와 14장, ending.png · welcome.json |
 | 안 죽고 잘 돈다 | 통과 | 90eaf27 EveryReferenceAndShaderSurvivesAllAges, ThirtyDaysBothWithAndWithoutTenReloads, WindowsReleaseRunsTwoMinutesAtFullHD · Evidence/build.md, Builds/Windows/RaiseFarm.exe · endurance.json |
 | 겉모습과 움직임 | 통과 | 0e4555b TravelMatchesPlantedFeetAtWalkFlankAndRun, NoBindPoseTurnSnapsOrMissingHitAndFall · Evidence/looks/inspection.md · motion.json |
-| 시대별 농장 풍경 | 하는 중 |  |
-| 소리 | 안 함 |  |
+| 시대별 농장 풍경 | 통과 | 4e05298 NineBlenderSetsAndNewClearingsEveryAge, PanoramasCoverAllSevenAges, Evidence/eras/yard.md · diff.md · yard.json |
+| 소리 | 하는 중 |  |
 | 균형 측정표 | 안 함 |  |
 | 도전 과제 20개 | 안 함 |  |
 | 통계 화면 | 안 함 |  |
@@ -51,3 +51,6 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 10:28 | 안정성 첫 검증 실패 | 30일 연속과 10회 재진입 각각 오류 0, 메모리 +4.68%, +0.59%. 숨긴 창에서 GPU 출력 없이 3,657 FPS로 잡히고 캡처 실패. 첫 측정은 폐기하고 게임 창을 실제로 띄워 재측정.
 10:33 | 안 죽고 잘 돈다 | 실제 창으로 120초, 전체 106.95 FPS, 하위 1% 50.81. 플레이 오류 0, 컴파일 경고 0, 빌드 생성 설정 6개 원복. 실행 전 장치 메시지 2개는 별도 검토, 음성 단자 없음. 오류로 집계하는 범위는 Unity의 Error·Exception·Assert와 120초 동안의 로그. | 56/56 90eaf27 | 다음은 겉모습과 움직임
 10:39 | 겉모습과 움직임 | 기존 모델의 보행 속도 오차 실전 최대 10.054%, 팔 벌림 0. 교체 막힘은 유지. 관절과 재질 사진 네 쌍은 사람 확인 대기. | 58/58 0e4555b | 다음은 시대별 농장 풍경
+10:46 | 시대별 농장 풍경 | Blender 63개, 시대마다 9종. 숲은 두고 작업장·먼 풍경 교체. 새 밭에 걸친 그루터기와 뜬 국자를 숨겼다. 18쌍 64.65~89.29%. 색감과 배치 선호는 사람 확인 대기. | 60/60 4e05298 | 다음은 소리
+10:51 | 소리 첫 검증 실패 | 60/61. 첫 낮 배경음 검사에서 재생 표시만 켜지고 재생 지점 0, DSP 시계 정지. 물리 출력 단자가 없어 Unity 오프라인 렌더러에서 실제 샘플을 읽는 방식으로 전환.
+10:52 | 소리 진단 | AudioRenderer로 PCM 최고 절댓값 0.0496을 얻었으나 정지 때 FMOD 출력 복귀 오류. Unity 오디오 구성값을 유지한 채 재초기화해 시계와 일반 재생 복구를 확인했다. 시계가 멎으면 1회만 복구하고 빈 클립을 다시 만든다.

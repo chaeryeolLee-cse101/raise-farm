@@ -97,9 +97,9 @@ namespace RaiseFarm.Forest
             c.life=1.37f;c.t.position=p;c.t.localScale=Vector3.one*size;
             c.t.gameObject.SetActive(true);c.speed=v;
         }
-        public void Hit(Vector3 p,Vector3 d,int count)
+        public void Hit(Vector3 p,Vector3 d,int count,FarmWatch watch=null)
         {
-            Play(1,.91f);
+            if(watch)watch.Emit(Chirp.Chop,clips[1]);else Play(1,.91f);
             for(int i=0;i<8+count*3;i++)
                 Throw(p,d*Random.Range(.31f,1.42f)+Random.insideUnitSphere*2.14f+Vector3.up*1.47f,Random.Range(.023f,.105f));
         }

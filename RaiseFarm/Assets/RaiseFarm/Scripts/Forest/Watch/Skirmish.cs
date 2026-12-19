@@ -38,7 +38,7 @@ namespace RaiseFarm.Forest
             list[side]=trap?(State.Has(13)?2:1):WallLife;
             if(!trap && State.Has(14) && list[(side+2)%4]==0)list[(side+2)%4]=WallLife;
             if(trap)SnaresPlaced++;else WallsPlaced++;
-            J.Chime();ShowDefences();return true;
+            Emit(Chirp.Build);ShowDefences();return true;
         }
         void Place(bool trap)
         {
@@ -67,7 +67,7 @@ namespace RaiseFarm.Forest
             if(!State.Dark || Time.time<dodgeAgain || J.Player.Guided)return false;
             shift=direction.normalized;
             dodgeLeft=.32f;dodgeAgain=Time.time+1.65f;CounterReady=State.Has(7);Dodges++;
-            speaker.PlayOneShot(whoosh,.72f);
+            Emit(Chirp.Dodge,whoosh);
             return true;
         }
         void Motion(float dt,Keyboard keys,bool active)
@@ -113,10 +113,11 @@ namespace RaiseFarm.Forest
             if(Blocking && front && Time.time-raised<.2f){
                 r.stagger=1.34f;r.open=2;r.wind=0;r.warning.SetActive(false);
                 if(State.Has(8))Hurt(r,Max(1,State.Damage/2));
-                Parries++;Cross=1;Feedback(false);Notice("받아치기  ·  지금 공격하세요",1.1f);
+                Parries++;Emit(Chirp.Parry);Cross=1;Feedback(false);Notice("받아치기  ·  지금 공격하세요",1.1f);
                 return;
             }
             bool covered=Blocking && front;
+            Emit(covered?Chirp.Block:Chirp.Hit);
             State.TakeHit(covered?2:damage,false);
             shove=Vector3.ProjectOnPlane(transform.position-r.transform.position,Vector3.up).normalized*(covered?.89f:3.26f);
             HitFlash=covered?.22f:1;Feedback(true);

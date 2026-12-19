@@ -159,7 +159,7 @@ namespace RaiseFarm.Forest
                 lastProgress=Time.time;
                 shake=.024f+load*.014f;
                 impact=Time.time;
-                fx.Hit(tree.Hinge+Direction*.328f,Direction,State.Cuts);
+                fx.Hit(tree.Hinge+Direction*.328f,Direction,State.Cuts,journey?journey.watch:null);
                 if(State.Fell)
                 {
                     tree.arrow.gameObject.SetActive(false);

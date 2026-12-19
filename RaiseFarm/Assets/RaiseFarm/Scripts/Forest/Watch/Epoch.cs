@@ -62,7 +62,7 @@ namespace RaiseFarm.Forest
         void PlayMotif()
         {
             int id=State.AgeIndex*2+(State.Dark?1:0);
-            if(motif==id && Theme && Theme.clip && Theme.clip.loadState==AudioDataLoadState.Loaded)return;
+            if(motif==id && Theme && Theme.clip && Theme.clip.samples>0 && Theme.clip.loadState==AudioDataLoadState.Loaded)return;
             if(!Theme){
                 Theme=gameObject.AddComponent<AudioSource>();Theme.loop=true;Theme.playOnAwake=false;
                 Theme.spatialBlend=0;
