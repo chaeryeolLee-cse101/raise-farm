@@ -128,8 +128,8 @@ namespace RaiseFarm.Forest
                 m.Tube(pos,pos+Up(.0106f),.051f,.052f,Tone(0xb99460),14);
                 for(int side=-1;side<=1;side+=2)
                 {
-                    Vector3 Band(float t)=>new(-.033f+.079f*Cos(t),.463f+.112f*Sin(t),.006f+(k-3.5f)*.012f+.032f*Sin(t)*side);
-                    for(int j=0;j<20;j++) m.Tube(Band(j*PI/10),Band((j+1)*PI/10),.0071f,.0071f,Tone(side==1?0xa88254:0x96744c,.09f),5);
+                    Vector3 Band(float t)=>new(-.033f+.057f*Cos(t),.462f+.078f*Sin(t),.009f+(k-3.5f)*.0105f+.021f*Sin(t)*side);
+                    for(int j=0;j<20;j++) m.Tube(Band(j*PI/10),Band((j+1)*PI/10),.0059f,.0059f,Tone(side==1?0xac8758:0x87613e,.09f),7,false);
                 }
             }
             return m;

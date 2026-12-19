@@ -14,7 +14,7 @@ namespace RaiseFarm.Forest
         Image prompt,dot,goal,progress,sign;
         Font font; Sprite rounded; Transform root;
         static readonly Color Milk=Ink(0xfff3d8), Amber=Ink(0xffce79);
-        static readonly Color Fern=new(.046f,.076f,.064f,.84f);
+        static readonly Color Fern=new(.026f,.040f,.035f,.56f);
         void Start()
         {
             game=GetComponent<AxeLesson>();path=GetComponent<Journey>();
@@ -31,24 +31,24 @@ namespace RaiseFarm.Forest
             disk.Apply();
             rounded=Sprite.Create(disk,new(0,0,64,64),new(.5f,.5f),100,0,SpriteMeshType.FullRect,new(31,31,31,31));
 
-            var box=Plate("Plan",root,new(307,-74),new(530,72),Fern);
+            var box=Plate("Plan",root,new(265,-59),new(452,59),Fern);
             Anchor(box,0,1);
-            task=Caption(box.transform,new(0,6),new(510,44),Milk,25);
-            progress=Plate("Cuts",box.transform,new(-207,-22),new(1,4),Amber);
+            task=Caption(box.transform,new(0,4),new(452,44),Milk,23);
+            progress=Plate("Cuts",box.transform,new(-190,-20),new(1,4),Amber);
             progress.rectTransform.pivot=new(0,.5f);
             var panel=Plate("Before and after",root,new(0,-77),new(632,58),Fern);
             Anchor(panel,.5f,1);comparison=Caption(panel.transform,Vector2.zero,new(620,58),Amber,25);
             var supplies=Plate("Materials",root,new(0,-77),new(581,50),Fern);
             Anchor(supplies,.5f,1);recipe=Caption(supplies.transform,Vector2.zero,new(570,49),Milk,23);
-            var acres=Plate("Clearing",root,new(-235,-74),new(410,62),Fern);
+            var acres=Plate("Clearing",root,new(-212,-59),new(361,54),Fern);
             Anchor(acres,1,1);
-            land=Caption(acres.transform,new(0,1),new(399,52),Amber,26);
+            land=Caption(acres.transform,new(0,1),new(364,52),Amber,23);
             border=Plate("Aim border",root,Vector2.zero,new(13,13),Fern);
             dot=Plate("Aim",root,Vector2.zero,new(8,8),Milk);
-            prompt=Plate("Action",root,new(0,110),new(380,62),Fern);
+            prompt=Plate("Action",root,new(0,79),new(380,55),Fern);
             Anchor(prompt,.5f,0);
-            hint=Caption(prompt.transform,new(0,1),new(1010,57),Milk,27);
-            sign=Plate("Fall bearing",root,new(0,181),new(766,51),Fern);
+            hint=Caption(prompt.transform,new(0,1),new(1010,55),Milk,24);
+            sign=Plate("Fall bearing",root,new(0,142),new(766,51),Fern);
             Anchor(sign,.5f,0);
             direction=Caption(sign.transform,Vector2.zero,new(760,50),Amber,23);
             goal=Plate("Objective",root,Vector2.zero,new(34,34),Fern);
@@ -76,6 +76,9 @@ namespace RaiseFarm.Forest
         {
             var text=Element<Text>("Caption",parent,offset,size);
             text.font=font; text.fontSize=pt; text.color=color;
+            var shadow=text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor=new Color(0,0,0,.83f);
+            shadow.effectDistance=new Vector2(1.3f,-1.65f);
             text.alignment=TextAnchor.MiddleCenter;
             return text;
         }
@@ -91,7 +94,8 @@ namespace RaiseFarm.Forest
             comparison.text=j.Comparison;
             comparison.transform.parent.gameObject.SetActive(j.Ending || j.Task==TaskId.Reveal);
             border.gameObject.SetActive(!j.Ending);
-            dot.gameObject.SetActive(!j.Ending);
+            bool focused=j.contactWeight>.04f;
+            dot.gameObject.SetActive(!j.Ending && !focused);
             recipe.text=j.Recipe;recipe.transform.parent.gameObject.SetActive(recipe.text.Length>0);
             string detail=j.ThoughtNow;
             if(j.Detailed && !j.Ending && detail.Length==0)detail="사용 중  "+j.plan.tools[(int)j.Equipped]+"     휠  도구 변경     F1  안내 켜기 / 끄기";
@@ -103,19 +107,20 @@ namespace RaiseFarm.Forest
                 detail=dir.z<-.7f?"↓  내 쪽으로 넘어져요":dir.z>.7f?"↑  앞쪽으로 넘어져요":
                     dir.x<0?"←  왼쪽으로 넘어져요":"→  오른쪽으로 넘어져요";
             }
-            if(j.Ending)info="";
+            if(j.Ending || focused)info="";
+            if(focused)detail="";
             if(j.Refill)detail="물이 비었어요. 개울에서 다시 떠 오세요.";
             sign.gameObject.SetActive(detail.Length>0);
             direction.text=detail;
             sign.rectTransform.sizeDelta=new(direction.preferredWidth+62,53);
-            if(hint.text!=info){hint.text=info;prompt.rectTransform.sizeDelta=new(hint.preferredWidth+61,62);}
+            if(hint.text!=info){hint.text=info;prompt.rectTransform.sizeDelta=new(hint.preferredWidth+51,56);}
             prompt.gameObject.SetActive(info.Length!=0);
             land.text=j.Status;
             task.text=j.Objective+(j.Goal.amount>1?$"     {j.Done} / {j.Goal.amount}":"");
             float p=j.Chopping?game.State.Cuts/(float)game.tool.cuts:j.Progress;
-            progress.rectTransform.sizeDelta=new(414f*p,5);
+            progress.rectTransform.sizeDelta=new(380f*p,3);
             dot.color=j.Facing&&j.Near?Amber:Milk;
-            bool show=strong && j.RevealDirection && !j.Ending && !(j.Chopping && game.State.Fell);
+            bool show=strong && !focused && !(j.Near && j.Facing && j.Progress>0) && j.RevealDirection && !j.Ending && !(j.Chopping && game.State.Fell);
             goal.gameObject.SetActive(show);
             if(!show)return;
             var cam=game.Player.Eye;

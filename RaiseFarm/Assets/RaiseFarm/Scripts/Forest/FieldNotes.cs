@@ -95,24 +95,65 @@ namespace RaiseFarm.Forest
             reachTime=0;
             work=Progress=0;
         }
+        Vector3 gripPoint;
         void AnimateReach(float dt)
         {
             reachTime+=dt;
+            bool waiting=reaching.prop.gameObject.activeSelf;
             var point=Player.Eye.transform.InverseTransformPoint(reaching.Center);
-            if(reachTime>.42f || point.z<.2f || point.magnitude>2.95f ||
-                point.normalized.z<.84f || axe.Grip.Held)
+            if(reachTime>.52f || (waiting && (point.z<.2f || point.magnitude>2.95f ||
+                point.normalized.z<.84f || axe.Grip.Held)))
             {
                 reaching=null;
                 return;
             }
-            float u=Mathf.SmoothStep(0,1,1-Mathf.Abs(1-reachTime/.21f));
-            var turn=Quaternion.Slerp(Quaternion.Euler(15,-25,32),Quaternion.Euler(-18,-30,9),u);
-            var at=point*(.56f/point.z)-turn*new Vector3(0,.026f,.126f);
+            if(waiting)gripPoint=point*(.53f/point.z);
+            bool slender=reaching.kind is Supply.Haft or Supply.Branch or Supply.Reeds or Supply.Hemp;
+            float extend=Mathf.SmoothStep(0,1,reachTime/.218f);
+            float retract=Mathf.SmoothStep(0,1,(reachTime-.253f)/.267f);
+            float grasp=Mathf.SmoothStep(0,1,(reachTime-.165f)/.109f);
+            float release=Mathf.SmoothStep(0,1,(reachTime-.408f)/.112f);
+            float u=extend-retract;
+            RestPose(out var rest,out var idle);
+            var turn=Quaternion.Slerp(idle,Quaternion.Euler(-6-6*retract,slender?-20:-29,
+                (slender?23:29)-9*grasp),u);
+            var tip=new Vector3(-.032f,-.052f,.117f);
+            var at=gripPoint-turn*tip;
+            float arc=.066f*Mathf.Sin(Mathf.PI*retract)+.02f*Mathf.Sin(Mathf.PI*extend);
             hand.gameObject.SetActive(true);
             secondHand.gameObject.SetActive(false);
             water.gameObject.SetActive(false);
-            hand.SetLocalPositionAndRotation(Vector3.Lerp(new Vector3(.13f,-.14f,.28f),at,u),turn);
-            if(reachTime>=.21f && reaching.prop.gameObject.activeSelf)Receive(reaching);
+            hand.SetLocalPositionAndRotation(Vector3.Lerp(rest,at,u)+new Vector3(-.36f*arc,arc,0),turn);
+            float flex=.32f*(1-u)+(grasp-release)*(slender?.81f:.57f);
+            palmCurl=flex;
+            if(!liveHands && rightFingers)
+            {
+                rightFingers.SetBlendShapeWeight(1,0);
+                rightFingers.SetBlendShapeWeight(0,flex*100);
+            }
+            if(reachTime>=.21f && waiting)Receive(reaching);
+            if(!liveHands)CarrySample(hand.TransformPoint(tip-new Vector3(0,.008f,.033f)));
+        }
+
+        // A short view-model pass carries the material with the fingers. The scene object
+        // and all of its colliders stay put, and the inventory event occurs only once.
+        internal void CarrySample(Vector3 pinch)
+        {
+            if(reaching==null || reaching.prop.gameObject.activeSelf)return;
+            float release=Mathf.SmoothStep(0,1,(reachTime-.409f)/.111f);
+            if(release>=1)return;
+            var model=reaching.prop.GetComponent<MeshFilter>();
+            if(!model || !model.sharedMesh || !model.TryGetComponent(out MeshRenderer source))return;
+            var mesh=model.sharedMesh;
+            var eye=Player.Eye;
+            bool loop=reaching.kind==Supply.Vine;
+            var orientation=hand.rotation*(loop?Quaternion.Euler(62,16,-14):Quaternion.Euler(0,24,0));
+            var scale=reaching.prop.lossyScale*((loop?.34f:.26f)*(1-release));
+            var anchor=mesh.bounds.center;
+            if(loop)anchor.z-=mesh.bounds.extents.z*.64f;
+            var position=pinch-orientation*Vector3.Scale(anchor,scale);
+            Graphics.DrawMesh(mesh,Matrix4x4.TRS(position,orientation,scale),source.sharedMaterial,
+                hand.gameObject.layer,eye,0,null,UnityEngine.Rendering.ShadowCastingMode.Off,false);
         }
         void Receive(MaterialSite site)
         {
@@ -207,6 +248,7 @@ namespace RaiseFarm.Forest
         }
         void OnDisable()
         {
+            EndEarthwork();
             if(BookOpen)ToggleBook();
         }
     }

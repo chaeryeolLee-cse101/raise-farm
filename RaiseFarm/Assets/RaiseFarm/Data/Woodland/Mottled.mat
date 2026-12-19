@@ -23,8 +23,24 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _Albedo:
+        m_Texture: {fileID: 2800000, guid: 733d32fba460f66498e43a6852bd737b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Footprint:
+        m_Texture: {fileID: 2800000, guid: b9794e38420d62c41ae4a24a974be5cf, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Grain:
         m_Texture: {fileID: 2800000, guid: e154930da5ba5e743b61a0de158b0b63, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Relief:
+        m_Texture: {fileID: 2800000, guid: f1c9610f72b035d42ba5eaa9f999b45f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Tangent:
+        m_Texture: {fileID: 2800000, guid: 11793f504684b9d469fc1868f3db7b75, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []

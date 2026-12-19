@@ -26,8 +26,10 @@ namespace RaiseFarm.Forest
             voice.playOnAwake=false;
             var group=new GameObject("Forest movement").transform;
             var chip=new Forms();
-            chip.Box(Vector3.zero,new(1,.18f,.44f),Ink(0xe4ae68));
+            chip.Tube(new(-.46f,0,0),new(.48f,.06f,0),.154f,.041f,Ink(0xc9955c),4);
+            chip.Tri(new(-.42f,-.04f,-.116f),new(-.36f,.09f,.112f),new(.4f,.12f,.21f),Ink(0xc39861));
             var first=chip.Build("Splinter",group,wood);
+            first.GetComponent<MeshRenderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             first.SetActive(false);
             for(int i=0;i<chips.Length;i++)
                 chips[i].t=(i==0?first:Object.Instantiate(first,group)).transform;

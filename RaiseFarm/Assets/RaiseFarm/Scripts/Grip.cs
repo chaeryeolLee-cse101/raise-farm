@@ -82,8 +82,9 @@ namespace RaiseFarm
             if(!Held) return;
             var body=Held.Body;
             var origin=eye.position;
-            var dir=(eye.forward-eye.up*.19f).normalized;
-            float reach=1.48f;
+            bool wood=walker.TrailGait && (Held.Type==Kind.Log || Held.Type==Kind.Branch);
+            var dir=(eye.forward-eye.up*(wood?.317f:.19f)).normalized;
+            float reach=wood?(Held.Type==Kind.Log?1.04f:.84f):1.48f;
             if(Physics.SphereCast(origin,Held.Radius,dir,out var hit,reach,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
                 reach=Mathf.Max(.05f,hit.distance-.03f);
             var goal=origin+dir*reach;
@@ -96,7 +97,17 @@ namespace RaiseFarm
             // Keep contact solving in PhysX. Never snap the body through a corner.
             float response=19/(1+body.mass*.075f);
             body.linearVelocity=Vector3.ClampMagnitude(delta*response,10);
-            body.angularVelocity*=.65f;
+            if(wood)
+            {
+                // Guide the long axis across the body without teleporting timber
+                // or overriding contact impulses at walls and tree trunks.
+                var current=body.rotation*Vector3.up;
+                var across=(eye.right+eye.forward*.095f+eye.up*.043f).normalized;
+                if(Vector3.Dot(current,across)<0)across=-across;
+                var aim=Vector3.Cross(current,across)*8.4f;
+                body.angularVelocity=Vector3.MoveTowards(body.angularVelocity,aim,32*Time.fixedDeltaTime);
+            }
+            else body.angularVelocity*=.65f;
         }
     }
 }

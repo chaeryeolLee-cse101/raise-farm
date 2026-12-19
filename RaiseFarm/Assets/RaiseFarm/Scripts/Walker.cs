@@ -18,6 +18,14 @@ namespace RaiseFarm
         }
         public float Pace {get; private set;}
         public float Phase {get; private set;}
+        // Opt in from the forest. Other scenes keep their authored movement.
+        public bool TrailGait {get;set;}
+        public Vector3 Sway {get;private set;}
+        public Quaternion Wrist {get;private set;}=Quaternion.identity;
+        Vector2 lookLag;
+        float push,settle,brake,sideLoad,airLoad;
+        Vector3 previousStep;
+        public float Running {get;private set;}
         Vector3 velocity;
         float pitch=13, vertical, grace, buffered, dip, stride;
         const float EyeHeight=1.56f;
@@ -60,12 +68,13 @@ namespace RaiseFarm
             if(kb.bKey.wasPressedThisFrame) Bob=!Bob;
             Vector2 input=new((kb.dKey.isPressed?1:0)-(kb.aKey.isPressed?1:0),
                               (kb.wKey.isPressed?1:0)-(kb.sKey.isPressed?1:0));
-            if(Guided) {velocity=Vector3.zero;return;}
+            if(Guided) {velocity=Vector3.zero;lookLag=Vector2.zero;return;}
             if(Active) Look(mouse.delta.ReadValue()*.093f);
             Step(Active?input:Vector2.zero,kb.leftShiftKey.isPressed,Active&&kb.spaceKey.wasPressedThisFrame,Min(Time.deltaTime,.05f));
         }
         public void Look(Vector2 delta)
         {
+            if(TrailGait)lookLag=Vector2.ClampMagnitude(lookLag+delta,14);
             transform.Rotate(0,delta.x,0);
             pitch=Clamp(pitch-delta.y,-83,85);
             Eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
@@ -75,7 +84,15 @@ namespace RaiseFarm
             if(dt<=0) return;
             var wish=transform.TransformDirection(Vector3.ClampMagnitude(new(axes.x,0,axes.y),1));
             bool ground=Body.isGrounded;
-            velocity=Vector3.MoveTowards(velocity,wish*(run?6.1f:3.65f),dt*(ground?(axes==Vector2.zero?27:21):8));
+            float accel=axes==Vector2.zero?27:21;
+            float before=velocity.magnitude;
+            if(TrailGait && ground)
+            {
+                // Ease into full stride and brake firmly before the final short glide.
+                accel=axes==Vector2.zero?Lerp(17,37,before/5.6f):Lerp(23,15,before/6.1f);
+                if(Vector3.Dot(velocity,wish)<0)accel=33;
+            }
+            velocity=Vector3.MoveTowards(velocity,wish*(run?6.1f:3.65f),dt*(ground?accel:8));
             grace=ground?.1f:grace-dt;
             buffered=jump?.12f:buffered-dt;
             if(ground && vertical<=0) vertical=-6.4f;
@@ -93,6 +110,42 @@ namespace RaiseFarm
             }
             float distance=Vector3.ProjectOnPlane(transform.position-from,Vector3.up).magnitude;
             Pace=MoveTowards(Pace,Body.isGrounded?Clamp01(distance/dt/5):0,dt*6);
+            if(TrailGait)
+            {
+                float speed=distance/dt;
+                var actual=Vector3.ProjectOnPlane(transform.position-from,Vector3.up)/dt;
+                // Measured foot travel prevents a stride while pushing against a trunk.
+                var local=transform.InverseTransformDirection(actual);
+                var changeLocal=transform.InverseTransformDirection(actual-previousStep)/dt;
+                previousStep=actual;
+                float change=changeLocal.z;
+                sideLoad=Lerp(sideLoad,Clamp(changeLocal.x/23,-1,1),1-Exp(-13*dt));
+                airLoad=Lerp(airLoad,Body.isGrounded?0:Clamp(vertical/6.55f,-1,1),1-Exp(-10*dt));
+                Running=Lerp(Running,SmoothStep(0,1,InverseLerp(3.8f,6,speed)),1-Exp(-8*dt));
+                push=Lerp(push,Clamp(change/27,-1,1),1-Exp(-15*dt));
+                if(!ground && Body.isGrounded)settle=1;
+                brake=Lerp(brake,push,1-Exp(-9*dt));
+                settle*=Exp(-12*dt);
+                Phase+=Body.isGrounded?distance*Lerp(2.04f,1.68f,speed/6.1f):0;
+                stride=Lerp(stride,Bob?Pace:0,1-Exp(-dt*13));
+                dip*=Exp(-13*dt);
+                float beat=Sin(Phase),step=Sin(2*Phase-.42f);
+                float breath=Sin(Time.time*1.79f)*(1-stride);
+                lookLag*=Exp(-14*dt);
+                float lean=Clamp(local.x/6.1f,-1,1);
+                // The forearm follows the shoulder a little late. One arm cycle per two steps.
+                float pump=Sin(Phase-.67f)*stride;
+                float rise=(step+.21f*Sin(4*Phase+.52f))*stride;
+                Sway=new Vector3(.016f*beat*stride-.014f*lean-.018f*sideLoad-.00155f*lookLag.x,
+                    .011f*rise+.0023f*breath-.009f*push-.037f*settle-.0014f*lookLag.y-.029f*airLoad,
+                    .030f*pump-.021f*brake-.012f*push);
+                Wrist=Quaternion.Euler(4*push+3*rise+.81f*breath+.31f*lookLag.y+4*airLoad,
+                    3.7f*pump-.41f*lookLag.x-3*sideLoad,-6*lean+3.1f*Cos(Phase)*stride-.68f*breath-4*brake);
+                Eye.transform.localPosition=new(.011f*beat*stride,EyeHeight+dip+.011f*rise+
+                    (Bob?.0014f*breath:0),.004f*rise);
+                Eye.fieldOfView=Lerp(Eye.fieldOfView,65+3*Running,1-Exp(-9*dt));
+                return;
+            }
             Phase+=Body.isGrounded?distance*3.48f:0;
             stride=MoveTowards(stride,Bob?Pace:0,dt*5);
             dip*=Exp(-15*dt);

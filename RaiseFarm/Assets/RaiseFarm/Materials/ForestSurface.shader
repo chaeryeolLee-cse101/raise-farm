@@ -3,6 +3,10 @@ Shader "RaiseFarm/Woodland"
  Properties
  {
     _Grain("Surface",2D)="white"{}
+    _Relief("Slope and cavity",2D)="gray"{}
+    _Footprint("Root shade",2D)="white"{}
+    _Albedo("Field colour",2D)="white"{}
+    _Tangent("Field normal GL",2D)="bump"{}
     _Kind("Surface family",Float)=0
     _Wind("Breeze",Float)=0
  }
@@ -17,14 +21,20 @@ Shader "RaiseFarm/Woodland"
         #pragma fragment frag
         #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
         #pragma multi_compile_instancing
+        #pragma shader_feature_local _LEAF_SPRAYS
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_Grain); SAMPLER(sampler_Grain);
+        TEXTURE2D(_Relief); SAMPLER(sampler_Relief);
+        TEXTURE2D(_Footprint); SAMPLER(sampler_Footprint);
+        TEXTURE2D(_Albedo); SAMPLER(sampler_Albedo);
+        TEXTURE2D(_Tangent); SAMPLER(sampler_Tangent);
         CBUFFER_START(UnityPerMaterial)
         float _Kind, _Wind;
         CBUFFER_END
         float4 _ForestGap;
         float _ClearedLand;
         float4 _GuideAt;
+        float4 _Furrow, _FingerStroke;
         float4 _NewLoam;
         struct In { float3 p:POSITION; float3 n:NORMAL; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         struct Out {float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 obj:TEXCOORD1;half3 n:TEXCOORD2;half3 col:COLOR;};
@@ -34,6 +44,33 @@ Shader "RaiseFarm/Woodland"
             Out o;
             o.w=TransformObjectToWorld(i.p);
             o.obj=i.p;
+            // Keep the grain continuous across the stump, rotatable notch and hinged trunk.
+            if(_Kind==2)
+            {
+                float3 axis=TransformObjectToWorldDir(i.p,false);
+                float3 pivot=TransformObjectToWorld(float3(0,0,0));
+                // Sink the outer root tips at the wet edge, leaving the pivot and trunk intact.
+                float bank=4.08+sin(o.w.z*.68)*.58+sin(o.w.z*.35)*.53;
+                if(pivot.x>2.4 && abs(o.w.x-bank)<1.18)
+                    o.w.y-=.29*(1-smoothstep(.03,.29,o.w.y))*smoothstep(.39,.83,length(i.p.xz));
+                if(abs(pivot.y-.65)<.015) o.obj.y+=.65;
+                else if(abs(pivot.y)<.015) o.obj.xz=axis.xz;
+            }
+            if(_Kind==7 || _Kind==8)
+            {
+                // The second and third rows are opened one tree at a time.
+                float x=o.w.x;
+                float3 cell=float3(clamp(round(x/1.5),-1,1)*1.5,-1.64,0);
+                float column=clamp(round(x/1.64),-1,1);
+                if(o.w.z>-.99)
+                {
+                    cell.xy=float2(column*1.64,o.w.z<.885?-.35:2.12);
+                    cell.z=o.w.z<.885?(column==0?1:column<0?2:3):column+5;
+                }
+                float clear=smoothstep(.49,.77,length(o.w.xz-cell.xy));
+                if(_ClearedLand*6+.05>=cell.z)o.w.y-=(1-clear)*.67;
+                if(_Kind==8)o.w.y*=.79;
+            }
             if(_Kind==6 && abs(o.w.x+3.39)<.55 && abs(o.w.z+1.23)<.55)
             {
                 o.w.x+=.089*sin(_Time.y*12+o.w.y*6)*i.p.y;
@@ -43,13 +80,50 @@ Shader "RaiseFarm/Woodland"
             o.pos=TransformWorldToHClip(o.w);
             o.n=TransformObjectToWorldNormal(i.n);
             o.col=SRGBToLinear(i.c.rgb);
+            #if defined(_LEAF_SPRAYS)
+            // Crown layers overlap heavily when a tree falls. Shade each leaflet
+            // corner once, reserving only the cutout and veins for each pixel.
+            float3 eye=o.w-_WorldSpaceCameraPos, sun=_MainLightPosition.xyz;
+            float2 spot=o.w.xz-o.w.y*sun.xz/max(.35,sun.y);
+            half gate=SAMPLE_TEXTURE2D_LOD(_Grain,sampler_Grain,spot*.124,2).r;
+            half pool=1-smoothstep(.4,9,length(o.w.xz+float2(1.5,2)));
+            half gap=_ForestGap.w*(1-smoothstep(.62,3.7,length(o.w.xz-_ForestGap.xz)));
+            gap=max(gap,_ClearedLand*(1-smoothstep(1.9,6.5,length(o.w.xz-float2(0,1.25))))*.73);
+            half sunlit=max((.04+1.13*smoothstep(.39,.66,gate))*(.43+.57*pool),gap*.78);
+            half warm=saturate(dot(normalize(eye),sun));
+            half through=.28+.64*abs(dot(o.n,sun))+.51*warm*warm;
+            half3 sky=half3(.198,.263,.296)*(.81+.38*pool);
+            half3 bounce=half3(2.34,2.08,1.52)*through*.76*(sunlit+.32*gap);
+            half mist=1-exp(-.0037*pow(max(0,length(eye)-3.3),1.76));
+            o.col*=half3(1.05,1.04,.88)*(sky+bounce)*(1-mist);
+            o.n=lerp(half3(.122,.17,.19),half3(.48,.435,.351),warm*.82)*mist*1.3;
+            #endif
             return o;
         }
         half4 tex(float2 st){return SAMPLE_TEXTURE2D(_Grain,sampler_Grain,st);}
+        // The bed, split trunk and rounded rocks have no authored UVs.
+        // Differentiate the projection to orient the normal, also on falling pieces.
+        half3 field(float2 uv, float3 w, inout float3 n)
+        {
+            float3 dx=ddx(w), dy=ddy(w);
+            float2 tx=ddx(uv),ty=ddy(uv);
+            float3 a=cross(dy,n), b=cross(n,dx);
+            float3 t=a*tx.x+b*ty.x, v=a*tx.y+b*ty.y;
+            float scale=rsqrt(max(dot(t,t),max(dot(v,v),1e-15)))*sign(dot(dx,a));
+            half3 relief=SAMPLE_TEXTURE2D(_Tangent,sampler_Tangent,uv).xyz*2-1;
+            n=normalize(n*max(.48,relief.z)+scale*(t*relief.x+v*relief.y)*1.34);
+            return SAMPLE_TEXTURE2D(_Albedo,sampler_Albedo,uv).rgb;
+        }
         half4 frag(Out i,FRONT_FACE_TYPE front:FRONT_FACE_SEMANTIC):SV_Target
         {
             float3 w=i.w;
-            if(_ClearedLand>1.5 && w.z>7.02 && abs(w.x)<w.z+6 && (_Kind==1 || _Kind==3 || _Kind==4))discard;
+            if(_ClearedLand>1.5 && w.z>7.02 && abs(w.x)<w.z+6 && (_Kind==1 || _Kind==3 || _Kind==4 || _Kind==7 || _Kind==8 || _Kind==10))discard;
+            #if defined(_LEAF_SPRAYS)
+            float2 spray=i.obj.xz*1.9+i.obj.y*float2(.71,.83);
+            half veins=tex(spray).r*.69+tex(spray*2.14).g*.31;
+            clip(veins-.426);
+            return half4(i.col*(.42+1.81*veins*veins)+i.n,1);
+            #else
             float3 n=normalize(i.n)*IS_FRONT_VFACE(front,1,-1);
             float2 uv=i.obj.xz+i.obj.y*float2(.47,.81);
             float3 view=_WorldSpaceCameraPos-w;
@@ -58,76 +132,213 @@ Shader "RaiseFarm/Woodland"
             half3 base=i.col;
             float2 floorUV=w.xz-w.y*lightDir.xz/max(.35,lightDir.y);
             half leaves=tex(floorUV*.124).r*.82+tex(floorUV*.037).g*.18;
-            half lace=smoothstep(.45,.72,leaves);
+            half lace=smoothstep(.408,.63,leaves+.18*(tex(floorUV*.51).r-.5));
             half noise=tex(uv*.37).r;
             half ao=1;
             half diffuse=saturate(dot(n,lightDir));
-            if(_Kind==1) // moist soil and moss
+            half cavity=1;
+            half sheen=0;
+            if(_Kind==1 || _Kind==4)
             {
-                half4 g=tex(uv*.116);
-                half4 fine=tex(uv*1.26);
-                half moss=smoothstep(.48,.68,g.r*.78+.22*noise+.12*(fine.g-.5));
-                base=lerp(base,half3(.106,.151,.049),moss);
-                base*=.35+1.25*fine.r+.56*(fine.b-.5);
-                diffuse*=.75+.54*noise;
-                ao=.65+.61*g.g;
+                float2 ground=_Kind==1?w.xz:uv*1.4;
+                half3 dirt=SAMPLE_TEXTURE2D(_Relief,sampler_Relief,ground*.54).rgb;
+                half3 detail=SAMPLE_TEXTURE2D(_Relief,sampler_Relief,ground*1.68).rgb;
+                half2 granules=(dirt.rg-.5)*.68+(detail.rg-.5)*.32;
+                float2 mapUV=_Kind==1 ? w.xz*.426 + .036*tex(w.xz*.22).rg :
+                    (w.xz + float2(.59,.88)*w.y)*.83;
+                half3 pigment=field(mapUV,w,n);
+                half hummock=tex(ground*.18).r;
+                half damp=smoothstep(.31,.66,noise*.7+hummock*.3);
+                half moss=smoothstep(.48,.74,hummock*.6+noise*.4+.2*(detail.b-.52)+.18*(dirt.b-.5));
+                half shadeRoot=SAMPLE_TEXTURE2D(_Footprint,sampler_Footprint,w.xz/32+.5).r;
+                if(_Kind==1)
+                {
+                    half bare=smoothstep(.22,.56,hummock+.21*(dirt.b-.5));
+                    half3 loam=lerp(base*half3(.86,.69,.53),pigment*half3(.84,.76,.74),.23+.75*bare);
+                    base=lerp(loam,loam*half3(.38,1.08,.36)+half3(.019,.044,.004),moss*.86);
+                    base*=.46+.71*damp;
+                    ao=(.74+.35*hummock)*lerp(.24,1,shadeRoot);
+                    sheen=.052*(1-damp);
+                }
+                else
+                {
+                    base=pigment*lerp(half3(.51,.57,.61),half3(.81,.98,.65),saturate(moss+n.y*.33));
+                    ao=.51+.46*saturate(n.y+.21);
+                    sheen=.033;
+                }
+                n=normalize(n+float3(granules.x,0,granules.y));
+                diffuse=saturate(dot(n,lightDir));
+                cavity=clamp(.32+1.24*dirt.b+.57*(detail.b-.52),.31,1.5);
+                base*=.77+.48*noise;
             }
-            else if(_Kind==2) // longitudinal bark fissures
+            else if(_Kind==2)
             {
-                float2 coord=float2(atan2(i.obj.z,i.obj.x)*2.86,w.y*.76);
-                coord.x+=.095*tex(w.xy*.31).g+.043*tex(w.zy*.39).r;
-                half4 grain=tex(coord);
-                half ridge=smoothstep(.24,.61,grain.r)*(.83+.37*tex(coord*4.26).g);
-                half lichen=smoothstep(.59,.79,noise+.2*(grain.b-.5)+.19*saturate(1-w.y));
-                base=lerp(base,half3(.102,.142,.051),lichen);
-                base*=(.34+ridge*.94+grain.b*.42)*(.58+noise*.8);
-                ao=.47+.53*saturate(w.y*1.2);
+                float2 radial=i.obj.xz;
+                float yaw=atan2(radial.y,radial.x)*.15915494;
+                float2 coord=float2(yaw*2,i.obj.y*.63);
+                // Mirror the second repeat at the wrap to keep derivatives bounded.
+                coord.x=abs(coord.x);
+                coord.x+=.037*tex(i.obj.xy*.51).g+.021*tex(i.obj.zy*.89).r;
+                half3 bark=SAMPLE_TEXTURE2D(_Relief,sampler_Relief,coord).rgb;
+                half3 vein=SAMPLE_TEXTURE2D(_Relief,sampler_Relief,coord*2.0).rgb;
+                float2 grainUV=float2(yaw*2,i.obj.y*.565)+.015*tex(coord*.71).rg;
+                half3 timber=field(grainUV,w,n);
+                half2 slope=(bark.rg-.5)*.57+(vein.rg-.5)*.26;
+                n=normalize(n+float3(-n.z*slope.x,slope.y,n.x*slope.x));
+                diffuse=saturate(dot(n,lightDir));
+                half foot=1-smoothstep(.12,.84,w.y);
+                noise=tex(i.obj.xz*.64+i.obj.y*float2(.31,.47)).r*.7+tex(coord*.21).r*.3;
+                half lichen=smoothstep(.54,.695,noise+.36*(vein.b-.5)+.18*(bark.b-.5)+.18*foot);
+                base=timber*half3(.76,.90,1.19);
+                base=lerp(base,base*half3(.56,.81,.39)+half3(.006,.017,.004),lichen*.88);
+                cavity=clamp(.37+1.02*bark.b+.25*(vein.b-.5),.24,1.36);
+                base*=.68+noise*.67;
+                ao=.42+.58*saturate(w.y*2.85);
+                sheen=.022;
             }
-            else if(_Kind==3) // foliage
+            else if(_Kind==3 || _Kind==7 || _Kind==8)
             {
-                diffuse=.24+.75*abs(dot(n,lightDir));
-                base*=.72+noise*.58;
-                ao=.56+.44*saturate(w.y*1.9);
+                half tip=saturate(w.y*3.4);
+                half sunward=saturate(dot(normalize(-view),lightDir));
+                diffuse=.28+.64*abs(dot(n,lightDir))+.51*sunward*sunward;
+                base*=lerp(half3(.49,.71,.52),half3(1.05,1.04,.88),tip)*(.63+noise*.72);
+                ao=.35+.65*tip;
+                if(_Kind==7 || _Kind==8)
+                {
+                    half height=saturate(w.y*3.3);
+                    half bed=tex(w.xz*.65).r;
+                    base*=lerp(half3(.56,.64,.53),half3(1.16,1.18,1.04),height);
+                    base*=.69+.59*bed;
+                    diffuse=.36+.48*abs(dot(n,lightDir))+.68*sunward*sunward;
+                }
             }
-            else if(_Kind==4) // shale
+            else if(_Kind==15)
             {
-                half lichen=smoothstep(.49,.78,noise+.12*n.y);
-                base=lerp(base,half3(.11,.142,.052),lichen);
-                base*=.45+1.15*tex(uv*1.05).r;
+                float2 cut=i.obj.xz;
+                half fibre=tex(cut*3.9).b;
+                half scratch=tex(cut*float2(8,1.5)+i.obj.y*2).r;
+                float growth=length((cut-float2(.014,-.025))*float2(1,.94))+.009*fibre+.006*scratch;
+                half rings=sin(growth*435+2.6*sin(growth*42));
+                half grain=1-smoothstep(.005,.024,fwidth(growth));
+                half edge=smoothstep(.261,.325,growth);
+                half3 split=base*(.58+.37*fibre+.22*scratch);
+                split*=1-.27*grain*smoothstep(.28,.925,rings);
+                base=split*lerp(half3(.92,.86,.78),half3(.53,.45,.39),edge);
+                ao=.72+.23*fibre;
+                diffuse=.11+.62*saturate(dot(n,lightDir));
             }
-            else if(_Kind==5) // tool
+            else if(_Kind==14)
             {
-                base*=.56+.67*tex(uv*5.5).r+.23*tex(uv*16).b;
-                diffuse=.35+.60*abs(dot(n,lightDir));
+                half weave=tex(i.obj.xy*float2(7,21)+i.obj.z*6).r;
+                half lint=tex(i.obj.zy*1.46+i.obj.x).g;
+                base*=.64+.35*weave+.29*lint;
+                diffuse=.35+.65*saturate(dot(n,lightDir)*.82+.18);
+                ao=.73+.21*n.y;
+                sheen=.022;
+            }
+            else if(_Kind==13)
+            {
+                half sunlight=saturate(dot(normalize(-view),lightDir));
+                half height=saturate(w.y*1.54+.08);
+                half vein=tex(float2(uv.x*31+uv.y*.72,uv.y*.56)).g;
+                half husk=saturate((base.r-base.g)*4.2);
+                half fleck=tex(uv*21).r;
+                base*=lerp(half3(.38,.51,.49),half3(.94,.97,.78),height);
+                base*=.58+.47*vein+.32*fleck;
+                base*=1+husk*.22;
+                diffuse=(.18+.69*abs(dot(n,lightDir))+.52*sunlight*sunlight)*(.59+.45*height);
+                ao=.29+.69*height;
+                sheen=.026;
+            }
+            else if(_Kind==9)
+            {
+                float2 soil=w.xz*1.12;
+                half3 clay=field(soil,w,n);
+                half grit=SAMPLE_TEXTURE2D(_Relief,sampler_Relief,soil*1.6).b;
+                half lightness=dot(clay,half3(.27,.58,.15));
+                base*=clamp(.38+lightness*3.6+1.7*(grit-.49),.19,2.28);
+                diffuse=saturate(dot(n,lightDir));
+                ao=.73+.27*noise;
+                sheen=.058;
+            }
+            else if(_Kind==11 || _Kind==12)
+            {
+                float2 timber=float2(i.obj.x*2.73+i.obj.z*2.52,i.obj.y*.96);
+                if(_Kind==12)timber=float2(i.obj.x*6.7+i.obj.z*2.1,i.obj.y*1.57+i.obj.z*.51);
+                half3 wood=field(timber,w,n);
+                half3 stone=SAMPLE_TEXTURE2D(_Relief,sampler_Relief,uv*2.3).rgb;
+                half blade=1-smoothstep(.023,.11,abs(base.r-base.b));
+                half3 worn=base*(.39+wood.rrg*2.4);
+                base=_Kind==11?worn*.69:lerp(worn*.74,base*(.34+stone*2.28),blade);
+                diffuse=saturate(dot(n,lightDir));
+                sheen=.021;
+            }
+            else if(_Kind==5) // hand
+            {
+                base*=.82+.28*tex(uv*6.5).r+.058*tex(uv*34).b;
+                diffuse=.16+.67*saturate(dot(n,normalize(lightDir+float3(-.3,.25,-.26))))+.13*saturate(n.y);
             }
             else if(_Kind==6) return half4(base*1.88,1);
             else base*=.55+.73*noise;
             float lightPool=1-smoothstep(.06,2.55,length(w.xz-float2(-3.39,-1.23)));
-            base+=base*half3(2.1,.55,.07)*lightPool*lightPool*(1+.16*sin(17*_Time.y));
+            base+=base*half3(3.14,.91,.14)*lightPool*lightPool*(1+.16*sin(17*_Time.y));
             float4 sc=TransformWorldToShadowCoord(w);
             half shade=MainLightRealtimeShadow(sc);
             float radial=length(w.xz-_ForestGap.xz);
             half opening=_ForestGap.w*(1-smoothstep(.62,3.7,radial));
             opening=max(opening,_ClearedLand*(1-smoothstep(1.9,6.5,length(w.xz-float2(0,1.25))))*.73);
             half skylight=1-smoothstep(.4,9,length(w.xz+float2(1.5,2)));
-            half sun=(.08+.96*lace)*(.26+.74*skylight);
+            half sun=(.04+1.21*lace)*(.43+.57*skylight);
             sun=max(sun,opening*(.61+lace*.44));
-            half3 indirect=half3(.27,.344,.376)*(.81+.38*skylight)*ao;
-            half3 beam=half3(1.55,1.28,.76)*(sun*shade+.32*opening)*diffuse;
-            if(_Kind==5) { indirect=half3(.42,.43,.43); beam=half3(.96,.76,.52)*diffuse; }
-            half3 result=base*(indirect+beam);
-            if(_Kind==5) result*=.77+.51*tex(uv*37).g;
+            half3 indirect=half3(.198,.263,.296)*(.81+.38*skylight)*ao;
+            half3 beam=half3(2.34,2.08,1.52)*(sun*shade+.32*opening)*diffuse;
+            if(_Kind==5 || _Kind==12)
+            {
+                half cuff=saturate(1.19-1.22*length(i.obj));
+                indirect=half3(.25,.27,.303)*(.69+.31*cuff);
+                beam=half3(.74,.61,.47)*diffuse*(.53+.58*sun);
+            }
+            half3 result=base*(indirect+beam)*cavity;
+            if(_Kind==14)result=base*(half3(.51,.47,.42)+.62*diffuse)*ao;
+            if(_Kind==11)result+=base*lightPool*half3(.81,.28,.04);
+            if(sheen>0) result+=sheen*shade*sun*pow(saturate(dot(n,normalize(normalize(view)+lightDir))),16)*cavity;
+            if(_Kind==5)
+            {
+                half fine=tex(uv*104).g;
+                half creases=tex(uv*float2(26,61)).r;
+                half facing=abs(dot(n,normalize(view)));
+                half tint=saturate(base.r*2-base.g*2);
+                result*=.72+.23*fine+.29*creases;
+                result+=half3(.044,.013,.009)*tint*(1-facing)*(1-facing);
+                result*=.85+.18*facing;
+                half cloth=1-smoothstep(.08,.15,base.r-base.g);
+                result*=1+cloth*(.17*sin(uv.x*910)+.14*sin(uv.y*688));
+            }
             half softPatch=(1-smoothstep(.32,1.13,length(w.xz-_NewLoam.xz)))*_NewLoam.w;
-            result+=softPatch*base*half3(1.27,.95,.47)*saturate(1-w.y);
-            if(_Kind==2) result*=.81+.32*tex(w.xy*4.27).r;
-            if(_Kind==5) result+=.047*pow(saturate(dot(n,normalize(normalize(view)+lightDir))),19);
-            half3 mist=lerp(half3(.074,.124,.108),half3(.33,.36,.24),saturate(dot(normalize(-view),lightDir))*.82);
-            result=lerp(result,mist,1-exp(-.0031*pow(max(0,dist-3),1.85)));
+            result+=softPatch*base*half3(.57,.42,.19)*saturate(1-w.y);
+
+            if(_Kind==5) result+=.031*pow(saturate(dot(n,normalize(normalize(view)+lightDir))),19);
+            half3 mist=lerp(half3(.122,.17,.19),half3(.48,.435,.351),saturate(dot(normalize(-view),lightDir))*.82);
+            mist*=.80+.5*saturate(w.y*.24);
+            result=lerp(dot(result,half3(.26,.6,.14)).xxx,result,.88);
+            result=lerp(result,mist,1-exp(-.0037*pow(max(0,dist-3.3),1.76)));
             float3 delta=w-_GuideAt.xyz;
             delta.y*=.71;
             half glint=1-smoothstep(.026,.285,dot(delta,delta));
-            result+=half3(1,.58,.11)*_GuideAt.w*glint*(.77+.23*sin(_Time.y*4.2));
+            result+=half3(.43,.26,.073)*_GuideAt.w*glint*(.77+.23*sin(_Time.y*4.2));
+            if(_Furrow.w>.001 && w.y<.225)
+            {
+                float2 d=w.xz-_Furrow.xz;
+                float2 p=float2(dot(d,_FingerStroke.xy),dot(d,float2(-_FingerStroke.y,_FingerStroke.x)));
+                float2 u=(p+float2(-.041,.043))*float2(6.1,5.4);
+                half shadow=(1-smoothstep(.03,1,dot(u,u)))*_Furrow.w;
+                float trace=abs(p.x)-.067;
+                half stroke=(1-smoothstep(-.018,.014,trace))*(1-smoothstep(.04,.155,abs(p.y-.04)));
+                half ridges=sin(196*p.x+p.y*17);
+                result*=1-.56*shadow+stroke*(ridges*.28-.22)*_FingerStroke.w;
+            }
             return half4(result,1);
+            #endif
         }
         ENDHLSL
     }

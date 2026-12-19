@@ -14,7 +14,7 @@ namespace RaiseFarm.Forest
         public Transform axe;
         public GameObject log,branch;
         public Light fire;
-        public Material wood,effect;
+        public Material wood,effect,sapwood;
         public Clearing State { get; private set; }=new();
         public Walker Player {get;private set;}
         public Grip Grip {get;private set;}
@@ -46,6 +46,7 @@ namespace RaiseFarm.Forest
         bool hit;
         Vector3 safeSide, releasePoint;
         Journey journey;
+        Transform grasp;
         ForestEffects fx;
         UniversalRenderPipelineAsset quality;
         RenderPipelineAsset previous;
@@ -54,6 +55,7 @@ namespace RaiseFarm.Forest
 
         void Start()
         {
+            grasp=axe.Find("Right hand");
             journey=GetComponent<Journey>();Player=GetComponent<Walker>();Grip=GetComponent<Grip>();
             Player.Look(new(0,4));
             previous=QualitySettings.renderPipeline;
@@ -61,7 +63,7 @@ namespace RaiseFarm.Forest
             quality.renderScale=1;quality.shadowDistance=19;quality.mainLightShadowmapResolution=2048;
             QualitySettings.renderPipeline=quality;
             var camera=Player.Eye;
-            camera.backgroundColor=Forms.Ink(0x516254);
+            camera.backgroundColor=Forms.Ink(0x6c8883);
             fx=new ForestEffects(wood,effect,gameObject);
             lastProgress=Time.time;
         }
@@ -154,7 +156,7 @@ namespace RaiseFarm.Forest
                 tree.cutFaces[RoundToInt(before*5f/tool.cuts)].SetActive(false);
                 tree.cutFaces[RoundToInt(State.Cuts*5f/tool.cuts)].SetActive(true);
                 lastProgress=Time.time;
-                shake=.039f+load*.018f;
+                shake=.024f+load*.014f;
                 impact=Time.time;
                 fx.Hit(tree.Hinge+Direction*.328f,Direction,State.Cuts);
                 if(State.Fell)
@@ -219,6 +221,8 @@ namespace RaiseFarm.Forest
             if(Physics.Raycast(p+Vector3.up*2,Vector3.down,out var surface,4)) p.y=surface.point.y;
             p.y+=small?.061f:.229f;
             var o=Instantiate(template,p,Quaternion.FromToRotation(Vector3.up,along.normalized));
+            var ends=o.transform.Find(small?"Broken twig":"Split ends");
+            if(sapwood && ends)ends.GetComponent<MeshRenderer>().sharedMaterial=sapwood;
             var piece=Produce.FromWood(o,small);
             if(journey)journey.Timber.Add(piece);
             if(Player.Body.bounds.Intersects(piece.Shape.bounds)) Grip.PreventOverlap(piece);
@@ -245,24 +249,33 @@ namespace RaiseFarm.Forest
                 return;
             }
             float t=Max(0,swing);
-            float up=SmoothStep(0,1,t/.37f)-SmoothStep(0,1,(t-.37f)/.14f);
-            float contact=SmoothStep(0,1,(t-.37f)/.14f)-SmoothStep(0,1,(t-.68f)/.32f);
+            float up=SmoothStep(0,1,t/.32f)-SmoothStep(0,1,(t-.32f)/.19f);
+            float contact=SmoothStep(0,1,(t-.32f)/.19f)-SmoothStep(0,1,(t-.61f)/.39f);
             contact*=1-.067f*Exp(-Max(0,t-.51f)*18)*Sin(Max(0,t-.51f)*60);
             float lower=State.Open && journey && !journey.Chopping?0:State.Open?1-SmoothStep(0,1,(Time.time-LandTime-.68f)/.55f):Clamp01(elapsedFall*2);
-            Vector3 rest=new(.184f+.006f*Sin(Player.Phase)*Player.Pace,-.173f+.005f*Sin(2*Player.Phase)*Player.Pace,.283f);
-            Vector3 pose=rest+new Vector3(.047f,.105f,.019f)*up+new Vector3(-.045f,.089f,.014f)*contact-Vector3.up*.32f*lower;
-            var turn=Quaternion.Slerp(Quaternion.Euler(18,-31,-12),Quaternion.Euler(5,-8,-28),up);
-            turn=Quaternion.Slerp(turn,Quaternion.Euler(25,-51,-8),contact);
+            float recover=Sin(PI*Clamp01((t-.57f)/.43f));
+            float draw=journey?journey.DrawDrop:0;
+            Vector3 rest=new Vector3(.213f,-.233f-.033f*Player.Running-.34f*draw,.371f)+Player.Sway*.83f;
+            Vector3 pose=rest+new Vector3(.042f,.063f,-.038f)*up+new Vector3(.018f,-.074f,-.041f)*recover+new Vector3(-.045f,.089f,.014f)*contact-Vector3.up*.32f*lower;
+            var turn=Quaternion.Slerp(Player.Wrist*Quaternion.Euler(7,-29,-15),Quaternion.Euler(-9,4,-31),up);
+            turn=Quaternion.Slerp(turn,Quaternion.Euler(10,-53,-11),contact);
             if(contact>0)
             {
                 var aim=eye.InverseTransformPoint(tree.Hinge+Direction*.31f);
-                var align=aim*(.388f/Max(.4f,aim.z))-turn*new Vector3(-.033f,.449f,.292f)*axe.localScale.x;
+                var align=aim*(.57f/Max(.4f,aim.z))-turn*new Vector3(-.033f,.449f,.292f)*axe.localScale.x;
                 pose=Vector3.Lerp(pose,align,contact);
             }
             if(hit && !State.Fell && t>.51f)
-                turn*=Quaternion.Euler(2.45f*Sin((t-.51f)*54)*Exp(-(t-.51f)*11),0,0);
+            {
+                float after=t-.51f;
+                float kick=Sin(after*43)*Exp(-after*12);
+                turn*=Quaternion.Euler(3.5f*kick,-2.1f*kick,2.3f*kick);
+                pose+=new Vector3(.004f,.004f,-.015f)*kick;
+            }
+            turn*=Quaternion.Euler(12*recover,5*recover,11*recover);
             axe.SetLocalPositionAndRotation(pose,turn);
             if(axe.gameObject.activeSelf==(bool)Grip.Held) axe.gameObject.SetActive(!Grip.Held);
+            if(journey && grasp && !Grip.Held)journey.FollowWrist(grasp);
         }
 
     }

@@ -14,7 +14,8 @@ namespace RaiseFarm.Forest
             public bool grain,edible;
         }
         readonly Particle[] pool=new Particle[96];
-        readonly Mesh grain,earth,water;
+        readonly Mesh grain,earth,water,pebble;
+        readonly Transform scoop;
         int head;
         readonly Transform bird,left,right;
         int meal=-1;
@@ -27,6 +28,22 @@ namespace RaiseFarm.Forest
                 var f=new Forms(); f.Oval(Vector3.zero,scale,c,6,4);return f.Bake("Scatter");
             }
             grain=Bead(Ink(0xffd35c),new(1,.8f,1.4f));earth=Bead(Ink(0x704532),Vector3.one);water=Bead(Ink(0x88b9c8),new(.64f,1.62f,.64f));
+            // A rough clump is held between the curled fingers until the hand
+            // rolls over. Its broken pieces use the existing particle pool.
+            var clod=new Forms();
+            clod.Oval(Vector3.zero,new(.94f,.72f,1),Ink(0x66402a),7,5);
+            clod.Oval(new(.46f,.22f,.33f),new(.63f,.55f,.71f),Ink(0x875335),6,4);
+            clod.Oval(new(-.46f,.05f,-.29f),new(.69f,.57f,.79f),Ink(0x835233),6,4);
+            clod.Oval(new(-.21f,.43f,.16f),new(.58f,.42f,.54f),Ink(0x93674b),6,4);
+            for(int i=0;i<11;i++)
+            {
+                float a=i*2.4f;
+                clod.Oval(new(.84f*Cos(a),.31f*Sin(a*1.4f)+.32f,.85f*Sin(a)),new(.30f,.27f,.31f),
+                    Ink(i%3==1?0x825731:i%3==0?0x67432c:0x976c42),5,3);
+            }
+            scoop=clod.Build("Handful of loam",group,wood).transform;
+            pebble=scoop.GetComponent<MeshFilter>().sharedMesh;
+            scoop.gameObject.SetActive(false);
             for(int i=0;i<pool.Length;i++)
             {
                 var obj=new GameObject("Particle");obj.transform.SetParent(group);
@@ -55,7 +72,7 @@ namespace RaiseFarm.Forest
                 Emit(point,edible?dir:Vector3.up*.73f+Random.insideUnitSphere*.68f,grain,.039f,edible);
             }
         }
-        public void Clear(){foreach(var p in pool)p.shape.gameObject.SetActive(false);meal=-1;bird.gameObject.SetActive(false);}
+        public void Clear(){scoop.gameObject.SetActive(false);foreach(var p in pool)p.shape.gameObject.SetActive(false);meal=-1;bird.gameObject.SetActive(false);}
         public bool Pick(Vector3 p)
         {
             foreach(var a in pool)
@@ -67,11 +84,47 @@ namespace RaiseFarm.Forest
         {
             for(int i=0;i<n;i++)Emit(point+Vector3.up*.13f,Vector3.up*1.65f+Random.insideUnitSphere*1.4f,earth,Random.Range(.024f,.074f));
         }
+        public void CupSoil(Vector3 point,float amount,int beat)
+        {
+            if(!scoop.gameObject.activeSelf)scoop.gameObject.SetActive(true);
+            scoop.SetPositionAndRotation(point,Quaternion.Euler(amount*47,beat*116,-29*amount));
+            scoop.localScale=new Vector3(1.07f,.88f,1)*((.054f+.007f*Sin(beat*1.84f))*Sqrt(amount));
+        }
+
+        public void HideSoil()
+        {
+            if(scoop)scoop.gameObject.SetActive(false);
+        }
+
+        public void ReleaseSoil(Vector3 speed)
+        {
+            if(!scoop || !scoop.gameObject.activeSelf)return;
+            scoop.gameObject.SetActive(false);
+            float size=scoop.localScale.x;
+            for(int i=0;i<8;i++)
+            {
+                float phi=i*2.4f;
+                var scatter=new Vector3(Cos(phi),.48f*Sin(1.3f*phi),Sin(phi));
+                Emit(scoop.position+scatter*(size*.55f),speed+scatter*.38f,
+                    i<3?pebble:earth,size*(i==0?.56f:i<3?.38f:.185f));
+            }
+        }
+        public void Rake(Vector3 point,Vector3 direction,float lift)
+        {
+            for(int i=0;i<5;i++)
+            {
+                var origin=point+Random.insideUnitSphere*.039f;
+                origin.y=Max(.078f,point.y);
+                var v=direction*Random.Range(.34f,.88f)+Random.insideUnitSphere*.29f;
+                v.y+=Random.Range(.46f,.94f)+lift*.26f;
+                Emit(origin,v,earth,Random.Range(.006f,.021f));
+            }
+        }
         public void Pour(Transform eye,Vector3 goal)
         {
             for(int i=0;i<22;i++)
             {
-                Vector3 a=eye.TransformPoint(.1f,-.1f,.33f);
+                Vector3 a=eye.TransformPoint(.004f,-.118f,.46f);
                 float t=Random.Range(.31f,.61f);
                 Emit(a,(goal+Random.insideUnitSphere*.24f-a)/t+Vector3.up*t*4.9f,water,.017f);
             }
@@ -81,7 +134,7 @@ namespace RaiseFarm.Forest
             if(carrying && Time.time>drip)
             {
                 drip=Time.time+.51f;
-                Emit(walker.Eye.transform.TransformPoint(.12f,-.13f,.32f),Vector3.down,water,.009f);
+                Emit(walker.Eye.transform.TransformPoint(.009f,-.145f,.432f),Vector3.down,water,.009f);
             }
             for(int i=0;i<pool.Length;i++)
             {

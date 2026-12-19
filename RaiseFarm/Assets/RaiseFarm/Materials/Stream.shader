@@ -17,11 +17,20 @@ Shader "RaiseFarm/Shallows"
         half4 frag(O i):SV_Target
         {
             float2 p=i.w.xz;
-            float h=tex2D(_Grain,p*float2(1,.45)+_Time.y*float2(.01,.14)).r;
-            float k=tex2D(_Grain,p*.44+_Time.y*float2(-.05,.03)).g;
-            float fres=pow(1-saturate(normalize(_WorldSpaceCameraPos-i.w).y),3);
-            float glint=smoothstep(.66,.81,h*.69+k*.31);
-            return half4(lerp(half3(.028,.129,.13),half3(.31,.49,.48),fres*k)+glint*.55,.37+.34*fres+.28*glint);
+            float sec=_Time.y;
+            float2 curl=tex2D(_Grain,p*.63-sec*float2(.016,.19)).rg-.5;
+            float2 wave=tex2D(_Grain,p*float2(1.17,3.48)+curl*.32-sec*float2(-.04,.88)).rg-.5;
+            float3 n=normalize(float3(curl.x*.32+wave.x*.25,1,wave.y*.35+curl.y*.28));
+            float3 eye=normalize(_WorldSpaceCameraPos-i.w);
+            float3 ray=reflect(-eye,n);
+            float fres=.082+.83*pow(1-saturate(dot(eye,n)),3);
+            float2 canopy=p+ray.xz*3.2/max(.23,ray.y);
+            half sky=smoothstep(.43,.63,tex2D(_Grain,canopy*.146).r);
+            half3 reflected=lerp(half3(.029,.072,.055),half3(.46,.64,.74),sky);
+            float sun=pow(saturate(dot(ray,_MainLightPosition.xyz)),89);
+            half sparkle=smoothstep(.26,.45,wave.x+curl.y*.4)*sky;
+            half3 pool=lerp(half3(.012,.057,.056),half3(.038,.141,.132),.5+curl.x);
+            return half4(lerp(pool,reflected,fres)+sun*2.3+sparkle*.28,.29+.52*fres+.18*sky+.24*sun);
         }
         ENDHLSL
     }

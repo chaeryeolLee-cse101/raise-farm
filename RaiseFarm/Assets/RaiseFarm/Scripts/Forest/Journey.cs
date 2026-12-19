@@ -11,6 +11,9 @@ namespace RaiseFarm.Forest
         public ValleyPlan plan;
         public FieldBed[] beds;
         public Transform secondHand;
+        public SkinnedMeshRenderer rightFingers,leftFingers;
+        internal ForagerArms liveHands;
+        internal float palmCurl;
         public Transform basket,wild,creek,fire,sprout,hand,water,grainPile;
         public Transform[] stalks;
         public HarvestRules Rules {get;}=new();
@@ -48,6 +51,8 @@ namespace RaiseFarm.Forest
             axe=GetComponent<AxeLesson>(); Player=GetComponent<Walker>();
             sound=GetComponent<Foley>();
             gathering=new Gathering(axe.wood);
+            handRake=HandRake.Load();
+            Player.TrailGait=true;
             BeginDiscovery();
             Enter();
         }
@@ -118,7 +123,11 @@ namespace RaiseFarm.Forest
             }
             gathering.Tick(dt,Player,WaterLeft>0);
             Locate();
+            if(drawn!=Equipped){drawn=Equipped;equipAge=0;impulse=0;}
+            equipAge+=dt;
+            working=use && Near && Facing && Equipped==Goal.tool && !Reaching && !axe.Grip.Held;
             AnimateExtra(dt);
+            Earthwork(dt);
             if(Reaching){AnimateReach(dt);return;}
             Pose(dt);
             if(axe.Grip.LastUse==Time.frameCount || axe.Grip.Held || Player.Guided || Time.time<lockUntil || Ending || Task==TaskId.Complete)return;
@@ -167,26 +176,22 @@ namespace RaiseFarm.Forest
                 if(Task==TaskId.Fetch)Advance();else {lockUntil=Time.time+.26f;}
                 return;
             }
-            if(Task==TaskId.Dig && use && Equipped==Implement.Hand)
-            {
-                int scrape=FloorToInt((work+dt)*.75f);
-                if(scrape>FloorToInt(work*.75f))
-                {
-                    gathering.Soil(beds[Row].transform.position,4);
-                    sound.Play(Sound.Seeds);
-                }
-            }
+            if(Task==TaskId.Dig && use && Equipped==Implement.Hoe)Rake(dt);
             if(Task==TaskId.Dig && use && Hold(dt,plan.Duration(Equipped)))
             {
                 int span=Equipped==Implement.Hoe?3:1;
                 int start=span==3?Row/3*3:Row;
                 for(int i=start;i<start+span;i++)
                 {
-                    Rules.rows[i].Dig();Refresh(i);gathering.Soil(beds[i].transform.position,span==3?25:9);
+                    Rules.rows[i].Dig();
+                    if(Equipped==Implement.Hand)FinishScratch();
+                    else gathering.Soil(beds[i].transform.position,span==3?25:9);
+                    Refresh(i);
                 }
                 if(Equipped!=Implement.Hand)impulse=.32f;
                 if(span==3)axe.HeavyImpact();
-                sound.Play(Sound.Hoe);Advance(span);return;
+                if(Equipped!=Implement.Hand)sound.Play(Sound.Hoe);
+                Advance(span);return;
             }
             if(Task==TaskId.Sow && use && Hold(dt,.45f))
             {
@@ -268,34 +273,95 @@ namespace RaiseFarm.Forest
                 label=RevealDirection?"표시된 재료 근처에서 E로 줍기":
                     (Book.Knows(Wanted)?"주변 둘러보기     Tab  제작 수첩     H  도움말":"주변의 재료를 찾아보세요     H  도움말");
             Focus=LookForSite();
-            if(Focus!=null)label="E  "+catalog.NameOf(Focus.kind)+" 줍기";
+            if(Focus!=null)label=(Task==TaskId.Gather && Near && Facing?"왼쪽 길게  이삭 훑기     ":"")+"E  "+catalog.NameOf(Focus.kind)+" 줍기";
             if(axe.Grip.Held)label="E  내려놓기     왼쪽 클릭  던지기";
             else if(axe.Grip.Target && !Player.Guided)label="E  나무 들기";
             Action=label;
             bool guide=!Ending && RevealDirection && (axe.Hints || Detailed);
             if(Focus!=null){point=Focus.Center;guide=true;}
-            Shader.SetGlobalVector("_GuideAt",new Vector4(point.x,point.y,point.z,guide?(Detailed?.45f:.20f):0));
+            Shader.SetGlobalVector("_GuideAt",new Vector4(point.x,point.y,point.z,guide?(Detailed?.27f:.11f)*(1-contactWeight):0));
         }
+        // Work can finish or be interrupted between frames. The hand follows through
+        // independently of the rules, so the next row needn't wait for the recovery.
+        float reach,clench,brush,ready,equipAge;
+        Implement drawn;
+        public float DrawDrop=>1-SmoothStep(0,1,equipAge/.24f);
         void Pose(float dt)
         {
             bool visible=Task!=TaskId.Sharpen && Task!=TaskId.Temper && !axe.Grip.Held && !Ending && Equipped==Implement.Hand;
             if(hand.gameObject.activeSelf!=visible)hand.gameObject.SetActive(visible);
             bool cupped=visible && (Task==TaskId.Fetch || Task==TaskId.Water);
             secondHand.gameObject.SetActive(cupped);
-            if(!visible)return;
-            float swing=Sin(PI*Progress);
-            if(Task==TaskId.Dig)swing=Sin(Progress*PI*5);
-            hand.localPosition=new(.13f-.095f*swing,-.14f+.071f*Abs(swing)+.006f*Sin(Player.Phase)*Player.Pace,.28f+.096f*swing);
-            hand.localRotation=Quaternion.Euler(15-31*swing,-25,32+12*swing);
+            if(!visible){ready=reach=brush=clench=0;return;}
+            bool strip=Task==TaskId.Gather || Task==TaskId.Reap;
+            bool dig=Task==TaskId.Dig;
+            float p=working && !dig?Progress:0;
+            float ease=1-Exp(-dt*19);
+            float to=SmoothStep(0,1,p/.40f);
+            float close=SmoothStep(0,1,(p-.29f)/.25f);
+            float lift=SmoothStep(0,1,(p-.49f)/.38f);
+            float draw=SmoothStep(0,1,(p-.78f)/.22f);
+            ready=Lerp(ready,(Near&&Facing || Focus!=null)?1:0,1-Exp(-dt*6));
+            reach=Lerp(reach,to-.44f*lift-.56f*draw,ease);
+            clench=Lerp(clench,close-draw,ease);
+            brush=Lerp(brush,lift-draw,ease);
+            float swing=Sin(PI*p);
+            RestPose(out var pos,out var turn);
+            var contact=new Vector3(.047f,-.068f,.453f);
+            if(Near && Facing)
+            {
+                var aim=Player.Eye.transform.InverseTransformPoint(Target);
+                if(aim.z>.25f)contact+=Vector3.ClampMagnitude(new Vector3(aim.x,aim.y,0)*(.39f/aim.z),.087f);
+            }
+            pos=Vector3.Lerp(pos,contact,reach);
+            if(strip)pos+=new Vector3(-.064f,.132f,-.074f)*brush;
+            else if(Task==TaskId.Cover)pos+=new Vector3(-.11f,.008f,.012f)*brush;
+            else pos+=new Vector3(.022f,.028f,.019f)*brush;
+            turn=Quaternion.Slerp(turn,Quaternion.Euler(strip?-10:16,-22,strip?33:5),reach);
+            turn*=Quaternion.Euler(-22*brush,9*brush,-17*brush);
+            float curl=Clamp01(.32f+.032f*Sin(Time.time*1.8f)-.23f*reach+
+                (strip?.73f:.43f)*clench+.12f*Player.Running);
+            if(contactWeight>0)
+            {
+                float bend=SmoothStep(0,1,contactWeight);
+                turn=Quaternion.Slerp(turn,Quaternion.Inverse(Player.Eye.transform.rotation)*rakeAngle,bend);
+                curl=Lerp(curl,rakeCurl,bend);
+            }
             if(cupped)
             {
-                float height=-.137f+.048f*swing;
-                float z=.28f+.11f*swing;
-                hand.localPosition=new(.052f,height,z);
-                hand.localRotation=Quaternion.Euler(6+33*swing,-6,22);
-                secondHand.SetLocalPositionAndRotation(new(-.052f,height,z),Quaternion.Euler(6+33*swing,6,-22));
+                float height=-.163f+.066f*swing;
+                float z=.338f+.105f*swing;
+                pos=new Vector3(.044f,height,z)+Player.Sway*.23f;
+                turn=Quaternion.Euler(-5+19*swing,-5,29);
+                secondHand.SetLocalPositionAndRotation(new Vector3(-.044f,height,z)+Player.Sway*.23f,Quaternion.Euler(-5+19*swing,5,-29));
+                curl=0;
+                if(!liveHands && leftFingers){leftFingers.SetBlendShapeWeight(0,0);leftFingers.SetBlendShapeWeight(1,100);}
             }
-            water.gameObject.SetActive(WaterLeft>0);
+            palmCurl=curl;
+            if(!liveHands && rightFingers)
+            {
+                rightFingers.SetBlendShapeWeight(0,100*curl);
+                rightFingers.SetBlendShapeWeight(1,cupped?100:0);
+            }
+            hand.SetLocalPositionAndRotation(pos,turn);
+            water.gameObject.SetActive(cupped && WaterLeft>0);
+            if(cupped && WaterLeft>0)
+            {
+                float wave=Sin(4*Time.time);
+                var eye=Player.Eye.transform;
+                var surface=new Vector3(-.044f,.052f-.028f*swing+.0015f*wave,.078f);
+                water.SetPositionAndRotation(eye.TransformPoint(pos+surface),eye.rotation*Quaternion.Euler(-4+24*swing,0,wave*4));
+                water.localScale=new(.84f+.15f*WaterLeft,1.06f,.65f+.109f*WaterLeft);
+            }
+        }
+        void RestPose(out Vector3 pos,out Quaternion turn)
+        {
+            float run=Player.Running;
+            float pump=Sin(Player.Phase-.67f)*Player.Pace*(Player.Bob?1:0);
+            float high=ready*(1-run);
+            pos=new Vector3(.215f-.029f*high,-.35f+.098f*high-.18f*DrawDrop,.312f)+Player.Sway;
+            pos+=new Vector3(-.033f,.062f,.051f)*pump*(.29f+.86f*run);
+            turn=Player.Wrist*Quaternion.Euler(12-13*high-9*pump,-28-12*run,32+15*run);
         }
     }
 }
