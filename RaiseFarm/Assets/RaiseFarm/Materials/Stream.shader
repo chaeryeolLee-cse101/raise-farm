@@ -12,6 +12,7 @@ Shader "RaiseFarm/Shallows"
         #pragma fragment frag
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         sampler2D _Grain;
+        float4 _HearthHour;
         struct O {float4 p:SV_POSITION;float3 w:TEXCOORD0;};
         O vert(float3 p:POSITION){ O o;o.w=TransformObjectToWorld(p);o.p=TransformWorldToHClip(o.w);return o;}
         half4 frag(O i):SV_Target
@@ -30,7 +31,7 @@ Shader "RaiseFarm/Shallows"
             float sun=pow(saturate(dot(ray,_MainLightPosition.xyz)),89);
             half sparkle=smoothstep(.26,.45,wave.x+curl.y*.4)*sky;
             half3 pool=lerp(half3(.012,.057,.056),half3(.038,.141,.132),.5+curl.x);
-            return half4(lerp(pool,reflected,fres)+sun*2.3+sparkle*.28,.29+.52*fres+.18*sky+.24*sun);
+            return half4((lerp(pool,reflected,fres)+sun*2.3+sparkle*.28)*lerp(half3(1,1,1),half3(.17,.32,.57),_HearthHour.x),.29+.52*fres+.18*sky+.24*sun);
         }
         ENDHLSL
     }

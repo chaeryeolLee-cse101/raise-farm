@@ -20,6 +20,7 @@ Shader "RaiseFarm/ForagerSkin"
         float4 _Shaft, _Along;
         float4 _Fingers[20];
         float _Wet,_Dirt;
+        float4 _HearthHour;
         struct In {float3 p:POSITION;float3 n:NORMAL;float2 uv:TEXCOORD0;float2 crease:TEXCOORD2;};
         struct Out {float4 p:SV_POSITION;float3 w:TEXCOORD0;half3 n:TEXCOORD1;float2 uv:TEXCOORD2;float2 crease:TEXCOORD3;half shade:TEXCOORD4;};
         Out vert(In i)
@@ -89,7 +90,7 @@ Shader "RaiseFarm/ForagerSkin"
             half grain=SAMPLE_TEXTURE2D(_SkinGrain,sampler_SkinGrain,i.uv*49).r;
             c*=.926+.147*grain;
             c+=half3(.05,.019,.009)*pow(1-face,3)*sky+(1+.86*_Wet)*sheen*i.shade;
-            return half4(c,1);
+            return half4(c*lerp(half3(1,1,1),half3(.71,.65,.67),_HearthHour.x),1);
         }
         ENDHLSL
     }

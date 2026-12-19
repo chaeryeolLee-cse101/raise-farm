@@ -1,0 +1,190 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using static UnityEngine.Mathf;
+
+namespace RaiseFarm.Forest
+{
+    public sealed partial class Journey
+    {
+        internal FarmWatch watch;
+        int readyTask=-1, felled=-1;
+        float replantAt;
+        internal void Chime()=>Ring();
+        internal void NewEra()
+        {
+            if(Book.Era==0)Settle();
+            Chime();
+        }
+        internal void StartWatch()
+        {
+            WaterLeft=watch.data.waterCapacity;
+            watch.Begin(this);
+            axe.Prepare(grove[0],beds[3].transform.position);
+        }
+        void WatchFrame(float dt,Keyboard key,Mouse mouse,bool active)
+        {
+            var w=watch;
+            var state=w.State;
+            var data=w.data;
+            NextNotice();
+            gathering.Tick(dt,Player,WaterLeft>0);
+            if(axe.State.Open && !Player.Guided && Rules.Land<9 && Time.time-axe.LandTime>1.21f && felled!=Rules.Land)
+            {
+                int slot=Rules.Land++;
+                felled=slot;
+                beds[slot].transform.parent.gameObject.SetActive(true);
+                Shader.SetGlobalFloat(Sky,(Rules.Land-3)/6f);
+                w.Notice("나무를 벤 자리에 햇빛이 든다.    밭 "+Rules.Land+"칸    목재 +3");
+                if(Rules.Land<9)axe.Prepare(grove[Rules.Land-3],beds[Rules.Land].transform.position);
+                else w.Modes(0);
+            }
+            if(Timber.Count>0 && !axe.Grip.Held && !axe.Busy && Time.time-axe.LandTime>3)StackWood();
+            w.InputAndTime(dt,key,active);
+            if(!w.Armed)w.weapon.gameObject.SetActive(false);
+            active=active && !Player.Guided && !axe.Grip.Held && !Reaching && axe.Grip.LastUse!=Time.frameCount;
+            bool use=active && mouse.leftButton.isPressed;
+            bool press=active && key.eKey.wasPressedThisFrame;
+            if(Reaching)
+            {
+                working=false;Earthwork(dt);AnimateReach(dt);return;
+            }
+            Focus=!w.Armed && !w.Axing?LookForSite():null;
+            var eye=Player.Eye.transform;
+            Row=-1;Near=Facing=false;
+            var task=TaskId.Dig;
+            var implement=Implement.Hand;
+            string text="";
+            float seconds=1;
+            Target=beds[0].transform.position+Vector3.up*.14f;
+            bool collectWater=false;
+            if(w.Armed)
+            {
+                task=TaskId.Craft;
+                w.CombatPose(dt,use,active && mouse.rightButton.isPressed);
+                text=w.Info;
+                Near=Facing=w.Sighted;
+            }
+            else if(w.Axing)
+            {
+                task=TaskId.Fell;implement=Implement.Axe;
+                Target=axe.tree.Hinge;Near=axe.InReach;Facing=axe.Aimed;
+                text=axe.State.Fell?"나무가 쓰러진다":Near && Facing?"왼쪽 길게   나무 베기    "+axe.State.Cuts+" / "+axe.tool.cuts:"표시된 나무에 접근해서 줄기를 보세요";
+            }
+            else
+            {
+                Vector3 dip=creek.position+Vector3.up*.07f;
+                var dir=dip-eye.position;
+                collectWater=!w.Irrigated && WaterLeft<data.waterCapacity && dir.magnitude<3.2f &&
+                    (Vector3.Dot(eye.forward,dir.normalized)>.82f || transform.position.x>2.72f);
+                int suggested=0;float best=-99;
+                for(int i=0;i<Rules.Land;i++)
+                {
+                    var phase=Rules.rows[i].Phase;
+                    var point=beds[i].transform.position+Vector3.up*(phase==Phase.Ripe?.48f:.13f);
+                    Vector3 d=point-eye.position;
+                    float dot=Vector3.Dot(d.normalized,eye.forward);
+                    float score=dot-.043f*d.magnitude+(job==i && work>0?.058f:0);
+                    if(score<=best)continue;
+                    best=score;suggested=i;Target=point;
+                    Facing=dot>.885f;Near=d.magnitude<2.86f;
+                }
+                if(Facing && Near)Row=suggested;
+                int iBed=Row<0?suggested:Row;
+                var f=Rules.rows[iBed];
+                if(collectWater && (Row<0 || WaterLeft==0 || press))
+                {
+                    Row=-1;Target=dip;Near=Facing=true;
+                    task=TaskId.Fetch;seconds=data.fill;
+                    text="왼쪽 길게   개울에서 물 뜨기";
+                    Focus=null;
+                }
+                else if(Row<0)text="밭을 가까이서 보세요    2  개간    3  무기";
+                else switch(f.Phase)
+                {
+                    case Phase.Ground:
+                        implement=state.AgeIndex==0?Implement.Hand:Implement.Hoe;
+                        if(implement==Implement.Hand && Book.Made(RecipeKey.Dibble))implement=Implement.Stick;
+                        if(implement==Implement.Hand && Book.Made(RecipeKey.Hoe))implement=Implement.Hoe;
+                        seconds=implement==Implement.Hand?plan.handSeconds:state.AgeIndex>0?state.Age.digSeconds:plan.Duration(implement);
+                        text="왼쪽 길게   "+(state.AgeIndex>0?state.Age.implement:plan.tools[(int)implement])+"  ·  땅 파기";break;
+                    case Phase.Hollow:
+                        task=TaskId.Sow;seconds=data.sow;
+                        text="왼쪽 길게   "+data.crops[state.Seeds].name+" 심기    Q  작물 변경";break;
+                    case Phase.Seeds:
+                        task=TaskId.Cover;seconds=data.cover;text="왼쪽 길게   흙 덮기";break;
+                    case Phase.Buried:
+                        task=TaskId.Water;seconds=data.pour;
+                        if(w.Irrigated) WaterLeft=data.waterCapacity;
+                        if(WaterLeft==0){Target=dip;use=false;text="물 부족    개울에서 왼쪽 길게";}
+                        else text=w.Irrigated?"왼쪽 길게   물길 열기":"왼쪽 길게   물 주기    "+WaterLeft+"회 남음";
+                        break;
+                    case Phase.Wet:
+                        task=TaskId.Ripen;use=false;
+                        var c=data.crops[state.cultivar[Row]];
+                        float left=Ceil((float)((1-f.Growth(Time.timeAsDouble,c.seconds))*c.seconds));
+                        text=c.name+" 자라는 중    "+left+"초";break;
+                    case Phase.Ripe:
+                        task=TaskId.Reap;seconds=data.pluck;
+                        text="왼쪽 길게   "+w.NameOf(Row)+" 수확    +"+data.crops[state.cultivar[Row]].points+"점";break;
+                }
+                if(Focus!=null)
+                {
+                    text+=(Row>=0?"     ":"   ")+"E  "+catalog.NameOf(Focus.kind)+" 줍기";
+                    if(press){ReachFor(Focus);use=false;}
+                }
+                if(active && key.cKey.wasPressedThisFrame)
+                {
+                    bool made=Book.TryCraft(RecipeKey.Hoe)||Book.TryCraft(RecipeKey.Dibble)||Book.TryCraft(RecipeKey.Axe);
+                    if(made)Chime();
+                    w.Notice(made?"수첩의 재료로 도구를 완성했다.":"Tab  수첩에서 필요한 재료를 확인하세요.");
+                }
+            }
+            w.Step=new Goal(task,"농장",1,implement);
+            if(Equipped!=implement){Equipped=drawn=implement;equipAge=0;impulse=0;}
+            equipAge+=dt;
+            if(job!=Row || readyTask!=(int)task){job=Row;readyTask=(int)task;work=Progress=0;}
+            if(axe.Grip.Held)text="E  내려놓기    왼쪽  던지기";
+            Action=text;
+            bool farm=w.Mode==0 && (Row>=0 || task==TaskId.Fetch);
+            working=use && farm && Time.time>=replantAt;
+            if(!working && task!=TaskId.Dig)work=Progress=0;
+            Shader.SetGlobalVector("_GuideAt",new Vector4(Target.x,Target.y,Target.z,
+                w.Armed || Reaching || working?0:w.Axing?.23f:Row>=0?.075f:.15f));
+            w.cultivator.gameObject.SetActive(implement==Implement.Hoe && state.AgeIndex>0);
+            ToolPose(dt);
+            Earthwork(dt);
+            Pose(dt);
+            if(w.Armed){hand.gameObject.SetActive(false);water.gameObject.SetActive(false);}
+            if(!working || !Hold(dt,seconds))return;
+            replantAt=Time.time+.13f;
+            if(task==TaskId.Fetch){WaterLeft=data.waterCapacity;sound.Play(Sound.Stream);return;}
+            var row=Rules.rows[Row];var bed=beds[Row];
+            switch(task)
+            {
+                case TaskId.Dig:
+                    int span=state.Age.reachBeds;
+                    int first=span==1?Row:span==3?Row/3*3:0;
+                    for(int i=first;i<Min(first+span,Rules.Land);i++){
+                        if(Rules.rows[i].Phase!=Phase.Ground)continue;
+                        Rules.rows[i].Dig();w.RefreshCrop(i);
+                        if(implement!=Implement.Hand)gathering.Soil(beds[i].transform.position,7);
+                    }
+                    FinishScratch();
+                    if(implement!=Implement.Hand){impulse=.28f;sound.Play(Sound.Hoe);}
+                    break;
+                case TaskId.Sow:
+                    state.cultivar[Row]=state.Seeds;row.Sow(1);
+                    sound.Play(Sound.Seeds);break;
+                case TaskId.Cover:
+                    row.Cover();gathering.Soil(bed.transform.position,6);sound.Play(Sound.Scrape);break;
+                case TaskId.Water:
+                    if(!w.Irrigated)WaterLeft--;
+                    row.Pour(Time.timeAsDouble);gathering.Pour(eye,Target);sound.Play(Sound.Stream);break;
+                case TaskId.Reap:
+                    w.Pick(Row);sound.Play(Sound.Pull);gathering.Spill(Target,2,false);
+                    replantAt=Time.time+.46f;break;
+            }
+            w.RefreshCrop(Row);
+        }
+    }
+}

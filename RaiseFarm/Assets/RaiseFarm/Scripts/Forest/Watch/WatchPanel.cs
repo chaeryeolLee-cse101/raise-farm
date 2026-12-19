@@ -1,0 +1,138 @@
+using UnityEngine;
+using UnityEngine.UI;
+using static RaiseFarm.Forms;
+using static UnityEngine.Mathf;
+
+namespace RaiseFarm.Forest
+{
+    public partial class ForestHud
+    {
+        Text dayLabel,feed,how,bank;
+        Image scoreLine,timeLine,shade,watchHelp;
+        readonly Image[] enemyMarks=new Image[12];
+        readonly Text[] enemyText=new Text[12];
+        float refreshWatch;
+        static readonly Color Moss=Ink(0xb8e3a4),Cinder=Ink(0xffa278);
+        void CreateWatch()
+        {
+            var panel=new Color(.032f,.054f,.049f,.82f);
+            shade=Element<Image>("Impact",root,Vector2.zero,new(4500,3100));
+            shade.transform.SetAsFirstSibling();
+            var sun=Plate("Watch",root,new(0,-58),new(425,58),panel);
+            Anchor(sun,.5f,1);
+            dayLabel=Caption(sun.transform,new(0,4),new(425,42),Milk,22);
+            timeLine=Plate("Time left",sun.transform,new(-175,-19),new(350,3),Amber);
+            timeLine.rectTransform.pivot=new(0,.5f);
+            var stock=Plate("Larder",root,new(-274,-57),new(478,58),panel);
+            Anchor(stock,1,1);
+            bank=Caption(stock.transform,Vector2.zero,new(476,52),Milk,22);
+            var point=Plate("Guard",root,new(265,-120),new(452,44),Fern);
+            Anchor(point,0,1);feed=Caption(point.transform,Vector2.zero,new(450,42),Milk,20);
+            scoreLine=progress;
+            task.transform.parent.GetComponent<Image>().color=panel;
+            land.transform.parent.gameObject.SetActive(false);recipe.transform.parent.gameObject.SetActive(false);
+            comparison.transform.parent.gameObject.SetActive(false);
+            badge.rectTransform.anchoredPosition=new(-200,-120);
+            badge.rectTransform.sizeDelta=new(338,43);
+            watchHelp=Plate("Field manual",root,new(0,0),new(828,552),new Color(.023f,.045f,.046f,.968f));
+            how=Caption(watchHelp.transform,Vector2.zero,new(745,511),Milk,25);
+            how.alignment=TextAnchor.MiddleLeft;
+            how.lineSpacing=1.27f;
+            for(int i=0;i<enemyMarks.Length;i++){
+                var mark=Plate("Raid bearing",root,Vector2.zero,new(88,29),new Color(.09f,.032f,.014f,.74f));
+                enemyMarks[i]=mark;enemyText[i]=Caption(mark.transform,Vector2.zero,new(88,29),Cinder,17);
+                mark.gameObject.SetActive(false);
+            }
+            watchHelp.gameObject.SetActive(false);
+        }
+        void WatchOverlay(FarmWatch w)
+        {
+            if(!dayLabel)CreateWatch();
+            ShowJournal();
+            var s=w.State;
+            if(path.BookOpen)era.text=s.Age.name+" 시대";
+            var d=w.data;
+            var j=path;
+            bool bookOpen=j.BookOpen;
+            bool help=w.Help && !bookOpen;
+            bool quiet=bookOpen || help;
+            watchHelp.gameObject.SetActive(help);
+            if(help)
+            {
+                how.text="<color=#FFD394><b>내 농장   /   "+s.Age.name+" 시대</b></color>     H  닫기\n"+
+                "1   농사    밭을 보고 왼쪽 길게  ·  Q  씨앗 변경\n"+
+                "흙 파기 → 심기 → 덮기 → 물 주기 → 수확\n"+
+                "물은 개울에서 왼쪽 길게  ·  2  표시한 나무 베기\n"+
+                "E  재료 줍기   Tab  수첩과 일시 정지   C  도구 제작\n"+
+                "G  다음 시대   R  무기 강화   F  식사 "+d.mealCost+"알\n"+
+                "저장고 옆 지킬 방향에 서서  Z  울타리 "+d.fenceCost+"알   X  덫 "+d.trapCost+"알\n"+
+                "N  해질녘으로   3  무기   왼쪽  공격   오른쪽  정면 방어\n"+
+                "밤에는 저장고와 내 몸을 지키세요. 새벽에 회복합니다.\n"+
+                "<color=#BDDCA8>"+w.Forecast+"    "+s.Age.threat+"    "+s.Wave+"기    도움말을 보는 동안에도 시간이 흘러요.</color>";
+            }
+            night.enabled=false;
+            shade.color=new Color(.72f,.11f,.04f,w.HitFlash*.24f);
+            bool focus=j.contactWeight>.08f;
+            dot.gameObject.SetActive(!quiet && !focus);
+            border.gameObject.SetActive(!quiet && !focus);
+            dot.color=w.Armed?(w.Sighted?Cinder:Milk):j.Facing&&j.Near?Amber:Milk;
+            dot.rectTransform.sizeDelta=Vector2.one*(7+w.Cross*14);
+            scoreLine.rectTransform.sizeDelta=new Vector2(380*(s.Final?1:Clamp01((float)s.Score/s.Age.target)),4);
+            var fraction=s.Remaining/(s.Dark?(w.Calm?Min(12,d.nightSeconds):d.nightSeconds):d.daySeconds);
+            timeLine.rectTransform.sizeDelta=new Vector2(350*Clamp01(fraction),3);
+            timeLine.color=w.Alert||s.Dark?Cinder:Amber;
+            task.color=Color.Lerp(Moss,Color.white,w.Flash);
+            if(Time.unscaledTime>=refreshWatch)
+            {
+                refreshWatch=Time.unscaledTime+.09f;
+                task.text=s.Age.name+" 시대     "+(s.Final?"누적 "+s.Total+"점":"발전 "+s.Score+" / "+s.Age.target+(s.CanAdvance?"    G  발전":""));
+                int sec=CeilToInt(s.Remaining);
+                dayLabel.text=s.Day+"일째   "+(s.Dark?w.Forecast:w.Alert?"해질녘":"낮")+"   "+(sec/60)+"분 "+(sec%60).ToString("D2")+"초";
+                bank.text="낟알 "+s.Food+"    체력 "+s.Health+"    저장고 "+s.Integrity;
+                feed.text=s.Dark?s.Age.weapon+" +"+s.Forge+"   ·   "+(w.Calm?"휴식":w.EnRoute+"기 남음   F  회복"):
+                    "밭 "+j.Rules.Land+"칸   ·   "+d.crops[s.Seeds].name+"   ·   물 "+(w.Irrigated?"물길":j.WaterLeft+"회")+"   ·   H  도움말";
+                string info=w.Away?"일시 정지    화면 클릭   계속하기":j.Action;
+                if(!w.Away && !w.Armed && !w.Axing && j.Progress>0)info+="    "+RoundToInt(j.Progress*100)+"%";
+                if(hint.text!=info){hint.text=info;prompt.rectTransform.sizeDelta=new(hint.preferredWidth+54,53);}
+                string detail=Time.time<w.MessageUntil?w.Message:j.ThoughtNow;
+                if(detail.Length==0 && !s.Dark && w.Armed)detail=s.Age.weapon+"  +"+s.Forge+"    공격력 "+s.Damage+"    1  농사    2  개간";
+                if(detail.Length==0 && game.Hints)
+                    detail=s.Dark?(w.Calm?"하늘이 밝아질 때까지 쉬어 가자.":s.Age.threat+"    붉은 표식이 공격할 때 정면을 막으세요."):
+                        w.Alert?w.Forecast+"    "+s.Age.threat+"   ·   해가 지면 무기를 듭니다":
+                        "오늘 밤  "+w.Forecast+"     "+w.SideName+"   Z  울타리 "+d.fenceCost+"알    X  덫 "+d.trapCost+"알    "+(s.Cost>0?"R  강화 "+s.Cost+"알":"강화 완료")+"    N  해질녘";
+                direction.text=detail;
+                sign.rectTransform.sizeDelta=new(direction.preferredWidth+58,49);
+            }
+            sign.gameObject.SetActive(!quiet && !focus && direction.text.Length>0);
+            prompt.gameObject.SetActive(!quiet && !focus && hint.text.Length>0);
+            badge.gameObject.SetActive(!quiet && !s.Dark && game.Hints);
+            var cam=game.Player.Eye;
+            bool guide=!quiet && !focus && game.Hints && (w.Axing || (!w.Armed && (j.Row<0 || j.Refill)) || s.Dark);
+            goal.gameObject.SetActive(guide);
+            if(guide)
+            {
+                var target=s.Dark?w.depot.position+Vector3.up*1.13f:j.Target;
+                var v=cam.WorldToViewportPoint(target);
+                bool side=v.z<=0 || v.x<.05f || v.x>.95f;
+                bool left=Vector3.Dot(cam.transform.right,target-cam.transform.position)<0;
+                heading.text=side?(left?"◀":"▶"):s.Dark?"집":"◆";
+                goal.rectTransform.anchorMin=goal.rectTransform.anchorMax=new Vector2(side?(left?.045f:.955f):v.x,side?.5f:Clamp(v.y,.19f,.81f));
+            }
+            int n=0,atLeft=0,atRight=0;
+            if(!quiet && s.Dark)foreach(var e in w.Enemies)
+            {
+                if(!e.gameObject.activeSelf || e.Dead || n==enemyMarks.Length)continue;
+                var p=cam.WorldToViewportPoint(e.Aim+Vector3.up*(e.Beast?.53f:.93f));
+                bool off=p.z<.04f || p.x<.04f || p.x>.96f;
+                bool left=Vector3.Dot(cam.transform.right,e.Aim-cam.transform.position)<0;
+                var ui=enemyMarks[n];ui.gameObject.SetActive(true);
+                ui.rectTransform.anchorMin=ui.rectTransform.anchorMax=new Vector2(off?(left?.044f:.956f):p.x,off?.31f+.043f*(left?atLeft++:atRight++):Clamp(p.y,.18f,.8f));
+                enemyText[n].text=(off?(left?"◀ ":"▶ "):"")+(e.wind>0?"위험":RoundToInt(100*e.Fraction)+"%");
+                enemyText[n].color=e.wind>0?Color.white:Cinder;
+                ui.color=e.wind>0?new Color(.71f,.16f,.044f,.95f):new Color(.092f,.04f,.026f,.79f);
+                n++;
+            }
+            for(;n<enemyMarks.Length;n++)enemyMarks[n].gameObject.SetActive(false);
+        }
+    }
+}

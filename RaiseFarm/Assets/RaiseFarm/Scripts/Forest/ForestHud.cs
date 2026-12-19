@@ -87,6 +87,7 @@ namespace RaiseFarm.Forest
         {
             var j=path;
             if(!j)return;
+            if(j.watch){WatchOverlay(j.watch);return;}
             ShowJournal();
             night.color=new Color(.046f,.058f,.06f,j.Dawn);
             night.enabled=j.Dawn>0;

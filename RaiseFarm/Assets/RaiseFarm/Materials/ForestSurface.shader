@@ -35,6 +35,22 @@ Shader "RaiseFarm/Woodland"
         float _ClearedLand;
         float4 _GuideAt;
         float4 _Furrow, _FingerStroke;
+        float4 _HearthHour, _HearthCenter;
+        half3 watchLight(half3 c,float3 w)
+        {
+            if(_HearthHour.x<.001)return c;
+            float3 fire=w-float3(-3.39,.62,-1.23);
+            float3 store=w-(_HearthCenter.xyz+float3(0,1.16,0));
+            float3 player=w-_WorldSpaceCameraPos;
+            float reach=dot(player,player);
+            half flame=1.74/(.78+.77*dot(fire,fire))+.91/(1+.65*dot(store,store));
+            half lamp=.72/(1+.17*reach);
+            half3 moon=c*half3(.21,.37,.71)+half3(.006,.015,.038);
+            moon+=(c+.021)*half3(1,.51,.19)*(flame+lamp);
+            half3 haze=half3(.034,.072,.115);
+            moon=lerp(moon,haze,saturate(reach*(.002+.009*_HearthHour.z)));
+            return lerp(c,moon,_HearthHour.x)+c*half3(.66,.16,.003)*_HearthHour.y;
+        }
         float4 _NewLoam;
         struct In { float3 p:POSITION; float3 n:NORMAL; float4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         struct Out {float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 obj:TEXCOORD1;half3 n:TEXCOORD2;half3 col:COLOR;};
@@ -122,7 +138,7 @@ Shader "RaiseFarm/Woodland"
             float2 spray=i.obj.xz*1.9+i.obj.y*float2(.71,.83);
             half veins=tex(spray).r*.69+tex(spray*2.14).g*.31;
             clip(veins-.426);
-            return half4(i.col*(.42+1.81*veins*veins)+i.n,1);
+            return half4(watchLight(i.col*(.42+1.81*veins*veins)+i.n,w),1);
             #else
             float3 n=normalize(i.n)*IS_FRONT_VFACE(front,1,-1);
             float2 uv=i.obj.xz+i.obj.y*float2(.47,.81);
@@ -337,7 +353,7 @@ Shader "RaiseFarm/Woodland"
                 half ridges=sin(196*p.x+p.y*17);
                 result*=1-.56*shadow+stroke*(ridges*.28-.22)*_FingerStroke.w;
             }
-            return half4(result,1);
+            return half4(watchLight(result,w),1);
             #endif
         }
         ENDHLSL

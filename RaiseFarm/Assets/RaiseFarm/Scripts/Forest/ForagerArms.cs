@@ -68,7 +68,8 @@ namespace RaiseFarm.Forest
             var hand=journey.hand;
             bool bare=hand.gameObject.activeInHierarchy;
             bool cup=bare && journey.secondHand.gameObject.activeInHierarchy;
-            Transform tool=axe.gameObject.activeInHierarchy?axe:
+            var weapon=journey.watch && journey.watch.Shooting?journey.watch.weapon:null;
+            Transform tool=weapon?weapon:axe.gameObject.activeInHierarchy?axe:
                 journey.hoe.gameObject.activeInHierarchy?journey.hoe:
                 journey.dibble.gameObject.activeInHierarchy?journey.dibble:null;
             var cargo=journey.axe.Grip.Held;
@@ -129,6 +130,7 @@ namespace RaiseFarm.Forest
                         journey.CupSoil(eye,right.Hollow);
                     }
                 }
+                else if(weapon)right.Wrap(eye,weapon.position,weapon.up,.019f);
                 else if(tool==axe)
                     right.Wrap(eye,tool.TransformPoint(-.018f,.133f,.0056f),tool.up,.014f);
                 else if(tool==journey.hoe)

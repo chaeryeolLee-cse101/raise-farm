@@ -19,7 +19,7 @@ namespace RaiseFarm.Forest
         public HarvestRules Rules {get;}=new();
         public int Index {get;private set;}
         public int Done {get;private set;}
-        public Goal Goal=>plan.steps[Index];
+        public Goal Goal=>watch?watch.Step:plan.steps[Index];
         public TaskId Task=>Goal.task;
         public Implement Equipped {get;private set;}
         public int Unlocked {get;private set;}
@@ -54,6 +54,8 @@ namespace RaiseFarm.Forest
             handRake=HandRake.Load();
             Player.TrailGait=true;
             BeginDiscovery();
+            watch=GetComponent<FarmWatch>();
+            if(watch){StartWatch();return;}
             Enter();
         }
         public void Say(string s,float seconds=3.3f){Thought=s;speechUntil=Time.time+seconds;}
@@ -88,9 +90,11 @@ namespace RaiseFarm.Forest
         {
             if(!Player.enabled)return;
             var k=Keyboard.current;var m=Mouse.current;
+            if(watch && watch.PauseWhenAway())return;
             if(Browse(k,m))return;
             float dt=Time.deltaTime;
             bool active=Player.Active && k!=null && m!=null && !Player.Guided;
+            if(watch){WatchFrame(dt,k,m,active);return;}
             if(active && !Ending && !axe.Busy && !Reaching)
             {
                 int old=(int)Equipped,choice=old;
