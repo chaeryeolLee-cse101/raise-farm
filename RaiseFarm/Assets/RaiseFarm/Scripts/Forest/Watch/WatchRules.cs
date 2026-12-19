@@ -67,7 +67,7 @@ namespace RaiseFarm.Forest
             if(Dark || !CanAdvance)return false;
             Score-=Age.target;AgeIndex++;Seeds=AgeIndex;return true;
         }
-        public void ChangeSeed(){Seeds=(Seeds+1)%(AgeIndex+1);}
+        public void ChangeSeed(){Seeds=(Seeds+1)%(Final?plan.crops.Length:AgeIndex+1);}
         public bool Spend(int units)
         {
             if(units<=0 || Food<units)return false;

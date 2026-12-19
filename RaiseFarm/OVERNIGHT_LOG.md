@@ -8,8 +8,8 @@
 | 한 번에 돌리는 검증 | 통과 | dda2e7c Verify.ps1, Evidence/test_results/foundation.json |
 | 봇 | 통과 | 6d34a5b SameInputBotReplaysAndMatchesNormalSpeed pilot1.json · replay.csv |
 | 기준선 | 통과 | c3fe5ea BaselineProof.MeasuredDaysAndSevenViews, baselineLocal.json, Evidence/baseline.md |
-| 저장과 이어하기 | 하는 중 |  |
-| 시대마다 다른 농사 | 안 함 |  |
+| 저장과 이어하기 | 통과 | a82dc91 FullSceneArchiveEra0~6, ArchiveCases, Evidence/archive · archive1.json |
+| 시대마다 다른 농사 | 하는 중 |  |
 | 전투에 선택지 | 안 함 |  |
 | 수확이 선택으로 이어짐 | 안 함 |  |
 | 시대가 바뀌면 세상이 바뀜 | 안 함 |  |
@@ -39,3 +39,4 @@
 Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 발견했다. 직접 다루는 모든 출력은 프로젝트 안으로 제한한다.
 09:22 | 기준선 | c3fe5ea 5/5. 낮 102·235·431알, 두 밤 승리, 셋째 휴식. 1920×1080 편집기 100.63 FPS, 오류 0. 같은 자리 7장을 열어 확인. 다음은 저장.
 검사 환경 — Unity 성능 패키지가 자동 생성하던 XML 경로를 검증 실행 동안만 프로젝트의 Evidence/test_results로 돌렸다. 기존 시스템 파일은 열거나 삭제하지 않았다.
+09:26 | 저장과 이어하기 | 첫날·매일 아침·시대 전환·종료 저장, 밤은 그날 아침 복구. 독립 JSON과 직전 백업을 선택하고 PlayerPrefs는 제외. 손상·구판·장면 교체 검사 및 화면 3장 확인 | 16/16 a82dc91 | 다음은 시대마다 다른 농사

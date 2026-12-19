@@ -9,6 +9,7 @@ namespace RaiseFarm.Forest
         internal FarmWatch watch;
         int readyTask=-1, felled=-1;
         float replantAt;
+        bool needNewPress;
         internal void Chime()=>Ring();
         internal void NewEra()
         {
@@ -44,6 +45,8 @@ namespace RaiseFarm.Forest
             if(!w.Armed)w.weapon.gameObject.SetActive(false);
             active=active && !Player.Guided && !axe.Grip.Held && !Reaching && axe.Grip.LastUse!=Time.frameCount;
             bool use=active && mouse.leftButton.isPressed;
+            if(!use)needNewPress=false;
+            if(needNewPress)use=false;
             bool press=active && key.eKey.wasPressedThisFrame;
             if(Reaching)
             {
@@ -159,33 +162,28 @@ namespace RaiseFarm.Forest
             if(!working || !Hold(dt,seconds))return;
             replantAt=Time.time+.13f;
             if(task==TaskId.Fetch){WaterLeft=data.waterCapacity;sound.Play(Sound.Stream);return;}
-            var row=Rules.rows[Row];var bed=beds[Row];
+            var bed=beds[Row];
+            if(w.WorkBeds(Row,task)==0)return;
+            if(w.Automatic)needNewPress=true;
             switch(task)
             {
                 case TaskId.Dig:
-                    int span=state.Age.reachBeds;
-                    int first=span==1?Row:span==3?Row/3*3:0;
-                    for(int i=first;i<Min(first+span,Rules.Land);i++){
-                        if(Rules.rows[i].Phase!=Phase.Ground)continue;
-                        Rules.rows[i].Dig();w.RefreshCrop(i);
-                        if(implement!=Implement.Hand)gathering.Soil(beds[i].transform.position,7);
-                    }
+                    if(implement!=Implement.Hand)gathering.Soil(bed.transform.position,7);
                     FinishScratch();
                     if(implement!=Implement.Hand){impulse=.28f;sound.Play(Sound.Hoe);}
                     break;
                 case TaskId.Sow:
-                    state.cultivar[Row]=state.Seeds;row.Sow(1);
                     sound.Play(Sound.Seeds);break;
                 case TaskId.Cover:
-                    row.Cover();gathering.Soil(bed.transform.position,6);sound.Play(Sound.Scrape);break;
+                    gathering.Soil(bed.transform.position,6);sound.Play(Sound.Scrape);break;
                 case TaskId.Water:
                     if(!w.Irrigated)WaterLeft--;
-                    row.Pour(Time.timeAsDouble);gathering.Pour(eye,Target);sound.Play(Sound.Stream);break;
+                    gathering.Pour(eye,Target);sound.Play(Sound.Stream);break;
                 case TaskId.Reap:
-                    w.Pick(Row);sound.Play(Sound.Pull);gathering.Spill(Target,2,false);
+                    sound.Play(Sound.Pull);gathering.Spill(Target,2,false);
                     replantAt=Time.time+.46f;break;
             }
-            w.RefreshCrop(Row);
+
         }
     }
 }

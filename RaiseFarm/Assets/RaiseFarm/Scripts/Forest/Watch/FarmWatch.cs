@@ -39,7 +39,7 @@ namespace RaiseFarm.Forest
         static readonly string[] sides={"북쪽","동쪽","남쪽","서쪽"};
         public static readonly Vector3[] Directions={Vector3.forward,Vector3.right,Vector3.back,Vector3.left};
         public static int Bearing(Vector3 v)=>Abs(v.x)>Abs(v.z)?(v.x>0?1:3):(v.z>0?0:2);
-        float growAt,meals,autoAt;
+        float growAt,meals;
         float dusk;
         int savedMode;
         Light sun;
@@ -124,14 +124,7 @@ namespace RaiseFarm.Forest
             {
                 var f=J.Rules.rows[i];
                 if(f.Phase==Phase.Wet)RefreshCrop(i);
-                if(!State.Dark && Automatic && i==0 && Time.time>=autoAt && i!=J.Row)
-                {
-                    if(f.Phase==Phase.Ripe){Pick(i);autoAt=Time.time+2;}
-                    else if(f.Phase==Phase.Ground){
-                        f.Dig();f.Sow(2);f.Cover();f.Pour(Time.timeAsDouble);
-                        State.cultivar[i]=State.Seeds; RefreshCrop(i);autoAt=Time.time+2;
-                    }
-                }
+
             }
         }
         public void Modes(int mode)

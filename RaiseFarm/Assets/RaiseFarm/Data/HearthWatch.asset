@@ -9293,27 +9293,27 @@ MonoBehaviour:
     plant: {fileID: 5361940549091654393}
   - name: "\uBC00"
     points: 32
-    goods: 7
+    goods: 12
     seconds: 6
     plant: {fileID: 3250564231335997366}
   - name: "\uBC30\uCD94"
     points: 38
-    goods: 12
+    goods: 15
     seconds: 8
     plant: {fileID: -7632887471008965441}
   - name: "\uC625\uC218\uC218"
     points: 45
-    goods: 11
+    goods: 19
     seconds: 7
     plant: {fileID: 1762902515553731775}
   - name: "\uD574\uBC14\uB77C\uAE30"
     points: 53
-    goods: 13
+    goods: 23
     seconds: 8
     plant: {fileID: -2448772300096759299}
   - name: "\uBE5B\uC774\uC0AD"
     points: 64
-    goods: 15
+    goods: 30
     seconds: 6
     plant: {fileID: 3611064341164882819}
   calendar: 0000000001000000020000000300000000000000020000000100000003000000

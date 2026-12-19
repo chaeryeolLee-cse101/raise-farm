@@ -12,6 +12,7 @@ namespace RaiseFarm.Forest
         public enum Role { Idle, Farm, Guard, Full }
         public Role Policy {get;private set;}
         public int Presses {get;private set;}
+        public int Steps {get;private set;}
         public int FarmPresses {get;private set;}
         public int Attacks {get;private set;}
         public int Blocks {get;private set;}
@@ -94,8 +95,12 @@ namespace RaiseFarm.Forest
             pointer.delta=Vector2.ClampMagnitude(new Vector2(yaw,pitch),35)/.093f;
             v.y=0;
             if(v.magnitude>near && Abs(yaw)<30){
+                if(!keyboard.wKey.isPressed)Steps++;
                 keys.Press(Key.W);
-                if(v.magnitude>near+2.4f)keys.Press(Key.LeftShift);
+                if(v.magnitude>near+2.4f){
+                    if(!keyboard.leftShiftKey.isPressed)Steps++;
+                    keys.Press(Key.LeftShift);
+                }
             }
             return Max(Abs(yaw),Abs(pitch));
         }

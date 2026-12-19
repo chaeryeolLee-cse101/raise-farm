@@ -50,7 +50,7 @@ namespace RaiseFarm.Forest
                 age=s.AgeIndex,points=s.Score,total=s.Total,food=s.Food,day=s.Day,land=s.farm.Land,
                 harvested=s.farm.Harvested,forge=s.Forge,seed=s.Seeds,water=J.WaterLeft,survived=s.Survived,
                 walls=(int[])s.wall.Clone(),traps=(int[])s.trap.Clone(),rewards=(int[])s.Rewards.Clone(),
-                best=Best,options=Options,seconds=s.Remaining,dayYield=DayYield,wood=J.Wood,
+                best=Best,techniques=Techniques,options=Options,seconds=s.Remaining,dayYield=DayYield,wood=J.Wood,
                 collected=new bool[J.sites.Length]
             };
             foreach(var piece in J.Timber)if(piece && piece.Type==Kind.Log)r.wood++;
@@ -75,7 +75,7 @@ namespace RaiseFarm.Forest
         internal bool AdvanceEra()
         {
             if(!State.Advance())return false;
-            J.NewEra();SetEra();SaveNow();
+            J.NewEra();SetEra();Teaching();SaveNow();
             return true;
         }
         void EnterFarm()
@@ -86,14 +86,14 @@ namespace RaiseFarm.Forest
         public void NewFarm()
         {
             if(!AtTitle)return;
-            EnterFarm();SaveDawn();
+            EnterFarm();Teaching();SaveDawn();
             if(!string.IsNullOrEmpty(ArchiveHint))Notice(ArchiveHint,6);
         }
         public void ContinueFarm()
         {
             if(!AtTitle || !HasContinue)return;
             var r=slot.current;morning=slot.dawn;
-            State.Restore(r);DayYield=r.dayYield;
+            State.Restore(r);DayYield=r.dayYield;Techniques=r.techniques;Teaching();
             J.RestoreClearing(r);SetEra();
             ShowDefences();
             EnterFarm();

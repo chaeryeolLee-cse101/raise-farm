@@ -7,7 +7,8 @@ namespace RaiseFarm.Forest
 {
     public partial class ForestHud
     {
-        Text dayLabel,feed,how,bank;
+        Text dayLabel,feed,how,bank,techText;
+        Image lesson;
         Image scoreLine,timeLine,shade,watchHelp;
         readonly Image[] enemyMarks=new Image[12];
         readonly Text[] enemyText=new Text[12];
@@ -44,6 +45,9 @@ namespace RaiseFarm.Forest
                 mark.gameObject.SetActive(false);
             }
             watchHelp.gameObject.SetActive(false);
+            lesson=Plate("First use",root,new(0,-170),new(878,46),panel);
+            Anchor(lesson,.5f,1);
+            techText=Caption(lesson.transform,Vector2.zero,new(850,44),Moss,21);
         }
         Image front;
         Text frontTitle,frontDetail,frontKeys,frontHint;
@@ -86,6 +90,8 @@ namespace RaiseFarm.Forest
             bool help=w.Help && !bookOpen;
             bool quiet=bookOpen || help;
             watchHelp.gameObject.SetActive(help);
+            lesson.gameObject.SetActive(!quiet && !s.Dark && Time.time<w.TechniqueUntil);
+            if(lesson.gameObject.activeSelf)techText.text=w.Tip;
             if(help)
             {
                 how.text="<color=#FFD394><b>내 농장   /   "+s.Age.name+" 시대</b></color>     H  닫기\n"+

@@ -28,7 +28,7 @@ namespace RaiseFarm.Forest
         public int known,made,bookEra;
         public bool[] collected=Array.Empty<bool>();
         public float seconds=108;
-        public int best;
+        public int best,techniques;
         public FarmOptions options=new();
         public bool Valid(WatchPlan p)
         {
