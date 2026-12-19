@@ -25,7 +25,11 @@
 | 날씨 두 가지 | 통과 | 228066c TailwindAddsGrainWithoutFreePoints, DrizzleOnlyWatersCoveredBedsAndRestores · Evidence/ui/breeze.png, drizzle.png · rewards.csv · weatherFinal.json |
 | 조작 키 바꾸기 | 통과 | 8838dd8 RebindThroughPausePersistsAndOnlyNewKeyWorks · Evidence/ui/key-*.png · keyMap.json |
 | 게임패드 지원 | 통과 | ed80788 PadStartsNavigatesFarmsAndLooks, PadBuildsFightsAndChooses · Evidence/ui/gamepad*.png · gamepad2.json |
-| 마지막 깐깐한 재검사 | 하는 중 | 보류 항목 재검증 완료. 9번 전체 확인 |
+| 마지막 깐깐한 재검사 | 통과 | 3ccf13e strictFinal 73/73 · strictFinal-proof.csv, usage.csv, strictFinal-integrity.txt, MORNING_REPORT.md |
+| 적 외형과 관절 | 사람 확인 대기 | Evidence/looks/inspection.md |
+| 농장 배치와 시대 연출 | 사람 확인 대기 | Evidence/eras/yard.md, hands.md, unlocks.png |
+| 난이도와 입력 감각 | 사람 확인 대기 | Evidence/ui/night-1920.png, gamepad-field.png, key-assigned.png |
+| 실제 출력 음량 | 사람 확인 대기 | Evidence/build/final-player.txt, Evidence/ui/options-1920.png |
 
 ## 작업 시작 시점
 편집기에서 열린 HearthWatch.unity의 FarmWatch와 WatchPlan을 조회했다. WatchRules에서 낮 108초, 밤 최대 38초, 패배 손실은 식량의 1/4 내림과 12 중 작은 값, 시대와 밭은 유지한다. 시작 식량 5, 저장고와 체력 각 100. 빌드 목록은 SampleScene만 등록돼 있다.
@@ -72,3 +76,7 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 12:24 | 봇·농사 재검증 | 71/71 f2a1c13. 포커스 없는 편집기에서도 일반과 가속 각 10알·7입력, 임시 설정 원복. 새 엔딩 2일 661알 149입력. 농사 재생에서 나무 1그루와 시대별 파종→수확 모두 관측. 다음 전투.
 14:58 | 전투 실전 | 72/72 6de06c7. 가상 패드 시야가 늑대를 따라가지 못해 마우스로 추적. 막기 1, 받아치기 1, 방패 파괴 3. 12:31 검증 완료 뒤 14:57 재개 시 편집기 종료 확인. 동일 버전으로 다시 열고 30초 후 첫 재접속 성공, 오류 0. 다음은 소리.
 15:01 | 소리 실전 | 73/73 786d44e. 18종 재생과 낮·밤 배경음 재생 지점 변화. 접속 복구 직후 검사 전 콘솔 수치 1, 컴파일 오류 없음, 종료 오류·경고 0. 실제 스피커는 사람 확인. 다음은 마지막 재검사.
+15:41 | 마지막 깐깐한 재검사 | 3ccf13e strictRestart·strictFinal 73/73, 건너뜀·오류·경고 0. 증거 27건 대조. 한 판 30,434프레임에서 시대별 수확·막기와 받아치기·소리 18종까지 사용. 고장 5건은 각 72/73으로 지정한 1건만 실패 후 원본 해시 복구. 목표 원문 동일.
+15:41 | 재측정 | 120일 네 정책 재실행, 전체 25/30승. 메모리 +8.19%·+0.89%. 화면 18쌍 재계산. 셋째 날 아침의 휴식 예정과 엔딩 뒤 실제 습격이 달라 밤에 다시 관측해 승리 확인. 최종 낮 평균 649.33알, 편집기 88.46 FPS. 실행판 108.05 FPS와 장치 진단 2건은 별도 기록.
+15:41 | 화면 | 두 해상도 14장과 엔딩 점검. 추가 요청에 맞춰 실전 농기구·작물 사진 14장 대조. 다섯 시대안은 자료로 검토하고 이번 검증의 일곱 시대는 유지했다. 기본 손잡이와 자세가 비슷한 점은 사람 확인 대기.
+15:41 | 남은 작업 전부 막힘 | Tripo 잔액·가격 연결 없음. 크레딧 사용 0, 결제 0. 목표 미달로 중단하고 MORNING_REPORT.md에 증거 및 제약 기록. 편집기 Play 종료, 자동 틱 해제. 원격 전송 없음.
