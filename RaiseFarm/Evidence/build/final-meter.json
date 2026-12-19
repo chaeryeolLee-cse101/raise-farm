@@ -1,0 +1,30 @@
+{
+  "run": "final",
+  "startUTC": "2026-12-19T11:54:58.4500082Z",
+  "game": "Builds/Windows/RaiseFarm.exe",
+  "bytes": 667136,
+  "hash": "281A43F39D6083EAA0F2C2CB496EE53B62B62123DD20C1F52D7A4591CF615AE1",
+  "frames": 12967,
+  "seconds": 120.01009089999995,
+  "average": 108.04924738207998,
+  "low1": 52.82791914890162,
+  "slowFrames": 130.0,
+  "maxMs": 134.91929999999286,
+  "logAlerts": 2,
+  "player": {
+    "width": "1920",
+    "height": "1080",
+    "errors": "0",
+    "inputs": "87",
+    "harvest": "136",
+    "day": "1",
+    "era": "2",
+    "night": "True",
+    "kills": "2",
+    "renderScale": "1.00",
+    "interval": "1",
+    "gpu": "AMD Radeon 760M Graphics",
+    "buildGUID": "6cb20e1247104308a60e498082f47be8",
+    "rendered": "12967"
+  }
+}

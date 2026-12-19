@@ -1,0 +1,21 @@
+{
+  "file": "Assets/RaiseFarm/Scripts/Forest/Watch/HarvestGifts.cs",
+  "change": "FieldWeather.Breeze?1:0 -> FieldWeather.Breeze?2:0",
+  "head": "ed807884e98c95cdf3ac816526b637c6c5dc971f",
+  "started": "2026-12-19T12:09:27.4167771Z",
+  "restored": "2026-12-19T12:11:50.0159973Z",
+  "before": "58B7C1E868273D5536AD903E6CCE0C74759894857377667D909819564C87868B",
+  "altered": "8C901302C5A2CA837DC170133B6441EF4CC0F63328C7ADECC19DFDCD7AD6E20B",
+  "after": "58B7C1E868273D5536AD903E6CCE0C74759894857377667D909819564C87868B",
+  "target": "TailwindAddsGrainWithoutFreePoints",
+  "status": "Failed",
+  "message": "System.InvalidOperationException : wind harvest",
+  "summary": {
+    "total": 69,
+    "passed": 68,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "otherFailures": []
+}

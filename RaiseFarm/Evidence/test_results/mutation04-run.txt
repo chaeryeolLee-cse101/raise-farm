@@ -1,0 +1,33 @@
+error: 1 of 69 tests failed: LiveFarm.LedgerKeepsThreeTotalsAcrossDaysAndReload
+error: 1 of 69 tests failed: LiveFarm.LedgerKeepsThreeTotalsAcrossDaysAndReload
+
+
+total        : 69
+passed       : 68
+failed       : 1
+skipped      : 0
+inconclusive : 0
+
+
+
+
+
+fullName   : LiveFarm.LedgerKeepsThreeTotalsAcrossDaysAndReload
+status     : Failed
+duration   : 0.9727281
+message    : System.InvalidOperationException : totals
+stackTrace :   at RaiseFarm.Forest.FieldInspection+<ReadLedger>d__21.MoveNext () [0x0028b] in 
+             C:\UnityProjects\raise-farm\RaiseFarm\Assets\RaiseFarm\Scripts\Forest\Watch\LedgerInspection.cs:32 
+               at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\co
+             m.unity.test-framework@bd7f943e9647\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+              
+
+
+
+Verification failed
+At C:\UnityProjects\raise-farm\RaiseFarm\Verify.ps1:57 char:5
++     throw 'Verification failed'
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Verification failed:String) [], RuntimeException
+    + FullyQualifiedErrorId : Verification failed
+ 

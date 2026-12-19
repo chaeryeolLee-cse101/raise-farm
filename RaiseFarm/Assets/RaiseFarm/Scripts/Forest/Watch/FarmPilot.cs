@@ -24,6 +24,9 @@ namespace RaiseFarm.Forest
         public static FarmPilot Active {get;private set;}
         public static Keyboard Keys=>Active?Active.keyboard:Keyboard.current;
         public static Mouse Pointer=>Active?Active.mouse:Mouse.current;
+#if UNITY_EDITOR
+        InputSettings priorSettings,sessionSettings;
+#endif
         Keyboard keyboard;
         Mouse mouse;
         FarmWatch w;
@@ -45,6 +48,24 @@ namespace RaiseFarm.Forest
             Policy=(Role)System.Enum.Parse(typeof(Role),role);
             w=GetComponent<FarmWatch>();s=w.State;j=w.J;
             random=new System.Random(seed);preference=random.Next(2);
+#if UNITY_EDITOR
+            // The editor may yield focus during a long run. Route synthetic
+            // events to the playing scene while a pilot is connected.
+            priorSettings=InputSystem.settings;
+            sessionSettings=Instantiate(priorSettings);
+            sessionSettings.hideFlags=HideFlags.HideAndDontSave;
+            sessionSettings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+            sessionSettings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            // InputManager deletes the default temporary instance when it
+            // relinquishes ownership. Keep the exact object for Disconnect.
+            var flags=priorSettings.hideFlags;
+            try{
+                if(flags==HideFlags.HideAndDontSave)priorSettings.hideFlags=HideFlags.DontSave;
+                InputSystem.settings=sessionSettings;
+            }finally{
+                if(priorSettings)priorSettings.hideFlags=flags;
+            }
+#endif
             keyboard=InputSystem.AddDevice<Keyboard>();
             mouse=InputSystem.AddDevice<Mouse>();
             Active=this;
@@ -58,6 +79,12 @@ namespace RaiseFarm.Forest
             if(keyboard!=null && keyboard.added)InputSystem.RemoveDevice(keyboard);
             if(mouse!=null && mouse.added)InputSystem.RemoveDevice(mouse);
             keyboard=null;mouse=null;
+#if UNITY_EDITOR
+            if(sessionSettings && InputSystem.settings==sessionSettings && priorSettings)InputSystem.settings=priorSettings;
+            // Restoring settings disposes the session copy in InputManager.
+            if(sessionSettings && InputSystem.settings!=sessionSettings)Destroy(sessionSettings);
+            sessionSettings=priorSettings=null;
+#endif
         }
         void OnDestroy()=>Disconnect();
         void Queue()

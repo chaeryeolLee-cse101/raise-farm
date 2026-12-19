@@ -1,0 +1,21 @@
+{
+  "file": "Assets/RaiseFarm/Scripts/Forest/Watch/WatchRules.cs",
+  "change": "Kills++;TotalDefeats++; -> Kills++;TotalDefeats+=7;",
+  "head": "ed807884e98c95cdf3ac816526b637c6c5dc971f",
+  "started": "2026-12-19T12:07:04.8447825Z",
+  "restored": "2026-12-19T12:09:26.9034163Z",
+  "before": "0BC704632032672CB537785A954307A0278E3BEABF34867E4E37BC5FD971D037",
+  "altered": "36AD1ACCD360BC83CB7660EBE38BDAB95EE223D6D8C8A73A53832742AEC1E6CB",
+  "after": "0BC704632032672CB537785A954307A0278E3BEABF34867E4E37BC5FD971D037",
+  "target": "LedgerKeepsThreeTotalsAcrossDaysAndReload",
+  "status": "Failed",
+  "message": "System.InvalidOperationException : totals",
+  "summary": {
+    "total": 69,
+    "passed": 68,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "otherFailures": []
+}

@@ -1,0 +1,21 @@
+{
+  "file": "Assets/RaiseFarm/Scripts/Forest/Watch/Milestones.cs",
+  "change": "Grant(0,s.Reaped>=1) -> Grant(0,s.Reaped>=91)",
+  "head": "ed807884e98c95cdf3ac816526b637c6c5dc971f",
+  "started": "2026-12-19T12:04:43.1421138Z",
+  "restored": "2026-12-19T12:07:04.3499688Z",
+  "before": "0A756168B4BF6DF8151433854FFD036B88825953D59E60A3F9A73F12905F6E3C",
+  "altered": "0F978C2CAB8755B35172F27E8019DAB6E3D2D80E7AB11CAA8C166E779CB0ADD1",
+  "after": "0A756168B4BF6DF8151433854FFD036B88825953D59E60A3F9A73F12905F6E3C",
+  "target": "TwentyAchievementsHaveDistinctRulesNotifyAndPersist",
+  "status": "Failed",
+  "message": "System.InvalidOperationException : first toast",
+  "summary": {
+    "total": 69,
+    "passed": 68,
+    "failed": 1,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "otherFailures": []
+}

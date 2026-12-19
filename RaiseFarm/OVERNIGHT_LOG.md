@@ -6,26 +6,26 @@
 | 도구 점검 | 통과 | dda2e7c initial.png, single.json, import.txt |
 | Tripo 연결·모델 교체 | 막힘 | Evidence/tripo_plan.md |
 | 한 번에 돌리는 검증 | 통과 | dda2e7c Verify.ps1, Evidence/test_results/foundation.json |
-| 봇 | 통과 | 6d34a5b SameInputBotReplaysAndMatchesNormalSpeed pilot1.json · replay.csv |
+| 봇 | 하는 중 | cropProof 재생 입력 0회, 백그라운드 원인 진단 |
 | 기준선 | 통과 | c3fe5ea BaselineProof.MeasuredDaysAndSevenViews, baselineLocal.json, Evidence/baseline.md |
 | 저장과 이어하기 | 통과 | a82dc91 FullSceneArchiveEra0~6, ArchiveCases, Evidence/archive · archive1.json |
-| 시대마다 다른 농사 | 통과 | c292a2c SeasonalFarmActionsAndHints 등 4건, Evidence/farming.md · farm1.json |
-| 전투에 선택지 | 통과 | c149f47 MatchedRaidsAndEnemyResponses 외 2건, Evidence/combat.md, defence · raid3.json |
+| 시대마다 다른 농사 | 하는 중 | 청동기 수확부터 실제 사용 횟수 재검증 |
+| 전투에 선택지 | 안 함 | 재검사 통과 취소 · 첫 실전에서 받아치기 0 |
 | 수확이 선택으로 이어짐 | 통과 | 4506027 Reward00~17ChangesAnAction, ThreeOptionsSaveAndRepeat, NoBranchDominatesBoth, Evidence/rewards.md · gifts2.json |
 | 시대가 바뀌면 세상이 바뀜 | 통과 | 8566098 EvolutionStopsTimeIsSkippableAndListsUnlocks 등 3건, Evidence/eras/diff.md · epoch3.json |
-| 미래 시대 이후의 목표 | 통과 | 12128f9 TrueCampaignFromTitleToLastRaid, EndlessRecordAndEscalation, Evidence/story.csv, ending.png · ending1.json |
+| 미래 시대 이후의 목표 | 안 함 | cropProof 시작 화면에 멈춤. 입력 복구 후 재검증 |
 | 처음 하는 사람도 헤매지 않음 | 통과 | 7c56f77 LessonsFollowWorkOnlyThenRetire 등 5건 · Evidence/ui/sizes.csv와 14장, ending.png · welcome.json |
 | 안 죽고 잘 돈다 | 통과 | 90eaf27 EveryReferenceAndShaderSurvivesAllAges, ThirtyDaysBothWithAndWithoutTenReloads, WindowsReleaseRunsTwoMinutesAtFullHD · Evidence/build.md, Builds/Windows/RaiseFarm.exe · endurance.json |
 | 겉모습과 움직임 | 통과 | 0e4555b TravelMatchesPlantedFeetAtWalkFlankAndRun, NoBindPoseTurnSnapsOrMissingHitAndFall · Evidence/looks/inspection.md · motion.json |
 | 시대별 농장 풍경 | 통과 | 4e05298 NineBlenderSetsAndNewClearingsEveryAge, PanoramasCoverAllSevenAges, Evidence/eras/yard.md · diff.md · yard.json |
-| 소리 | 통과 | ced0a9b EventPlaybackAndChangingScore · Evidence/test_results/events.csv · melody2.json |
+| 소리 | 안 함 | 재검사 통과 취소 · 첫 실전에서 막기·받아치기 음원 0 |
 | 균형 측정표 | 통과 | 3696537 ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent · Evidence/balance.md · rates2.json |
 | 도전 과제 20개 | 통과 | 9c0f056 TwentyAchievementsHaveDistinctRulesNotifyAndPersist · Evidence/ui/medal.png, medals.png · badges.json |
 | 통계 화면 | 통과 | ada0e9b LedgerKeepsThreeTotalsAcrossDaysAndReload · Evidence/ui/ledger.png · ledger2.json |
 | 날씨 두 가지 | 통과 | 228066c TailwindAddsGrainWithoutFreePoints, DrizzleOnlyWatersCoveredBedsAndRestores · Evidence/ui/breeze.png, drizzle.png · rewards.csv · weatherFinal.json |
 | 조작 키 바꾸기 | 통과 | 8838dd8 RebindThroughPausePersistsAndOnlyNewKeyWorks · Evidence/ui/key-*.png · keyMap.json |
-| 게임패드 지원 | 하는 중 |  |
-| 마지막 깐깐한 재검사 | 안 함 |  |
+| 게임패드 지원 | 통과 | ed80788 PadStartsNavigatesFarmsAndLooks, PadBuildsFightsAndChooses · Evidence/ui/gamepad*.png · gamepad2.json |
+| 마지막 깐깐한 재검사 | 하는 중 | 1~5 수행 후 6번 규정에 따라 취소 항목 재검증 |
 
 ## 작업 시작 시점
 편집기에서 열린 HearthWatch.unity의 FarmWatch와 WatchPlan을 조회했다. WatchRules에서 낮 108초, 밤 최대 38초, 패배 손실은 식량의 1/4 내림과 12 중 작은 값, 시대와 밭은 유지한다. 시작 식량 5, 저장고와 체력 각 100. 빌드 목록은 SampleScene만 등록돼 있다.
@@ -64,3 +64,8 @@ Unity Test Framework가 자동으로 쓰는 기본 결과 XML을 로그에서 �
 11:37 | 날씨 두 가지 | 3일 주기 맑음·산들바람(+1알)·이슬비(덮은 땅에 물). 불이익과 자동 수확은 제외. 두 화면 열람. 18개 선택 번호 일치. 6일 총 7,341알·5,238알·5,238알. | 66/66 228066c | 다음은 조작 키 바꾸기
 11:42 | 조작 키 바꾸기 | Esc → 조작 키 → Enter에서 키 변경. 중복 거절·취소·초기화와 메시지, 새 장면에서 이동과 도움말 입력 검증. 확인·뒤로·메뉴 방향키와 마우스는 고정. | 67/67 8838dd8 | 다음은 게임패드 지원
 11:47 | 패드 첫 검증 | gamepad 68/69. 시설·회피·모아치기·보상 성공. 200프레임 검사 전체가 3.42초라 맨손 6.6초를 채우지 못했다. 작업 시간과 프레임 수는 유지하고 검사 시각을 프레임당 0.05초로 고정.
+11:51 | 게임패드 지원 | 기존 입력 체계에서 스틱·트리거·LB 조합을 쓰고 화면도 전환. 긴 패드 키 설명이 넘쳐 안내 폭 수정 후 4장 확인. 가상 패드로 검증, 물리 기기 감각은 사람 확인. | 69/69 ed80788 | 다음은 마지막 깐깐한 재검사
+11:59 | 재검사 1~3 | strictStart 69/69. Proof 22개 결과와 커밋 일치. 새 빌드 120.01초 108.05/52.83 FPS, 실행 전 두 장치 진단은 동일. 자동 설정 6개 원복. usage-first 30,378프레임, 대습격과 끝없는 밤 17연승, 22밤 후 첫 패배. 청동기 수확 및 막기·받아치기 소리가 관측되지 않아 3개 통과 취소. 9번 4·5 후 5번으로 복귀.
+12:12 | 재검사 4·5 | 쇠촉·회전·도전 과제·통계·날씨 각각 한 줄만 바꿨을 때 지정한 검사 1개만 실패, 68개 성공. 5회 모두 바이트 복원. XML과 JSON 각 69개, 건너뛰기 0개. 시작 대비 git blob 및 SHA-256 일치. 9.6에 따라 농사부터 재검사.
+12:19 | 농사 재검증 도중 회귀 | cropProof 68/70, 농사 일곱 시대는 통과했지만 SameInputBotReplaysAndMatchesNormalSpeed와 TrueCampaignFromTitleToLastRaid에서 입력 0. Unity foreground false, editor focus도 OS가 거절. 가상 장치 연결 중 메모리에서만 백그라운드 이벤트를 허용하고 원복하기로 함. 수치 변경 없음. 두 번째 실전도 막기·받아치기 0, 다음 전투 검증 전 관찰.
+12:21 | 봇 두 번째 실패 | pilotRestore 56/71. InputManager.settings가 HideAndDontSave 상태의 원본을 즉시 삭제해 다음 연결부터 MissingReferenceException. 마지막 방법으로 소유권을 바꾸는 동안만 임시 원본을 보존하고 마친 뒤 참조와 표시 플래그 모두 비교.

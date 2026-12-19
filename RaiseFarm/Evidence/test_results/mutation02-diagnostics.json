@@ -1,0 +1,69 @@
+{
+    "entries":  [
+                    {
+                        "seq":  1,
+                        "timestampUtc":  "2026-12-19T09:13:03.3765585Z",
+                        "level":  "error",
+                        "logType":  "Error",
+                        "message":  "Assembly has duplicate references: UnityEngine.TestRunner,UnityEditor.TestRunner (Assets/RaiseFarm/Tests/Edit/RaiseFarm.EditTests.asmdef)",
+                        "stackTrace":  "",
+                        "seeded":  false
+                    },
+                    {
+                        "seq":  2,
+                        "timestampUtc":  "2026-12-19T09:13:03.3778867Z",
+                        "level":  "error",
+                        "logType":  "Error",
+                        "message":  "Assembly has duplicate references: UnityEngine.TestRunner,UnityEditor.TestRunner (Assets/RaiseFarm/Tests/Play/RaiseFarm.PlayTests.asmdef)",
+                        "stackTrace":  "",
+                        "seeded":  false
+                    },
+                    {
+                        "seq":  46,
+                        "timestampUtc":  "2026-12-19T09:18:54.444807Z",
+                        "level":  "error",
+                        "logType":  "Error",
+                        "message":  "Assets\\RaiseFarm\\Tests\\Edit\\BaselineProof.cs(16,38): error CS0117: \u0027Is\u0027 does not contain a definition for \u0027AnyOf\u0027",
+                        "stackTrace":  "",
+                        "seeded":  false
+                    },
+                    {
+                        "seq":  122,
+                        "timestampUtc":  "2026-12-19T09:52:20.5868101Z",
+                        "level":  "error",
+                        "logType":  "Error",
+                        "message":  "Assets\\RaiseFarm\\Scripts\\Forest\\Watch\\HarvestGifts.cs(79,31): error CS0102: The type \u0027ForestHud\u0027 already contains a definition for \u0027cards\u0027",
+                        "stackTrace":  "",
+                        "seeded":  false
+                    },
+                    {
+                        "seq":  400,
+                        "timestampUtc":  "2026-12-19T10:51:46.332876Z",
+                        "level":  "error",
+                        "logType":  "Error",
+                        "message":  "FMOD failed to switch back to normal output ... : \"Error initializing output device. \" (60)",
+                        "stackTrace":  "UnityEngine.AudioRenderer:Stop ()\nScript/\u003c\u003cInitialize\u003e\u003ed__0:MoveNext () (at eval.cs:36)\nUnityEngine.Awaitable:OnUpdate ()\n",
+                        "seeded":  false
+                    }
+                ],
+    "cursor":  892,
+    "session":  "9b0fd98f2ca64ddf86e89c880748dacd",
+    "returned":  5,
+    "dropped":  false,
+    "reset":  false,
+    "counts":  {
+                   "error":  5,
+                   "warn":  0,
+                   "log":  887
+               },
+    "groundTruth":  {
+                        "sampledUtc":  "2026-12-19T12:04:42.3142384Z",
+                        "ageMs":  113,
+                        "compilationFailed":  false,
+                        "compiling":  false,
+                        "consoleErrors":  0,
+                        "consoleWarnings":  0,
+                        "consoleLogs":  29,
+                        "seeded":  true
+                    }
+}

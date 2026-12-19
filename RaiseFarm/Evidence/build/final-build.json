@@ -1,0 +1,17 @@
+{
+  "status": "completed",
+  "buildId": "build_23fc06ac6f6b",
+  "result": "Succeeded",
+  "failed": false,
+  "platform": "StandaloneWindows64",
+  "outputPath": "C:/UnityProjects/raise-farm/RaiseFarm/Builds/Windows/RaiseFarm.exe",
+  "totalSizeBytes": 235575656,
+  "buildTimeMs": 27472,
+  "buildStartedAt": "2026-12-19T11:54:29.6461169Z",
+  "buildEndedAt": "2026-12-19T11:54:57.1183856Z",
+  "totalWarnings": 0,
+  "totalErrors": 0,
+  "errors": [],
+  "warnings": [],
+  "reportPath": "C:\\UnityProjects\\raise-farm\\RaiseFarm\\Temp\\pipeline_build_report.json"
+}
