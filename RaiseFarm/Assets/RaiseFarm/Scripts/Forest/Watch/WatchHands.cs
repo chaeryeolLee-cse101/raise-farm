@@ -13,6 +13,8 @@ namespace RaiseFarm.Forest
         internal bool WaterInHands;
         internal float cupBend;
         public static float BrookX(float z)=>4.08f+Sin(z*.68f)*.58f+Sin(z*.35f)*.53f;
+        internal void FieldDust(Vector3 surface,Vector3 pull,Vector3 across,float width,int hit)=>
+            gathering.Disturb(surface,pull,across,width,hit);
         internal void Chime()=>Ring();
         internal void NewEra()
         {
@@ -208,7 +210,8 @@ namespace RaiseFarm.Forest
             switch(task)
             {
                 case TaskId.Dig:
-                    if(implement!=Implement.Hand)gathering.Soil(bed.transform.position,7);
+                    if(implement!=Implement.Hand && !(state.Round && w.CurrentStroke is Stroke.Dibble or Stroke.Chop))
+                        gathering.Soil(bed.transform.position,7);
                     FinishScratch();
                     if(implement!=Implement.Hand){impulse=.28f;}
                     break;

@@ -447,6 +447,27 @@
 
 - 첫 컴파일 때 그래픽 언어 예약어와 겹친 이름을 바꿨다. [첫 촬영](Builds/RoundWork/P13/contact.csv)은 이동 8장 평균 10.05만큼 어두워지고 6 이상 어두워진 비율은 60.2%였다. 다만 [약탈자가 정면으로 다가올 때](Builds/RoundWork/P13/raider24.png) 움직이는 한 발 아래에서 그늘이 빨리 사라져 이 장면만 보면 32.2%다. 땅에서 멀어질수록 그늘을 조금 더 넓고 옅게 남긴다.
 
-**유지**  [전](Builds/RoundWork/P13ref/frontWolf.png) · [후](Builds/RoundWork/P13b/frontWolf.png)  그늘은 밤에 적의 몸 아래와 발에만 생기며 발을 들면 옅어진다. [발밑 처리만 끄고 비교](Evidence/round/polish/P13/contact.csv)하면 이동 8장 평균 밝기 감소는 13.29, 6 이상 감소한 면적은 73.15%다. 정지한 사람 6장 평균 감소 23.50, 상체 위나 멀리 떨어진 곳에서 6 이상 감소는 0화소다. [적을 숨긴 경우](Evidence/round/polish/P13/footprint.csv)와 [처음](Evidence/round/polish/P13/before.csv) 비교에서 이동 8장 평균 감소는 0→13.29였다. 밝기를 잰 화소 수는 손 흔들림에 따라 3,578→3,545였다. 22장 [적과 바탕의 평균 차이](Evidence/round/polish/P13/contrast.csv)는 31.50이다. [약탈자](Builds/RoundWork/P13b/sideThief.png)의 발밑은 덜 비어 보인다. 평평한 길에 맞춘 그늘이라 개울이나 살짝 올라온 판자 위까지 따라가진 않는다.
+**유지**  [전](Builds/RoundWork/P13ref/frontWolf.png) · [후](Builds/RoundWork/P13b/frontWolf.png)  그늘은 밤에 적의 몸 아래와 발에만 생기며 발을 들면 옅어진다. [발밑 처리만 끄고 비교](Evidence/round/polish/P13/contact.csv)하면 이동 8장 평균 밝기 감소는 13.29, 6 이상 감소한 면적은 73.15%다. 정지한 사람 6장 평균 감소 23.50, 상체 위나 멀리 떨어진 곳에서 6 이상 감소는 0화소다. [적을 숨긴 경우](Evidence/round/polish/P13/footprint.csv)와 [처음](Evidence/round/polish/P13/before.csv) 비교에서 이동 8장 평균 감소는 0→13.50이었다. 효과만 끈 경우보다 발 주변의 몸 일부가 더 포함된다. 밝기를 잰 화소 수는 손 흔들림에 따라 3,578→3,545였다. 22장 [적과 바탕의 평균 차이](Evidence/round/polish/P13/contrast.csv)는 31.50이다. [약탈자](Builds/RoundWork/P13b/sideThief.png)의 발밑은 덜 비어 보인다. 평평한 길에 맞춘 그늘이라 개울이나 살짝 올라온 판자 위까지 따라가진 않는다.
 
 [전체 104개 검사](Evidence/test_results/P13b.json) 중 104개 통과, [콘솔](Evidence/test_results/P13b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P13/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P13/frames.csv) 58.55FPS, 가장 느린 1초 71.74FPS. 그늘은 한 번에 그리며 태양 이외의 실시간 그림자나 광원을 추가하지 않았다. 전투 타격과 피해량, 농사 시간과 소리가 같았다.
+
+### 14번째 바퀴 · 농사 동작 2/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P14ref/carry.png) | 물 든 손은 가운데가 잘 닫혔지만 손을 멈췄을 때도 가늘게 밝은 빛이 표면 위를 돌아서 손바닥보다 물이 단단해 보인다. |
+| [무기 타격](Builds/RoundWork/P14ref/axeHit.png) | 도끼의 끝과 손이 함께 늑대 주둥이에 닿는다. 맞자마자 적 이름이 사라져 강한 적의 남은 반응을 읽기는 어렵다. |
+| [적의 모습과 움직임](Builds/RoundWork/P14ref/raider16.png) | 약탈자의 걸음과 발밑 그늘은 이어진다. 검을 쥔 손목과 맞은편 검집이 같이 흔들려 급히 돌 때 상체가 뻣뻣해 보인다. |
+| [밤의 시인성](Builds/RoundWork/P14ref/wolf8.png) | 옆으로 지나가는 늑대 발 아래가 길보다 어두워진다. 화톳불 밖에서 배와 허벅지의 푸른 털색은 여전히 비슷하다. |
+| [숲과 빛](Builds/RoundWork/P14ref/orchard.png) | 잎이 바람을 받으며 하늘과 그늘 사이를 드러낸다. 밭 앞 같은 높이로 갈라지는 가지와 나란한 뿌리는 반복이 눈에 띈다. |
+| [농사 동작](Builds/RoundWork/P14ref/hoeSpray1.png) | 흙을 내리찍은 0.1초 뒤 괭이를 끄는 동안에도 이랑은 조용하다. 작업이 끝난 뒤에야 날도 없는 밭 가운데에서 큰 흙덩이만 튄다. |
+| [소리](Builds/RoundWork/P14ref/stickDone.png) | 막대가 닿는 세 시점에 소리는 나지만 가까운 흙이 같이 들리지 않는다. 괭이의 마찰음도 흙이 솟기 전에 끝난다. |
+| [화면 글자](Builds/RoundWork/P14ref/pikeLift.png) | 약탈자 두건 위의 이름이 경보 줄에 가까워지면 가슴으로 옮겨간다. 화면 왼쪽 아래 두 줄은 싸우는 중에도 남는다. |
+
+**선택과 합격 기준**  흙이 날보다 늦게 튀는 점을 고른다. [기존 흙의 이동](Builds/RoundWork/P14ref/clay.csv)에서 막대로 찌른 16·29·42번째 시점이 지나 53번째에 7개, 괭이의 25번째 뒤 44번째에 7개가 나타났다. 네 번의 소리 시점 모두 그때 바로 물리적으로 움직이는 흙 조각이 막대 4~6개, 괭이 8~12개씩 나와야 한다. 막대는 실제 끝에서 수평 5cm 이내, 괭이는 날 한쪽 모서리에서 재므로 날 폭 29cm 이내에서 시작한다. 0.1초 뒤 각각 3개 이상 남고 높이는 8~25cm, 모든 시점에 최고 높이 28cm 아래다. 작업 종료 때 별도 무더기가 솟지 않고 기존 흙·물 조각 96개를 다시 쓴다. 소리·농사 진행·밭의 깊이는 유지한다.
+
+- [첫 촬영](Builds/RoundWork/P14/hoeSpray1.png)에서 막대는 5개씩, 괭이는 10개가 바로 튀고 뒤로 끌 때 4개가 더 들렸다. 순간과 위치가 기준에 들었지만 큰 흙이 괭이 끝에서 동그란 구슬처럼 보였다. 이미 손에 쥐어 쓰는 거친 흙 조각을 펴고 돌려서 쓴다.
+
+**유지**  [전](Builds/RoundWork/P14ref/hoeSpray1.png) · [후](Builds/RoundWork/P14b/hoeSpray1.png)  [처음](Evidence/round/polish/P14/before.csv)에는 막대를 세 번 찌르고 0.37초 뒤, 괭이를 찍고 0.63초 뒤에 흙이 튀었다. [지금](Evidence/round/polish/P14/clay.csv)은 [막대를 넣을 때마다](Builds/RoundWork/P14b/stickSpray2.png) 끝에서 2.66cm 안에 5개씩, 괭이는 날 한쪽 모서리에서 25.41cm 안에 10개가 바로 들린다. 0.1초 뒤 모두 남아 최고 높이 12.37~13.74cm와 17.37cm다. 뒤로 긁을 때 4개가 더 들린다. 전체 최고 높이는 막대 14.57cm, 괭이 20.37cm로 줄었다. [마치는 순간](Builds/RoundWork/P14b/hoeDone.png)에는 새 흙이 솟지 않는다. 흙이 가라앉은 뒤 이랑에 구덩이가 남지는 않는다.
+
+[전체 104개 검사](Evidence/test_results/P14b.json) 중 104개 통과, [콘솔](Evidence/test_results/P14b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P14/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P14/frames.csv) 56.47FPS, 가장 느린 1초 71.68FPS. 동시에 쓴 흙 조각은 최대 14개다. [밭 깊이](Evidence/round/polish/P14/soil.csv)와 239시점에 걸친 작물의 변화, 전투와 농사 시각, 소리 9종은 그대로다.

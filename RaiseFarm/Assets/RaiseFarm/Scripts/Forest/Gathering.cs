@@ -4,12 +4,12 @@ using static UnityEngine.Mathf;
 
 namespace RaiseFarm.Forest
 {
-    public sealed class Gathering
+    public sealed partial class Gathering
     {
         struct Particle
         {
             public Transform shape;
-            public Vector3 speed;
+            public Vector3 speed,spin;
             public float time;
             public bool grain,edible;
         }
@@ -61,6 +61,9 @@ namespace RaiseFarm.Forest
         void Emit(Vector3 p,Vector3 v,Mesh mesh,float size,bool edible=false)
         {
             ref var a=ref pool[head];head=(head+1)%pool.Length;
+            if(a.spin!=Vector3.zero){
+                a.spin=Vector3.zero;a.shape.localRotation=Quaternion.identity;
+            }
             a.shape.gameObject.SetActive(true);a.shape.GetComponent<MeshFilter>().sharedMesh=mesh;
             a.shape.localScale=Vector3.one*size;a.shape.position=p;a.speed=v;a.time=Time.time;a.grain=mesh==grain;a.edible=edible;
         }
@@ -79,6 +82,28 @@ namespace RaiseFarm.Forest
                 if(a.shape.gameObject.activeSelf && a.edible && Vector3.Distance(p,a.shape.position)<2.33f)
                 {a.shape.gameObject.SetActive(false);return true;}
             return false;
+        }
+        // Re-use the rough clods and the existing pool. The angle sequence is
+        // local to a stroke, so it doesn't draw from the global gameplay RNG.
+        public void Disturb(Vector3 surface,Vector3 pull,Vector3 across,float halfWidth,int beat)
+        {
+            bool hoe=beat>=3;
+            bool scrape=beat==4;
+            int count=scrape?4:hoe?10:5;
+            for(int i=0;i<count;i++){
+                float phi=2.399963f*i+beat*1.65f;
+                float x=Sin(phi),z=Cos(phi);
+                float speed=Repeat(i*.381966f+beat*.217f,1);
+                Vector3 origin=surface+across*(x*halfWidth)+pull*(z*.015f);
+                float up=scrape?.84f+speed*.53f:hoe?1.28f+speed*.68f:.94f+speed*.63f;
+                Vector3 kick=pull*(hoe?.65f+.32f*z:.42f*z)+across*(x*(hoe?.67f:.47f));
+                float size=(hoe?.014f:.009f)+speed*(hoe?.012f:.009f);
+                ref var clod=ref pool[head];
+                Emit(origin,kick+Vector3.up*up,pebble,size);
+                clod.shape.localScale=new Vector3(1+.27f*z,.57f+.26f*x,.68f+.22f*z)*size;
+                clod.shape.localRotation=Quaternion.Euler(54*z,61*phi,67*x);
+                clod.spin=(across*(hoe?620:370)+pull*(230*x))*(.75f+speed*.5f);
+            }
         }
         public void Soil(Vector3 point,int n)
         {
@@ -139,6 +164,7 @@ namespace RaiseFarm.Forest
             for(int i=0;i<pool.Length;i++)
             {
                 ref var a=ref pool[i];if(!a.shape.gameObject.activeSelf)continue;
+                if(a.spin!=Vector3.zero)a.shape.Rotate(a.spin*dt,Space.World);
                 a.speed+=Physics.gravity*dt;
                 var p=a.shape.position+a.speed*dt;
                 if(p.y<.044f)

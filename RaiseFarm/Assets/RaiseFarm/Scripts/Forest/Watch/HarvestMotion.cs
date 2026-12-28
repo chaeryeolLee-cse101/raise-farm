@@ -117,7 +117,7 @@ namespace RaiseFarm.Forest
         float lastStroke;
         // A working implement has a fixed-length handle. Place the actual point
         // or edge on the near half of the bed, and solve backwards to the palm.
-        void PlantTool(float progress)
+        void PlantTool(float progress,int hit)
         {
             if(J.Row<0 || progress<=0)return;
             bool stick=CurrentStroke==Stroke.Dibble;
@@ -161,20 +161,30 @@ namespace RaiseFarm.Forest
             var root=grip-turn*cultivator.localPosition;
             J.hoe.SetPositionAndRotation(Vector3.Lerp(J.hoe.position,root,weight),
                 Quaternion.Slerp(J.hoe.rotation,turn,weight));
+            if(hit>=0){
+                var touch=cultivator.TransformPoint(end);
+                touch=center+Vector3.ClampMagnitude(Vector3.ProjectOnPlane(touch-center,Vector3.up),.52f);
+                // Start down at the soil lip and vary the scatter across the edge.
+                J.FieldDust(touch+Vector3.up*.047f,-along,right,stick?.026f:.119f,hit);
+            }
         }
         internal void FieldPose(float dt,float progress,TaskId task)
         {
             cultivator.gameObject.SetActive(true);
             J.dibble.gameObject.SetActive(false);
             J.hoe.gameObject.SetActive(true);
+            int hit=-1;
             if(State.Round && task==TaskId.Dig && progress>lastStroke){
                 bool Reached(float contact)=>lastStroke<contact && progress>=contact;
                 if(CurrentStroke==Stroke.Dibble){
-                    if(Reached(.27f))PlaySignal(FarmCue.Dibble);
-                    else if(Reached(.52f))PlaySignal(FarmCue.Dibble,hole:1);
-                    else if(Reached(.77f))PlaySignal(FarmCue.Dibble,hole:2);
+                    if(Reached(.27f))hit=0;
+                    else if(Reached(.52f))hit=1;
+                    else if(Reached(.77f))hit=2;
+                    if(hit>=0)PlaySignal(FarmCue.Dibble,hole:hit);
+                }else if(CurrentStroke==Stroke.Chop){
+                    if(Reached(.55f)){hit=3;PlaySignal(FarmCue.Hoe);}
+                    else if(Reached(.68f))hit=4;
                 }
-                if(CurrentStroke==Stroke.Chop && Reached(.55f))PlaySignal(FarmCue.Hoe);
             }
             lastStroke=progress;
             var pose=SampleStroke(CurrentStroke,progress);
@@ -186,7 +196,7 @@ namespace RaiseFarm.Forest
             var target=pose.position+J.Player.Sway*.56f-Vector3.up*.19f*J.DrawDrop;
             J.hoe.SetLocalPositionAndRotation(Vector3.Lerp(J.hoe.localPosition,target,ease),
                 Quaternion.Slerp(J.hoe.localRotation,J.Player.Wrist*pose.rotation,ease));
-            if(State.Round && task==TaskId.Dig && CurrentStroke is Stroke.Dibble or Stroke.Chop)PlantTool(progress);
+            if(State.Round && task==TaskId.Dig && CurrentStroke is Stroke.Dibble or Stroke.Chop)PlantTool(progress,hit);
             if(progress>0 && (CurrentStroke==Stroke.Plough || CurrentStroke==Stroke.Drill)){
                 BeginTeam(CurrentStroke==Stroke.Drill,progress);
             }

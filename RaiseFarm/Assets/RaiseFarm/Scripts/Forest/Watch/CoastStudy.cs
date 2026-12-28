@@ -9,6 +9,29 @@ using UnityEngine.Rendering;
 
 namespace RaiseFarm.Forest
 {
+    public sealed partial class Journey
+    {
+        internal Gathering ParticleSample=>gathering;
+    }
+
+    public sealed partial class Gathering
+    {
+        // Match particles by actual pool slot, not by how many were requested.
+        internal void TraceSoil(StringBuilder table,string tool,int tick,string shot,Vector3 bed,float progress)
+        {
+            int count=0;
+            for(int i=0;i<pool.Length;i++){
+                var p=pool[i];if(!p.shape.gameObject.activeInHierarchy)continue;
+                var mesh=p.shape.GetComponent<MeshFilter>().sharedMesh;
+                if(mesh!=earth && mesh!=pebble)continue;
+                var delta=p.shape.position-bed;
+                table.AppendLine(FormattableString.Invariant($"{tool},{tick},{shot},{progress:F4},{i},{Time.time-p.time:F5},{delta.x:F4},{delta.y:F4},{delta.z:F4},{p.shape.localScale.x:F5},{p.speed.x:F4},{p.speed.y:F4},{p.speed.z:F4},{(mesh==pebble?1:0)}"));
+                count++;
+            }
+            if(count==0)table.AppendLine(FormattableString.Invariant($"{tool},{tick},{shot},{progress:F4},-1,0,0,0,0,0,0,0,0,0"));
+        }
+    }
+
     public sealed partial class FarmPilot
     {
         internal void StudyHold(bool hold)=>command=hold?()=>left=true:null;
@@ -463,6 +486,7 @@ namespace RaiseFarm.Forest
             var tracing=new StringBuilder("frame,shot,phase,hp,nearest,length,enter,exit,inside,torso,axis,tipX,tipY,aimX,aimY,socketX,socketY,socketZ,backHand,frontHand,retract\n");
             int origin=Time.frameCount;
             var axes=new StringBuilder("frame,scene,phase,hp,edge,part,gap,x,y,z,sx,sy,sz,dx,dy,dz,vx,vy,reach\n");
+            var scatter=new StringBuilder("tool,tick,shot,progress,id,age,x,y,z,size,dx,dy,dz,clod\n");
             var strides=new StringBuilder(FootColumns);
             Raider target=null;
             void Observe(string title="",int width=1920){
@@ -563,22 +587,33 @@ namespace RaiseFarm.Forest
                     string tool=age==0?"stick":"hoe";
                     Observe(tool+"Ready");yield return null;
                     int tick=0;float[] marks=age==0?new[]{.17f,.29f,.42f,.54f,.79f}:new[]{.12f,.32f,.45f,.57f,.79f};
-                    int impacts=0;
+                    int impacts=0,trailing=-1,workTicks=0;
                     float[] hits=age==0?new[]{.27f,.52f,.77f}:new[]{.55f};
                     pilot.StudyHold(true);
                     for(int i=0;i<86 && s.farm.rows[2].Phase==Phase.Ground;i++){
                         string mark=tick<marks.Length && J.Progress>=marks[tick]?tool+(++tick):"";
                         Observe(mark);
                         if(impacts<hits.Length && lastStroke>=hits[impacts]){
+                            trailing=i+3;
                             mark=tool+"Soil"+(++impacts);
                             lens.Queue(this,folder+"/"+mark);
                         }
-                        lens.AfterPose=()=>SoilTrace(2,mark,soilLog,folder);
+                        if(i==trailing){mark=tool+"Spray"+impacts;lens.Queue(this,folder+"/"+mark);}
+                        int stepAt=workTicks++;
+                        lens.AfterPose=()=>{
+                            SoilTrace(2,mark,soilLog,folder);
+                            J.ParticleSample.TraceSoil(scatter,tool,stepAt,mark,J.beds[2].transform.position,lastStroke);
+                        };
                         yield return null;
                     }
                     pilot.StudyHold(false);
                     RequireRound(tick==marks.Length && s.farm.rows[2].Phase!=Phase.Ground,"tillage "+tool+" "+J.Row+" "+J.Task+" "+tick);
-                    for(int i=0;i<12;i++)yield return null;
+                    for(int i=0;i<12;i++){
+                        int stepAt=workTicks++;string tag=i==2?tool+"Done":"";
+                        if(tag.Length!=0)lens.Queue(this,folder+"/"+tag);
+                        lens.AfterPose=()=>J.ParticleSample.TraceSoil(scatter,tool,stepAt,tag,J.beds[2].transform.position,lastStroke);
+                        yield return null;
+                    }
                     Face(new Vector3(-5.4f,0,-2.97f),new Vector3(-11,.91f,-2.97f));
                     Night(age==0?0:3);
                     for(int i=0;i<11;i++)yield return null;
@@ -616,6 +651,7 @@ namespace RaiseFarm.Forest
                 File.WriteAllText(folder+"/study.csv",log.ToString());
                 File.WriteAllText(folder+"/blade.csv",tracing.ToString());
                 File.WriteAllText(folder+"/edge.csv",axes.ToString());
+                File.WriteAllText(folder+"/clay.csv",scatter.ToString());
                 File.WriteAllText(folder+"/gait.csv",strides.ToString());
                 File.WriteAllText(folder+"/soil.csv",soilLog.ToString());
             }
