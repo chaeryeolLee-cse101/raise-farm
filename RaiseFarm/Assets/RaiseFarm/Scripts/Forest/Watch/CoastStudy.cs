@@ -471,6 +471,82 @@ namespace RaiseFarm.Forest
             log.AppendLine(FormattableString.Invariant($"{frame},{title},{strike:F4},{enemy.hp},{part},{length:F4},{first:F4},{last:F4},{length-first:F4},{length-torso:F4},{axis:F4},{screen.x:F4},{screen.y:F4},{aim.x:F4},{aim.y:F4},{HandSocket.x:F4},{HandSocket.y:F4},{HandSocket.z:F4},{choke:F4},{choke+SupportDistance:F4},{withdrawal:F4}"));
         }
 
+        // Keep projectile release, impact, gravity and the first frame allowing
+        // recovery on one timeline. Sample both ends of the actual geometry.
+        public IEnumerator InspectCast(string folder)
+        {
+            if(!AtTitle || HasContinue || string.IsNullOrEmpty(FarmArchive.Session))throw new InvalidOperationException("Empty test slot required");
+            Directory.CreateDirectory(folder);
+            var pilot=gameObject.AddComponent<FarmPilot>();pilot.Connect("Idle",516);pilot.ScenarioSeed=516;
+            var lens=gameObject.AddComponent<RoundCamera>();
+            var s=State;
+            float previous=Time.captureDeltaTime;int interval=OnDemandRendering.renderFrameInterval;
+            Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
+            var log=new StringBuilder("tick,shot,hp,held,flying,speed,tipX,tipY,tipZ,tailX,tailY,tailZ,angle,headMin,tailMin,lowest,length,elapsed,travel,dropTime,duration,recovered\n");
+            void Observer(Vector3 at,Vector3 point){
+                J.Player.Body.enabled=false;transform.position=at+Vector3.up*.035f;J.Player.Body.enabled=true;
+                J.Player.Face(point-Eye.position);
+            }
+            try{
+                NewFarm();Lesson=5;
+                for(int i=0;i<10;i++)yield return null;
+                Observer(new(-5.4f,0,-2.97f),new(-10.9f,.54f,-2.97f));
+                PrepareTestWeapon(1);EquipWeapon(1);
+                s.Tick(data.daySeconds);InputAndTime(.02f,FarmPilot.Keys,false);dusk=1;Lighting(0);
+                for(int i=0;i<12;i++)yield return null;
+                var role=s.Craft.attackers[0];
+                var target=SpawnVisitor(0,new WaveMember(role,3,0,0,role.life,false,false));
+                var spot=new Vector3(-10.91f,0,-2.97f);
+                target.transform.position=spot;target.transform.rotation=Quaternion.LookRotation(Vector3.right);
+                target.cell=paths.FreeCell(spot);target.route.Clear();target.route.Push(target.cell);
+                target.stepOrigin=spot;target.flank=0;spawnCursor=Spawned;
+                J.Player.Face(target.Aim-Eye.position);yield return null;
+                var mesh=HandArm.shape;var points=mesh.vertices;
+                float max=mesh.bounds.max.y,min=mesh.bounds.min.y;
+                int first=Reclaimed,hp=target.hp,hit=-1,release=-1,land=-1;
+                Vector3 last=Vector3.zero;
+                RequireRound(HandArm.kind==ActionKind.StoneSpear && !thrown,"no cast at rest");
+                pilot.StudyHold(true);
+                for(int i=0;i<90;i++){
+                    if(i==1)pilot.StudyHold(false);
+                    if(!thrown && release<0)J.Player.Face(target.Aim-Eye.position);
+                    if(release<0 && thrown)release=i;
+                    if(hit<0 && target.hp<hp)hit=i;
+                    if(thrown && land<0 && !InFlight)land=i;
+                    string shot=i==0?"castReady":i==release?"castLetGo":i==hit?"castHit":i==land?"castRest":
+                        hit>=0 && i==hit+5?"castFall":release>=0 && i==release+3?"castFly":"";
+                    if(land>=0 && i==land+26){
+                        var mid=thrown.TransformPoint(new Vector3(0,(min+max)*.5f,0));
+                        Observer(new Vector3(mid.x,0,mid.z-1.44f),mid);
+                    }
+                    if(land>=0 && i==land+30)shot="castSide";
+                    if(shot.Length>0)lens.Queue(this,folder+"/"+shot);
+                    var tool=thrown?thrown:weapon;
+                    var tip=tool.TransformPoint(new Vector3(0,max,0));var butt=tool.TransformPoint(new Vector3(0,min,0));
+                    float head=10,tail=10,lowest=10;
+                    foreach(var v in points){
+                        float height=tool.TransformPoint(v).y;lowest=Mathf.Min(height,lowest);
+                        if(v.y>=max-.29f)head=Mathf.Min(height,head);
+                        if(v.y<=min+.19f)tail=Mathf.Min(height,tail);
+                    }
+                    float pitch=Mathf.Asin(Mathf.Clamp(tool.up.y,-1,1))*Mathf.Rad2Deg;
+                    log.AppendLine(FormattableString.Invariant($"{i},{shot},{target.hp},{(weapon.gameObject.activeSelf?1:0)},{(InFlight?1:0)},{(i==0?0:Vector3.Distance(tip,last)*30):F4},{tip.x:F5},{tip.y:F5},{tip.z:F5},{butt.x:F5},{butt.y:F5},{butt.z:F5},{pitch:F4},{head:F5},{tail:F5},{lowest:F5},{Vector3.Distance(tip,butt):F5},{elapsed:F5},{travel:F5},{dropTime:F5},{dropDuration:F5},{Reclaimed-first}"));
+                    last=tip;
+                    if(land>=0 && i==land+31)pilot.TestKey=Key.E;
+                    yield return null;
+                    pilot.TestKey=Key.None;
+                    if(Reclaimed>first){log.AppendLine($"{i+1},castRecovered,{target.hp},1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,{Reclaimed-first}");lens.Queue(this,folder+"/castRecovered");yield return null;break;}
+                }
+                RequireRound(release>=0 && hit>release && land>hit && Reclaimed==first+1 && !SpearLanded && !thrown,
+                    $"cast release {release}, hit {hit}, rest {land}, pickup {Reclaimed-first}");
+                RequireRound(lens.Error==null,lens.Error);
+            }finally{
+                pilot.TestKey=Key.None;pilot.StudyHold(false);pilot.Disconnect();
+                OnDemandRendering.renderFrameInterval=interval;Time.captureDeltaTime=previous;
+                File.WriteAllText(folder+"/cast.csv",log.ToString());
+            }
+        }
+
         // Controlled scenes for repeated art reviews. This is separate from the input-only survival runs.
         public IEnumerator InspectStudy(string folder)
         {

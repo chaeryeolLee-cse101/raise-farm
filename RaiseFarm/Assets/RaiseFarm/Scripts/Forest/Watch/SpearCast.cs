@@ -105,6 +105,34 @@ namespace RaiseFarm.Forest
                 Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
                 ?ground.point:new Vector3(tip.x,0,tip.z);
             dropDuration=Sqrt(2*Max(0,tip.y-groundTip.y)/Abs(Physics.gravity.y));
+            restAxis=new Vector3(axis.x,-.39f,axis.z).normalized;
+            if(State.Round && ground.collider && ground.normal.y>.86f)RestShaft(axis);
+        }
+
+        void RestShaft(Vector3 incoming)
+        {
+            // A moving foe lets go of the spear. Find a nearby line of support
+            // for both the flint binding and the narrower wooden butt.
+            var along=Vector3.ProjectOnPlane(incoming,Vector3.up);
+            if(along.sqrMagnitude<.01f)along=Vector3.ProjectOnPlane(Eye.forward,Vector3.up);
+            if(along.sqrMagnitude<.01f)return;
+            along.Normalize();
+            float length=tipLength-projectile.shape.bounds.min.y;
+            var nose=groundTip+Vector3.up*.043f;
+            for(int i=0;i<7;i++){
+                float turn=((i+1)/2)*(i%2==1?1:-1)*27;
+                var end=groundTip-(Quaternion.Euler(0,turn,0)*along)*length;
+                if(!CastScenery(end+Vector3.up*.39f,end-Vector3.up*.39f,0,out var support) ||
+                    support.normal.y<.86f)continue;
+                var axis=(nose-support.point-Vector3.up*.027f).normalized;
+                var foot=nose-axis*length;
+                if(CastScenery(nose,foot,.021f,out _))continue;
+                var mid=(nose+foot)*.5f;
+                if(!CastScenery(mid+Vector3.up*.12f,mid-Vector3.up*.16f,0,out var under) ||
+                    under.point.y>mid.y-.019f)continue;
+                groundTip=nose;restAxis=axis;
+                break;
+            }
         }
 
         void FlySpear(float dt,bool active)
@@ -146,8 +174,7 @@ namespace RaiseFarm.Forest
             }else if(dropTime<dropDuration){
                 dropTime=Min(dropDuration,dropTime+dt);
                 float u=dropTime/dropDuration;
-                var down=new Vector3(impactAxis.x,-.39f,impactAxis.z).normalized;
-                var tail=Vector3.Slerp(impactAxis,ricochet?restAxis:down,SmoothStep(0,1,u));
+                var tail=Vector3.Slerp(impactAxis,restAxis,SmoothStep(0,1,u));
                 var p=Vector3.Lerp(impactTip,groundTip,u*u);
                 if(ricochet){
                     p.x=Lerp(impactTip.x,groundTip.x,u);

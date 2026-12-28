@@ -221,6 +221,20 @@ namespace RaiseFarm.Forest
                     if(cast){
                         RequireMotion(!InFlight && Vector3.Distance(thrown.position+thrown.up*tipLength,groundTip)<.001f &&
                             groundTip.y<target.Aim.y-.15f,"spear suspended at target");
+                        // This throw runs along the flat lane. Checking the tip
+                        // alone failed to detect a butt hanging half a metre up.
+                        float nose=10,butt=10,low=10;
+                        var shape=projectile.shape;
+                        float bottom=shape.bounds.min.y,top=shape.bounds.max.y;
+                        foreach(var point in shape.vertices){
+                            float h=thrown.TransformPoint(point).y;
+                            low=Mathf.Min(h,low);
+                            if(point.y<bottom+.19f)butt=Mathf.Min(butt,h);
+                            if(point.y>top-.29f)nose=Mathf.Min(nose,h);
+                        }
+                        RequireMotion(nose<=.015f && butt<=.015f && low>=-.002f &&
+                            Mathf.Abs(thrown.up.y)<=Mathf.Sin(2*Mathf.Deg2Rad),
+                            $"spear rest at {hz} Hz: nose {nose}, butt {butt}, lowest {low}, pitch sine {thrown.up.y}");
                         Wield(dt,false,true);
                         RequireMotion(!Blocking,"empty hand guard");
                     }

@@ -557,3 +557,26 @@
 **유지**  [전](Builds/RoundWork/P18ref/raider13.png) · [후](Builds/RoundWork/P18b/raider13.png)  [길과 무리의 이전 기록](Evidence/round/polish/P18/before.csv)과 [수정 후](Evidence/round/polish/P18/turn.csv)를 비교했다. 얼굴과 이동 방향의 각도 차이는 급회전 때 서쪽 길에서 평균 56.52→33.16도, 무리에서 55.19→30.56도다. [늑대](Builds/RoundWork/P18b/wolf13.png)는 55.35→32.85도, 약탈자는 57.69→33.46도다. 몰려오는 방화꾼·궁수·약탈자·짐승 모두 줄었다. 직선에서는 길과 무리 각각 평균 1.36도와 1.96도다. 목은 최대 37도 돌아가고 한 프레임 차이는 최대 11.98도다. 방향이 완전히 바뀌는 첫 순간에도 걸음과 눈길이 한꺼번에 바뀌진 않는다.
 
 [전체 104개 검사](Evidence/test_results/P18b.json) 중 104개 통과, [콘솔](Evidence/test_results/P18b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P18/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P18/frames.csv) 55.18FPS, 가장 느린 1초 71.64FPS. 같은 시각으로 보조 비교한 [길 156건 전](Evidence/round/polish/P18/feet-A.csv)·[후](Evidence/round/polish/P18/feet-B.csv), [무리 2,250건 전](Evidence/round/polish/P18/crowd-A.csv)·[후](Evidence/round/polish/P18/crowd-B.csv)에서 고개 방향 이외의 열은 모두 같았다. 나눠 둔 발목 관절을 다시 사용하는 검사 때도 허벅지 길이는 정강이가 붙은 위치까지 잰다. 배포본에서는 원래 시간으로 전투 시각, 피해, 흙과 소리를 확인했다. 32장의 이름표 100개에 가림과 잘림은 없었다. [세 번째 실행](Evidence/round/polish/P18/workers.txt)에서 Windows 게임의 동시 작업 수는 5→3개였다. 최대 6개 논리 프로세서의 Mobile 품질에서만 줄이고 더 적게 지정한 경우는 그대로 둔다. 지연을 영구히 없앴는지는 알 수 없다.
+
+### 19번째 바퀴 · 무기 타격 3/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P19ref/castLetGo.png) | 돌창이 손을 떠나면 손가락이 펼쳐지고 창은 손에서 앞으로 나간다. 뒤쪽 자루의 두꺼운 면이 오른손 위에서 잠깐 목표를 가린다. |
+| [무기 타격](Builds/RoundWork/P19ref/castSide.png) | 늑대에게 맞은 돌창의 창끝은 땅에 닿았다. 옆으로 걸어가 보니 자루 뒤쪽은 지지하는 물체가 없는데 한참 떠 있고 그대로 멎어 있다. |
+| [적의 모습과 움직임](Builds/RoundWork/P19ref/raider13.png) | 약탈자는 안쪽으로 들어설 때 두 눈이 정면을 먼저 향한다. 칼을 쥔 손과 반대 손은 몸을 따라 비슷한 높이로 움직인다. |
+| [밤의 시인성](Builds/RoundWork/P19ref/wolf4.png) | 옆면 늑대가 바위 앞을 지날 때 발밑이 어둡고 귀가 보인다. 달빛이 약한 쪽의 턱은 앞발과 비슷한 파랑이다. |
+| [숲과 빛](Builds/RoundWork/P19ref/shore.png) | 해변의 가지 사이가 트여 바다 쪽은 밝다. 왼쪽 줄기의 뿌리 끝은 풀보다 어둡고 길게 각져 있다. |
+| [농사 동작](Builds/RoundWork/P19ref/pour.png) | 청동 괭이날에서 흙은 바로 튄다. 물을 부을 때는 손 앞쪽에 밝은 원이 보여 움직이는 물과 흙이 만나는 지점은 짚기 어렵다. |
+| [소리](Builds/RoundWork/P19ref/Bronze.wav) | 청동 창은 짧은 울림과 높은 금속 소리가 난다. 막대로 흙을 찌르는 소리에 비해 창이 옷에서 빠질 때 남는 소리가 적다. |
+| [화면 글자](Builds/RoundWork/P19ref/castRecovered.png) | 왼쪽 두 줄의 안내는 어두운 바탕에 보인다. 창을 던진 뒤에는 회수 글이 돌창의 남은 위치와 떨어져 있어 시선을 내려 찾아야 한다. |
+
+**선택과 합격 기준**  적에 맞고 떨어지는 돌창의 들린 자루를 고른다. [해안 서쪽 길에서 돌창을 던져 회수한 기록](Builds/RoundWork/P19ref/cast.csv)에서 땅에 멎은 뒤 돌날과 나무 끝 19cm 안쪽의 가장 낮은 점을 잰다. 자루 높이 50.64cm를 바닥 위 1.5cm 이내로, 돌날도 바닥에서 1.5cm 이내로 맞추고 전체가 2mm보다 깊게 묻히지 않아야 한다. 수평과의 각도는 22.42도에서 2도 이내로 줄인다. 손을 떠나는 13번째, 늑대 체력이 39에서 0이 되는 21번째, 바닥에 멎는 31번째와 E로 한 번 줍는 63번째 시점, 창 길이 1.414m와 맞기까지의 궤적은 유지한다. 기존 벼랑 충돌과 30·60·120Hz 검사도 통과해야 한다.
+
+| 보강한 검사 | 원래 기준 | 덧붙인 기준과 이유 |
+|---|---|---|
+| WeaponContactsAt30Hz·60Hz·120Hz | 손에서 끊김 없이 던지고 도착 전에 피해가 없으며 땅에 멎은 끝점이 예정 위치와 1mm 미만, 빈손 방어 금지 | 앞의 조건을 그대로 두고 평평한 길에서 돌날·자루의 아래 점이 땅 위 15mm 이내인지, 바닥을 2mm 넘게 뚫지 않는지와 수평 2도 이내인지도 검사한다. 창끝만 재면 자루가 반 미터 뜨더라도 통과했기 때문이다. |
+
+**유지**  [전](Builds/RoundWork/P19ref/castSide.png) · [후](Builds/RoundWork/P19/castSide.png)  늑대에 닿고 창이 떨어질 때 창끝 아래, 가운데, 뒤쪽의 땅과 장애물을 확인해 자루를 눕힌다. [기존](Evidence/round/polish/P19/before.csv)과 [수정 뒤](Evidence/round/polish/P19/cast.csv) 자루 뒤에 남는 틈은 50.64cm→2.15mm다. 돌날이 땅에서 9.82mm 위, 수평에서 0.65도 기운 상태로 가라앉았다. 창 전체가 바닥을 뚫지 않았다. [손을 떠나는 순간](Builds/RoundWork/P19/castLetGo.png)부터 [맞을 때](Builds/RoundWork/P19/castHit.png)까지 창끝과 자루 좌표의 차이는 축마다 최대 0.01mm였다. 13·21·31·63번째에 각각 던지기, 타격과 처치, 착지, [회수 한 번](Builds/RoundWork/P19/castRecovered.png)을 했고 길이는 계속 1.414m였다. 화면을 이동해 옆에서 자루 가운데를 보고 찍었다. 아주 좁거나 가파른 곳에서 눕힐 자리가 없는 경우 원래의 기울기를 쓴다. 바위에 맞아 튕기는 기존 처리와 맨땅에 직접 던지는 경우도 그대로다.
+
+[전체 104개 검사](Evidence/test_results/P19.json) 중 104개 통과, [콘솔](Evidence/test_results/P19-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P19/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P19/frames.csv) 59.31FPS, 가장 느린 1초 71.71FPS. 강화한 세 주기 검사와 해변 바위 옆 돌창 회수도 통과했다. 69장에 걸쳐 이름표 103개가 유지됐고 맞힌 시각과 농사 시각, 소리는 유지했다.
