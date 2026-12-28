@@ -59,6 +59,17 @@ namespace RaiseFarm.Forest
                 RequireRound(!stick.isPlaying,"early poke");
                 FieldPose(.03f,.28f,TaskId.Dig);
                 yield return Check(stick,"Dibble");
+                var firstPoke=stick.clip;stick.Stop();
+                FieldPose(.03f,.51f,TaskId.Dig);
+                RequireRound(!stick.isPlaying,"early second poke");
+                FieldPose(.03f,.53f,TaskId.Dig);
+                yield return Check(stick,"Dibble2");
+                var secondPoke=stick.clip;stick.Stop();
+                FieldPose(.03f,.76f,TaskId.Dig);
+                RequireRound(!stick.isPlaying,"early third poke");
+                FieldPose(.03f,.78f,TaskId.Dig);
+                yield return Check(stick,"Dibble3");
+                RequireRound(firstPoke!=secondPoke && secondPoke!=stick.clip && firstPoke!=stick.clip,"duplicate field samples");
                 FieldPose(.03f,0,TaskId.Dig);CurrentStroke=Stroke.Chop;
                 FieldPose(.03f,.53f,TaskId.Dig);
                 RequireRound(!hoe.isPlaying,"early chop");

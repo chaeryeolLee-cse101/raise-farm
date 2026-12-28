@@ -9,6 +9,7 @@ namespace RaiseFarm.Forest
     // All transients are synthesized locally and cached, like the existing farm sounds.
     public sealed partial class FarmWatch
     {
+        readonly AudioClip[] pokes=new AudioClip[3];
         readonly AudioSource[] signals=new AudioSource[System.Enum.GetValues(typeof(FarmCue)).Length];
         internal AudioSource SignalSource(FarmCue cue)=>signals[(int)cue];
         void InitSignals()
@@ -20,17 +21,22 @@ namespace RaiseFarm.Forest
                     a=signals[i]=gameObject.AddComponent<AudioSource>();
                     a.playOnAwake=false;a.loop=false;a.spatialBlend=0;
                 }
-                if(!a.clip || a.clip.samples<=0){
+                if(i==(int)FarmCue.Dibble){
+                    for(int b=0;b<pokes.Length;b++)
+                        if(!pokes[b] || pokes[b].samples==0)pokes[b]=MakeSignal(FarmCue.Dibble,b);
+                    if(!a.clip)a.clip=pokes[0];
+                }else if(!a.clip || a.clip.samples<=0){
                     if(a.clip)Destroy(a.clip);
                     a.clip=MakeSignal((FarmCue)i);
                 }
             }
         }
-        void PlaySignal(FarmCue cue,float pan=0,float after=0)
+        void PlaySignal(FarmCue cue,float pan=0,float after=0,int hole=0)
         {
             var source=SignalSource(cue);
             if(!source || !source.clip || source.clip.samples==0){InitSignals();source=SignalSource(cue);}
             if(!source)return;
+            if(cue==FarmCue.Dibble)source.clip=pokes[hole];
             source.panStereo=Clamp(pan,-.85f,.85f);
             source.volume=Options.fx;
             if(after>0)source.PlayDelayed(after);else source.Play();
@@ -50,18 +56,20 @@ namespace RaiseFarm.Forest
             if(NewRecord)PlaySignal(FarmCue.Record,0,.57f);
         }
         void ReleaseSignals(){
-            foreach(var source in signals)if(source && source.clip)Destroy(source.clip);
+            for(int i=0;i<signals.Length;i++)
+                if(i!=(int)FarmCue.Dibble && signals[i] && signals[i].clip)Destroy(signals[i].clip);
+            foreach(var clip in pokes)if(clip)Destroy(clip);
         }
 
-        static AudioClip MakeSignal(FarmCue cue)
+        static AudioClip MakeSignal(FarmCue cue,int hole=0)
         {
             const int rate=32000;
             int n=(int)(rate*(cue switch {
                 FarmCue.StoreBell=>1.63f,FarmCue.Record=>.97f,FarmCue.Chief=>1.16f,
-                FarmCue.Bronze=>.48f,FarmCue.Hoe=>.33f,FarmCue.Dibble=>.17f,_=>.54f}));
+                FarmCue.Bronze=>.48f,FarmCue.Hoe=>.49f,FarmCue.Dibble=>.256f,_=>.54f}));
             var clip=AudioClip.Create(cue.ToString(),n,1,rate,false);
             var samples=new float[n];
-            var rand=new System.Random(70255+(int)cue);
+            var rand=new System.Random(70255+(int)cue+hole*911);
             // Damped resonances and filtered noise describe the striking surface.
             void Tap(float at,float hz,float decay,float amp,float rough,float metal,float slide=0){
                 int start=RoundToInt(rate*at);
@@ -74,6 +82,24 @@ namespace RaiseFarm.Forest
                     phase+=2*PI*hz/rate*(1+slide*t+.064f*Exp(-48*t));
                     float mode=Sin(phase)+.39f*Sin(phase*(2+metal*.67f))+.26f*Sin(phase*(3+metal*1.18f));
                     samples[i]+=amp*env*(.65f*mode+rough*(2*low+rasp*6)*Exp(-19*t));
+                }
+            }
+            // Scatter grains over a short stroke. Each is a small filtered
+            // impact with its own arrival time, colour and decay.
+            void Soil(float at,float span,int count,float gain,float softness){
+                for(int clod=0;clod<count;clod++){
+                    float f=(float)rand.NextDouble();
+                    float decay=Lerp(52,208,(float)rand.NextDouble());
+                    int start=RoundToInt((at+span*f)*rate);
+                    float weight=gain*Lerp(.35f,1,(float)rand.NextDouble())*(.46f+.54f*Sin(f*PI));
+                    float pole=Lerp(.14f,.6f,(float)rand.NextDouble())*softness;
+                    float grain=0,pulp=0;
+                    for(int i=start;i<Min(n,start+1800);i++){
+                        float t=(i-start)/(float)rate;
+                        grain+=pole*((float)rand.NextDouble()*2-1-grain);
+                        pulp+=.054f*(grain-pulp);
+                        samples[i]+=(grain-.68f*pulp)*weight*Min(1,t*1600)*Exp(-decay*t);
+                    }
                 }
             }
             switch(cue){
@@ -96,12 +122,36 @@ namespace RaiseFarm.Forest
                     Tap(.007f,1493,17,.235f,.45f,.81f);
                     Tap(.014f,147,18,.3f,.47f,.41f,-.6f);break;
                 case FarmCue.Dibble:
-                    Tap(.001f,132,26,.3f,1.38f,.13f,-.74f);break;
+                    float timber=hole==0?149:hole==1?127:164;
+                    Tap(.001f,timber,33,.26f,.42f,.08f,-1.45f);
+                    Tap(.004f,timber*2.31f,47,.135f,.57f,.16f,-2.1f);
+                    Soil(.001f,.029f,22,.12f,.71f);
+                    Soil(.043f,.11f,28,.092f,.95f);
+                    Soil(.129f,.083f,8,.061f,1);
+                    break;
                 case FarmCue.Hoe:
-                    Tap(.002f,126,15,.42f,1.3f,.15f,-.92f);
-                    Tap(.008f,563,22,.22f,.51f,.64f);break;
+                    Tap(.001f,102,19,.314f,.36f,.12f,-1.18f);
+                    Tap(.004f,657,23,.18f,.19f,.78f,-.24f);
+                    Tap(.007f,1132,29,.093f,.14f,.68f,-.078f);
+                    Soil(.002f,.034f,23,.131f,.67f);
+                    // The bronze edge keeps dragging after the initial bite.
+                    Soil(.063f,.28f,187,.123f,1.23f);
+                    Soil(.185f,.188f,51,.09f,.74f);
+                    Soil(.319f,.121f,22,.075f,1);
+                    break;
             }
-            for(int i=0;i<n;i++)samples[i]=Clamp(samples[i],-.76f,.76f);
+            if(cue is FarmCue.Hoe or FarmCue.Dibble){
+                // Remove DC and scale the entire recording, preserving transients.
+                float bias=0,peak=.001f;
+                for(int i=0;i<n;i++){
+                    bias+=.0075f*(samples[i]-bias);
+                    samples[i]=(samples[i]-bias)*Min(1,(n-i)/320f);
+                    peak=Max(peak,Abs(samples[i]));
+                }
+                float target=cue==FarmCue.Hoe?.717f:hole==1?.538f:hole==2?.65f:.604f;
+                float scale=target/peak;
+                for(int i=0;i<n;i++)samples[i]*=scale;
+            }else for(int i=0;i<n;i++)samples[i]=Clamp(samples[i],-.76f,.76f);
             clip.SetData(samples,0);return clip;
         }
     }

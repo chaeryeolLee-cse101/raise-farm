@@ -169,7 +169,11 @@ namespace RaiseFarm.Forest
             J.hoe.gameObject.SetActive(true);
             if(State.Round && task==TaskId.Dig && progress>lastStroke){
                 bool Reached(float contact)=>lastStroke<contact && progress>=contact;
-                if(CurrentStroke==Stroke.Dibble && (Reached(.27f)||Reached(.52f)||Reached(.77f)))PlaySignal(FarmCue.Dibble);
+                if(CurrentStroke==Stroke.Dibble){
+                    if(Reached(.27f))PlaySignal(FarmCue.Dibble);
+                    else if(Reached(.52f))PlaySignal(FarmCue.Dibble,hole:1);
+                    else if(Reached(.77f))PlaySignal(FarmCue.Dibble,hole:2);
+                }
                 if(CurrentStroke==Stroke.Chop && Reached(.55f))PlaySignal(FarmCue.Hoe);
             }
             lastStroke=progress;

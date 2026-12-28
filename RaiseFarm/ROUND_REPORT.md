@@ -316,3 +316,24 @@
 **유지**  [전](Builds/RoundWork/P07ref/canopySun.png) · [후](Builds/RoundWork/P07/canopySun.png)  [이전](Evidence/round/polish/P07/old-shape.csv)과 [현재 잎](Evidence/round/polish/P07/shape.csv)을 비교했다. 평균 길이 15.75cm, 폭은 길이의 31.97%이고 절반보다 넓은 잎은 0장이다. 잎 13,500장 모두 기존 가지의 시작점과 0.1mm 이내에서 맞았다. 가까운 마디에 가는 잎맥이 보이고 바람이 불어도 잎자루가 들리지 않는다. [낮과 밤](Evidence/round/polish/P07/leaves.csv)에 가려진 면적은 [이전](Evidence/round/polish/P07/old-leaves.csv)의 76.9%, 76.4%로 각각 줄었다. [밤](Builds/RoundWork/P07/canopyDusk.png)의 노란 기운을 줄였다. [벌목 위치와 삼각형 수](Evidence/round/polish/P07/grove.csv)는 같고 줄기와 굵은 가지의 비슷한 배치는 남아 있다.
 
 [전체 104개 검사](Evidence/test_results/P07.json) 중 104개 통과, [콘솔](Evidence/test_results/P07-console.json) 오류 0개, 경고 1개. [적 12명](Evidence/round/polish/P07/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P07/frames.csv) 57.41FPS, 가장 느린 1초 71.72FPS. 편집기 경고는 12시 1분(UTC)에 연결 안내 파일을 교체하지 못한 기록이다. 빌드와 실행 파일의 오류는 없었다. 같은 편집기에서 상태를 두 번 읽어 정상 대기를 확인했다.
+
+### 8번째 바퀴 · 소리 1/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P07/bank.png) | 물가에서 두 손을 모을 때 서로 떨어진 손가락 사이로 물 아래 돌이 보인다. 손바닥은 둥글게 말려 있다. |
+| [무기 타격](Builds/RoundWork/P07/pikeHit.png) | 창이 멎는 순간 적의 어깨가 옆으로 돌아가고 공격한 손의 소매가 화면 아래 큰 면적을 가린다. |
+| [적의 모습과 움직임](Builds/RoundWork/P07/raider8.png) | 서쪽 길로 오는 약탈자가 한쪽 발을 들 때 두 팔의 손목 각도가 같고 검을 쥔 팔의 무게가 걷는 자세에 드러나지 않는다. |
+| [밤의 시인성](Builds/RoundWork/P07/wolf24.png) | 정면 늑대의 두 귀와 다리는 나뉜다. 가장 먼 곳에서 눈빛은 하늘이 아닌 회색 바위와 겹치면 작은 한 점에 가깝다. |
+| [숲과 빛](Builds/RoundWork/P07/canopyDusk.png) | 나무 밑에서 밤하늘을 보면 잎과 잎 사이가 트였다. 푸른 작은 잎 뭉치보다 줄기 꼭대기의 직선적인 갈라짐이 먼저 보인다. |
+| [농사 동작](Builds/RoundWork/P07/hoeSoil1.png) | 청동 날이 땅에 들어가고 자루가 뒤로 움직인다. 흙이 아직 날을 따라오지 않아 날과 손 사이의 움직임만 남아 있다. |
+| [소리](Builds/RoundWork/P07/audio.csv) | 막대 세 번에는 같은 단일 파형이 붙었다. 괭이는 첫 타격만 크고 뒤로 당기는 약 0.3초 동안 흙이 긁히는 마찰음이 일찍 사라진다. |
+| [화면 글자](Builds/RoundWork/P07/mass10.png) | 몰려올 때 12명의 이름표와 저장고 경고가 함께 떠서 무리 위의 가로등이 가려진다. |
+
+**선택과 합격 기준**  농사 동작을 따라가다 끊기는 소리를 고른다. [가공 전 파형](Builds/RoundWork/P07/audio.csv)에서 막대는 같은 소리 세 번이고 괭이는 0.76에서 51점이 잘렸다. 세 구멍에 각각 다른 나뭇결과 흙 소리를 써서 같은 시점 파형의 상관도는 쌍마다 절댓값 0.85 미만이어야 한다. 괭이가 흙을 긁는 150~360밀리초 구간의 평균 실효 크기는 0.010에서 0.025 이상, 에너지 90%가 지나가는 시간은 52에서 120밀리초 이상으로 늘린다. 네 소리 모두 5밀리초 안에 시작하고 정점 0.75 이하, 평균 실효 크기 0.035~0.14, 평균값의 절댓값 0.001 미만, 잘린 점 0개로 둔다. 볼륨 설정과 첫 접촉 시점, 전투 신호는 유지한다. 기존 합성 방식만 쓴다.
+
+- [첫 성능 측정](Evidence/round/polish/P08/first-run.csv)은 71.87 / 15.21FPS였다. [34.52초의 한 장](Evidence/round/polish/P08/first-frames.csv)이 65.74밀리초 걸려 미달이다. 이때 [게임의 메모리](Evidence/round/polish/P08/first-host.csv)는 624MiB 근처에서 큰 변화가 없었다. 농사 효과음이 재생되지 않는 야간 구간에서 생긴 지연이다. 원인을 확정할 수 없어 외부에서 게임 프로세스를 0.2초 간격으로 살피던 작업을 빼고 같은 실행 파일로 다시 잰다.
+
+**유지**  [전](Builds/RoundWork/P07/hoeSoil1.png) · [후](Builds/RoundWork/P08/hoeSoil1.png)  같은 도구와 밭 사진이다. [기존 소리](Evidence/round/polish/P08/before.wav)와 [새 소리](Evidence/round/polish/P08/work.wav)는 게임에 넣은 소리만 뽑아 막대는 녹화 때의 간격을 유지하고 끝에 괭이를 붙인 2초 비교용이다. [이전 측정](Evidence/round/polish/P08/old-audio.csv)과 [수정 뒤](Evidence/round/polish/P08/audio.csv)를 보면 세 번의 막대 소리의 상관도는 절댓값 최대 0.144다. 괭이 마찰음의 실효 크기는 0.010→0.064, 에너지 90% 시점은 52→246밀리초다. 네 소리 모두 1.22밀리초 이내 시작, 정점 최대 0.717, 실효 크기 0.053~0.089, 평균값 절댓값 0.00001 미만이고 잘린 점 0개다. [도구 접촉](Evidence/round/polish/P08/soil.csv)과 나머지 일곱 신호는 같다. 실제 스피커에서 환경음과 섞인 결과는 미확인이다.
+
+[전체 104개 검사](Evidence/test_results/P08.json) 중 104개 통과, [콘솔](Evidence/test_results/P08-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P08/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P08/frames.csv) 58.45FPS, 가장 느린 1초 71.73FPS. 같은 빌드에서 추가 측정만 끈 재검사다. 이전 지연의 재발 가능성은 남는다.
