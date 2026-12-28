@@ -20,6 +20,70 @@ namespace RaiseFarm.Forest
             (State.Round && State.Dark && State.Tonight.special==SpecialNight.Rain?data.rounds.rainTorch:1);
         public string LeaderName=>data.rounds.leaders[State.AgeIndex];
         public Raider Leader {get;private set;}
+        // One dynamic strip for all enemies. The path is at y=0. These short
+        // patches depth-test against scenery and do not darken the upper body.
+        Mesh contactMesh;
+        MeshRenderer contactDraw;
+        Material contactMat;
+        readonly System.Collections.Generic.List<Vector3> contactPoints=new(240),contactUV=new(240);
+        readonly System.Collections.Generic.List<int> contactIndices=new(360);
+
+        void ContactPatch(Vector3 p,Vector3 forward,float width,float length,float opacity)
+        {
+            p.y=.004f;
+            Vector3 across=new Vector3(forward.z,0,-forward.x)*width;
+            Vector3 along=forward*length;
+            int i=contactPoints.Count;
+            contactPoints.Add(p-across-along);contactPoints.Add(p-across+along);
+            contactPoints.Add(p+across+along);contactPoints.Add(p+across-along);
+            contactUV.Add(new(-1,-1,opacity));contactUV.Add(new(-1,1,opacity));
+            contactUV.Add(new(1,1,opacity));contactUV.Add(new(1,-1,opacity));
+            contactIndices.Add(i);contactIndices.Add(i+1);contactIndices.Add(i+2);
+            contactIndices.Add(i);contactIndices.Add(i+2);contactIndices.Add(i+3);
+        }
+
+        void UpdateContact()
+        {
+            if(State==null || !State.Round || !State.Dark || pack.Count==0){
+                if(contactDraw)contactDraw.enabled=false;
+                return;
+            }
+            if(!contactMesh){
+                var go=new GameObject("Foot contact",typeof(MeshFilter),typeof(MeshRenderer));
+                contactMesh=new Mesh{name="Ground contact"};contactMesh.MarkDynamic();
+                go.GetComponent<MeshFilter>().sharedMesh=contactMesh;
+                contactDraw=go.GetComponent<MeshRenderer>();
+                contactDraw.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                contactDraw.receiveShadows=false;
+                contactMat=new Material(Resources.Load<Shader>("Five/FootContact"));
+                contactDraw.sharedMaterial=contactMat;
+            }
+            contactPoints.Clear();contactUV.Clear();contactIndices.Clear();
+            foreach(var r in pack){
+                if(!r || !r.gameObject.activeInHierarchy || r.Flying || r.down>=.77f)continue;
+                Vector3 pos=r.transform.position;
+                float near=1-Ease((Eye.position-pos).sqrMagnitude,121,256);
+                if(near<=0)continue;
+                bool beast=r.Beast;
+                float s=r.transform.lossyScale.y;
+                float amount=near*(1-Ease(r.down,.24f,.77f));
+                ContactPatch(pos,r.transform.forward,(beast?.47f:.57f)*s,(beast?.94f:.61f)*s,(beast?.295f:.355f)*amount);
+                if(r.Dead)continue;
+                foreach(var t in r.forelegs){
+                    Vector3 foot=t.TransformPoint(0,beast?-.293f:-.437f,.036f);
+                    float lift=Ease(foot.y-pos.y,.008f,.145f*s);
+                    float spread=(1+.37f*lift)*s;
+                    var axis=Vector3.ProjectOnPlane(t.forward,Vector3.up).normalized;
+                    ContactPatch(foot,axis,(beast?.155f:.211f)*spread,(beast?.215f:.285f)*spread,.64f*amount*(1-.8f*lift));
+                }
+            }
+            contactDraw.enabled=contactPoints.Count>0;
+            if(!contactDraw.enabled)return;
+            contactMesh.Clear();
+            contactMesh.SetVertices(contactPoints);contactMesh.SetUVs(0,contactUV);
+            contactMesh.SetTriangles(contactIndices,0);
+        }
+
         void RoundArrival()
         {
             var plan=State.Tonight;

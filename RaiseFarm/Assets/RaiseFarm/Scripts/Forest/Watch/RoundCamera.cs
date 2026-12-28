@@ -228,7 +228,15 @@ namespace RaiseFarm.Forest
             var parts=new System.Collections.Generic.List<(MeshRenderer part,MaterialPropertyBlock old)>();
             var dye=Shader.PropertyToID("_RaidDye");
             var screen=photo.GetPixels32();
+            var pad=GameObject.Find("Foot contact")?.GetComponent<MeshRenderer>();
+            Color32[] unshaded=screen;
             try{
+                if(pad && pad.enabled){
+                    pad.forceRenderingOff=true;
+                    draw();
+                    unshaded=photo.GetPixels32();
+                    pad.forceRenderingOff=false;
+                }
                 foreach(var foe in w.Enemies){
                     if(!foe || foe.Dead || !foe.gameObject.activeInHierarchy)continue;
                     foreach(var r in foe.GetComponentsInChildren<MeshRenderer>()){
@@ -243,6 +251,7 @@ namespace RaiseFarm.Forest
                 draw();
                 var colour=photo.GetPixels32();
                 foreach(var item in parts)item.part.forceRenderingOff=true;
+                if(pad)pad.forceRenderingOff=true;
                 draw();
                 var bare=photo.GetPixels32();
                 int width=photo.width,height=photo.height;
@@ -280,6 +289,39 @@ namespace RaiseFarm.Forest
                     if(!File.Exists(file))File.WriteAllText(file,"shot,pixels,ground,luma,contrast,below12,over190,edge,margin,lower,lowerGap,lowerWeak\n");
                     File.AppendAllText(file,FormattableString.Invariant($"{name},{n},{ground/n:F3},{subject/n:F3},{contrast/n:F3},{weak},{bright},{edge},{outline/edge:F3},{limb},{feet/limb:F3},{pale}\n"));
                 }
+                // The first narrow band of visible ground below each foot.
+                // Also measure changes away from the feet, to catch projection on walls.
+                int grey(Color32 c)=>(54*c.r+183*c.g+19*c.b+128)>>8;
+                void Ground(Color32[] layer,string table){
+                    int band=0,under=0,shaded=0,sum=0,peak=0,changed=0,far=0,sideways=0;
+                    int depth=Mathf.Clamp((high-low)/25,3,16);
+                    int left=width,right=0;
+                    for(int x=0;x<width;x++){
+                        int y=low;
+                        while(y<=high && !body[y*width+x])y++;
+                        if(y>high)continue;
+                        left=Math.Min(left,x);right=Math.Max(right,x);
+                        if(y>low+(high-low)*.10f || y<depth)continue;
+                        for(int i=1;i<=depth;i++){
+                            int at=(y-i)*width+x;
+                            int diff=grey(layer[at])-grey(screen[at]);
+                            under+=grey(layer[at]);sum+=diff;peak=Math.Max(peak,diff);
+                            if(diff>=6)shaded++;
+                            band++;
+                        }
+                    }
+                    for(int i=0;i<body.Length;i++){
+                        if(body[i] || grey(layer[i])-grey(screen[i])<6)continue;
+                        changed++;
+                        if(i/width>low+(high-low)*.42f)far++;
+                        if(i%width<left-(high-low)*.7f || i%width>right+(high-low)*.7f)sideways++;
+                    }
+                    string footprint=Path.Combine(Path.GetDirectoryName(path),table);
+                    if(!File.Exists(footprint))File.WriteAllText(footprint,"shot,area,source,darkening,dim,peak,changed,high,wide,pixelsHigh,strip\n");
+                    File.AppendAllText(footprint,FormattableString.Invariant($"{name},{band},{under},{sum},{shaded},{peak},{changed},{far},{sideways},{high-low},{depth}\n"));
+                }
+                Ground(bare,"footprint.csv");
+                Ground(unshaded,"contact.csv");
                 Compare(screen,"contrast.csv");
                 // Optional unmodified PNG from the same camera pose. Reuse exactly
                 // the same coverage and background for both measurements.
@@ -291,6 +333,7 @@ namespace RaiseFarm.Forest
                     Compare(photo.GetPixels32(),"compare.csv");
                 }
             }finally{
+                if(pad)pad.forceRenderingOff=false;
                 foreach(var item in parts){
                     item.part.SetPropertyBlock(item.old.isEmpty?null:item.old);
                     item.part.forceRenderingOff=false;

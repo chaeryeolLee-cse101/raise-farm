@@ -96,6 +96,7 @@ namespace RaiseFarm.Forest
         {
             if(!J || !J.Player || !J.Player.Eye)return;
             NotifyAchievements();
+            UpdateContact();
             var eye=Eye;
             if(eye.localPosition==kickApplied && lastKick!=Vector3.zero)eye.localPosition-=lastKick;
             lastKick=Vector3.zero;

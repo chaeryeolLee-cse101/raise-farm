@@ -59,6 +59,9 @@ namespace RaiseFarm.Forest
         }
         void DisposeDefence()
         {
+            if(contactDraw)Destroy(contactDraw.gameObject);
+            if(contactMat)Destroy(contactMat);
+            if(contactMesh)Destroy(contactMesh);
             if(incoming)Destroy(incoming.gameObject);if(trail)Destroy(trail.gameObject);
             if(whoosh)Destroy(whoosh);if(hit)Destroy(hit);if(danger)Destroy(danger);if(volley)Destroy(volley);
         }

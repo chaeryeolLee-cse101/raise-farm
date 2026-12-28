@@ -427,3 +427,26 @@
 **유지**  [전](Builds/RoundWork/P12ref/bank.png) · [후](Builds/RoundWork/P12b/bank.png)  손목을 모은 채 손가락은 각자 같은 방향으로 구부린다. [처음](Evidence/round/polish/P12/old-seam.csv)에 457·380·457·300개였던 중앙선 침범이 [개울부터 붓기까지](Evidence/round/polish/P12/seam.csv) 각 6개로 줄고 최대 1.79mm다. [새끼손가락 간격](Evidence/round/polish/P12/palm.csv)은 12.3~14.9mm, 가운데 가까운 점은 219~240개, [물 든 양손](Builds/RoundWork/P12b/carry.png)에서 물 부피에 닿는 피부 점은 55개였다. 물을 받기 전과 뜨는 도중에는 빈손이고 세 번 쓸 물을 들어 한 번 부으면 2회가 남고 두 손은 내려간다. 물 자체는 여전히 둥근 모양이고 손 사이로 새어 나오는 물은 재현하지 않았다.
 
 [전체 104개 검사](Evidence/test_results/P12b.json) 중 104개 통과, [콘솔](Evidence/test_results/P12b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P12/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P12/frames.csv) 58.21FPS, 가장 느린 1초 71.71FPS. 편집기를 닫자 여유 메모리가 1,237MiB에서 3,867MiB로 늘었다. 앞으로 Windows 단독 실행 기준을 일관되게 보려고 전체 검사 뒤 검사용 편집기만 종료하고 성능을 잰다. 해상도와 게임 설정, 검사 시간은 그대로 유지한다.
+
+### 13번째 바퀴 · 밤의 시인성 2/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P13ref/carry.png) | 손바닥에 물을 들면 엄지 사이 물이 반사된다. 수면은 약간 흔들리지만 손목 바깥에 물기가 이어지지 않아 둥근 테두리가 선명하다. |
+| [무기 타격](Builds/RoundWork/P13ref/axeHit.png) | 돌도끼로 늑대 주둥이에 닿을 때 팔목과 손목은 함께 밀린다. 등 가운데에 흰 조준점이 남고 접점은 화면 아래쪽이다. |
+| [적의 모습과 움직임](Builds/RoundWork/P13ref/raider8.png) | 약탈자의 뒷발이 바닥에 붙은 자세에서 장화의 앞코와 뒤꿈치가 모두 선명하다. 옆으로 돌아선 채 도약하는 듯 보인다. |
+| [밤의 시인성](Builds/RoundWork/P13ref/sideThief.png) | 옆으로 선 약탈자의 두 장화와 정면 늑대의 발 아래가 흙길과 같은 밝기다. 멀리서 어두운 발목만 보여 딛는 위치를 읽기 어렵다. |
+| [숲과 빛](Builds/RoundWork/P13ref/orchard.png) | 밭 가장자리 줄기와 덤불 그림자는 낮 옆광을 받는다. 밤의 길에서는 발아래의 빛이 거의 바뀌지 않아 흙과 사람의 높이 차이를 알기 어렵다. |
+| [농사 동작](Builds/RoundWork/P13ref/hoeSoil1.png) | 괭이가 닿은 자리의 손은 바깥쪽에 보인다. 흙에 눌린 자리가 뒤따르지 않아 무게가 도구에만 실린다. |
+| [소리](Builds/RoundWork/P13ref/signals.csv) | 다가오는 방향을 알리는 소리와 방화꾼 안내가 겹친다. 등불 앞에 다다랐을 때 발 디디는 시점은 소리로 짚기 어렵다. |
+| [화면 글자](Builds/RoundWork/P13ref/small28.png) | 개울 건너 궁수의 이름은 머리에 가깝지만 우두머리 글과 아래 체력 막대가 빨간 위험 글과 비슷한 색으로 겹쳐 보인다. |
+
+**선택과 합격 기준**  밤에 적이 땅에서 떠 보이는 문제를 고른다. 서쪽 흙길의 실제 표면과 걸음 높이는 모두 0m다. [전](Builds/RoundWork/P13ref/footprint.csv)에 이동 8장의 발 바로 아래 3,578화소는 적을 잠시 숨겼을 때와 밝기가 같았다. 적 높이의 아래 10%에 놓인 발 가장자리 밑 3~16화소 폭만 본다. 흙 표면을 적의 발자리에 가깝게만 어둡게 해 이동 8장 평균 밝기 감소 8~30, 6 이상 감소하는 면적 60% 이상으로 맞춘다. 정지한 사람 6장에서도 평균 8 이상이어야 한다. 같은 시각에 발밑 처리만 끄고 확인해 머리와 상체 쪽이나 몸으로부터 멀리 떨어진 곳에서 밝기가 6 이상 내려간 화소는 없어야 한다. [22장 전체](Builds/RoundWork/P13ref/contrast.csv)의 적과 바탕 평균 차이는 30 이상으로 유지한다. 새 광원, 추가 실시간 그림자, 화면 전체를 처리하는 효과는 쓰지 않는다.
+
+- 바꾸기 전 밝기를 재도록 검사를 추가할 때 같은 이름을 두 곳에서 쓰는 컴파일 오류로 검사용 편집기가 종료됐다. 변수를 구분한 뒤 정상 연결됐고 콘솔 오류와 경고가 없는 상태에서 65장을 찍었다. 멧돼지나 곰의 털처럼 구분용 색을 일부 가리는 면은 발로 오인할 수 있어, 수정 뒤에는 효과만 끈 사진을 추가로 찍어 구분한다.
+
+- 첫 컴파일 때 그래픽 언어 예약어와 겹친 이름을 바꿨다. [첫 촬영](Builds/RoundWork/P13/contact.csv)은 이동 8장 평균 10.05만큼 어두워지고 6 이상 어두워진 비율은 60.2%였다. 다만 [약탈자가 정면으로 다가올 때](Builds/RoundWork/P13/raider24.png) 움직이는 한 발 아래에서 그늘이 빨리 사라져 이 장면만 보면 32.2%다. 땅에서 멀어질수록 그늘을 조금 더 넓고 옅게 남긴다.
+
+**유지**  [전](Builds/RoundWork/P13ref/frontWolf.png) · [후](Builds/RoundWork/P13b/frontWolf.png)  그늘은 밤에 적의 몸 아래와 발에만 생기며 발을 들면 옅어진다. [발밑 처리만 끄고 비교](Evidence/round/polish/P13/contact.csv)하면 이동 8장 평균 밝기 감소는 13.29, 6 이상 감소한 면적은 73.15%다. 정지한 사람 6장 평균 감소 23.50, 상체 위나 멀리 떨어진 곳에서 6 이상 감소는 0화소다. [적을 숨긴 경우](Evidence/round/polish/P13/footprint.csv)와 [처음](Evidence/round/polish/P13/before.csv) 비교에서 이동 8장 평균 감소는 0→13.29였다. 밝기를 잰 화소 수는 손 흔들림에 따라 3,578→3,545였다. 22장 [적과 바탕의 평균 차이](Evidence/round/polish/P13/contrast.csv)는 31.50이다. [약탈자](Builds/RoundWork/P13b/sideThief.png)의 발밑은 덜 비어 보인다. 평평한 길에 맞춘 그늘이라 개울이나 살짝 올라온 판자 위까지 따라가진 않는다.
+
+[전체 104개 검사](Evidence/test_results/P13b.json) 중 104개 통과, [콘솔](Evidence/test_results/P13b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P13/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P13/frames.csv) 58.55FPS, 가장 느린 1초 71.74FPS. 그늘은 한 번에 그리며 태양 이외의 실시간 그림자나 광원을 추가하지 않았다. 전투 타격과 피해량, 농사 시간과 소리가 같았다.
