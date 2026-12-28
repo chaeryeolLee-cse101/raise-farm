@@ -144,7 +144,7 @@ namespace RaiseFarm.Forest
         {
             FarmInput.DetectDevice(kb);
             if(EndingInput(kb) || Cinema(kb) || RewardInput(kb))return true;
-            if(!AtTitle)return HandlePause(kb);
+            if(!AtTitle)return BenchInput(kb) || HandlePause(kb);
             if(kb!=null){
                 if(kb.escapeKey.wasPressedThisFrame || FarmInput.Back)ChooseTitle(2);
                 else if(kb.nKey.wasPressedThisFrame || FarmInput.New)ChooseTitle(1);

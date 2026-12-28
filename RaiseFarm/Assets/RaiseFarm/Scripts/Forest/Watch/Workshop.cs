@@ -146,6 +146,11 @@ namespace RaiseFarm.Forest
             return true;
         }
         public float Multiplier(int id)=>1+Math.Max(0,Grade(id))*plan.improvement;
+        public int PreviewPower(WorkOrder order){
+            if(order.cost==0 || Tool(order.weapon).Utility)return Power(order.weapon);
+            bool heavy=order.trait==WeaponTrait.Weight || Trait(order.weapon)==WeaponTrait.Weight;
+            return Mathf.RoundToInt(Tool(order.weapon).power*((1+(order.grade+1)*plan.improvement)*(heavy?plan.heavyDamage:1)));
+        }
         public int Power(int id){
             var g=Tool(id);
             float factor=g.Utility?1:Multiplier(id)*(Trait(id)==WeaponTrait.Weight?plan.heavyDamage:1);

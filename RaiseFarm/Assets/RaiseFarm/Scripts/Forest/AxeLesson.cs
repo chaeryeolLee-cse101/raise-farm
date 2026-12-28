@@ -75,11 +75,13 @@ namespace RaiseFarm.Forest
             Shader.SetGlobalVector(Patch,Vector4.zero);
             Shader.SetGlobalVector(Gap,Vector4.zero);
         }
+        internal void Knap(Vector3 point)=>fx.Hit(point,Vector3.up*.3f,0,journey.watch);
         void Update()
         {
             if(journey && journey.BookOpen)return;
             var eye=Player.Eye.transform;
-            bool playing=Player.Active && FarmPilot.Pointer!=null && FarmPilot.Keys!=null;
+            bool atBench=journey && journey.watch && journey.watch.AtBench;
+            bool playing=!atBench && Player.Active && FarmPilot.Pointer!=null && FarmPilot.Keys!=null;
             if(playing && FarmInput.Pressed(Key.H)) HintUntil=Time.time+6;
             if(playing && FarmPilot.Keys.f1Key.wasPressedThisFrame) Hints=!Hints;
             float dt=Time.deltaTime;
@@ -90,7 +92,7 @@ namespace RaiseFarm.Forest
             }
             if(swing>=0) Swing(dt);
             if(State.Fell && !State.Open) Fall(dt);
-            if(State.Open && Player.Guided && (!journey || !journey.Ending) && Time.time-LandTime>1.19f) Player.Guided=false;
+            if(!atBench && State.Open && Player.Guided && (!journey || !journey.Ending) && Time.time-LandTime>1.19f) Player.Guided=false;
             if(State.Fell)
             {
                 float age=State.Open?Time.time-LandTime:0;
@@ -232,6 +234,7 @@ namespace RaiseFarm.Forest
         {
             if(journey && journey.BookOpen)return;
             var eye=Player.Eye.transform;
+            if(journey && journey.watch && journey.watch.AtBench)return;
             float elapsed=Time.time-impact;
             if(State.Open && elapsed<.65f)
             {

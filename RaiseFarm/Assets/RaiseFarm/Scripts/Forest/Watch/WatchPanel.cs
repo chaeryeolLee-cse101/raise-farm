@@ -14,6 +14,7 @@ namespace RaiseFarm.Forest
         readonly Image[] enemyMarks=new Image[12];
         readonly Text[] enemyText=new Text[12];
         float refreshWatch;
+        bool atStation;
         static readonly Color Moss=Ink(0xb8e3a4),Cinder=Ink(0xffa278);
         void CreateWatch()
         {
@@ -89,7 +90,8 @@ namespace RaiseFarm.Forest
                 front.gameObject.SetActive(false);
                 task.transform.parent.gameObject.SetActive(true);
             }
-            QuietHud(w.Paused || w.EndScreen || w.Presenting || w.Gifts);
+            QuietHud(w.Paused || w.EndScreen || w.Presenting || w.Gifts || w.AtBench);
+            if(DrawBench(w))return;
             if(DrawEnding(w) || DrawEra(w))return;
             DrawGifts(w);if(w.Gifts || PauseScreen(w))return;
             if(!dayLabel)CreateWatch();
@@ -149,8 +151,10 @@ namespace RaiseFarm.Forest
             timeLine.color=w.Alert||s.Dark?Cinder:w.InkColor;
             scoreLine.color=w.InkColor;
             task.color=Color.Lerp(w.InkColor,Color.white,w.Flash);
-            if(Time.unscaledTime>=refreshWatch)
+            bool station=w.FacingBench;
+            if(Time.unscaledTime>=refreshWatch || station!=atStation)
             {
+                atStation=station;
                 refreshWatch=Time.unscaledTime+.09f;
                 task.text=s.Age.name+" 시대     "+(s.Final?"누적 "+s.Total+"점":"발전 "+s.Score+(s.CanAdvance?"    G  발전":s.AwaitingScout?"   밤의 예고":"    "+Max(0,s.Age.target-s.Score)+"점 남음"));
                 int sec=CeilToInt(s.Remaining);
@@ -162,6 +166,7 @@ namespace RaiseFarm.Forest
                 feed.fontSize=FarmInput.UsingPad?18:20;
                 feed.text=FarmInput.Hints(feed.text);
                 string info=w.Away?"일시 정지    화면 클릭   계속하기":j.Action;
+                if(!w.Away && station)info="E   제작대     무기 만들기 · 강화";
                 if(!w.Away && !w.Armed && !w.Axing && j.Progress>0)info+="    "+RoundToInt(j.Progress*100)+"%";
                 info=FarmInput.Hints(info);
                 if(hint.text!=info){hint.text=info;prompt.rectTransform.sizeDelta=new(hint.preferredWidth+54,53);}

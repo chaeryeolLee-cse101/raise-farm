@@ -63,6 +63,19 @@ namespace RaiseFarm.Forest
             foreach(var part in placeholders)part.enabled=false;
         }
 
+#if UNITY_EDITOR
+        // The ten samples are the middle and end of each finger, in world space.
+        internal float ContactGap(Transform shaft,float radius)
+        {
+            float nearest=float.PositiveInfinity;
+            for(int n=0;n<10;n++){
+                var f=fingers[n];
+                var offset=shaft.InverseTransformPoint(new Vector3(f.x,f.y,f.z));
+                if(Abs(offset.y)<.09f)nearest=Min(nearest,new Vector2(offset.x,offset.z).magnitude-f.w-radius);
+            }
+            return nearest;
+        }
+#endif
         void LateUpdate()
         {
             var axe=journey.axe.axe;
@@ -77,6 +90,7 @@ namespace RaiseFarm.Forest
             Transform tool=weapon?weapon:axe.gameObject.activeInHierarchy?axe:
                 journey.hoe.gameObject.activeInHierarchy?journey.hoe:
                 journey.dibble.gameObject.activeInHierarchy?journey.dibble:null;
+            if(five && watch.Hammering){tool=watch.mallet;bare=false;paired=cup=false;}
             var cargo=journey.axe.Grip.Held;
             bool log=cargo && cargo.Type==Kind.Log;
             bool twig=cargo && cargo.Type==Kind.Branch;
@@ -145,6 +159,7 @@ namespace RaiseFarm.Forest
                 else if(weapon && five && watch.DirectedGrip)
                     right.Wrap(eye,watch.HandSocket,weapon.up,watch.FrontGrip?.021f:.019f,shaft:weapon,roll:watch.PalmRoll,open:watch.FingerRelease,follow:watch.FollowThrough,relax:watch.RelaxHand,spear:watch.FrontGrip);
                 else if(weapon)right.Wrap(eye,weapon.position,weapon.up,.019f);
+                else if(five && watch.Hammering)right.Wrap(eye,tool.position,tool.up,.031f,shaft:tool);
                 else if(tool==axe)
                     right.Wrap(eye,tool.TransformPoint(-.018f,.133f,.0056f),tool.up,.014f);
                 else if(tool==journey.hoe){

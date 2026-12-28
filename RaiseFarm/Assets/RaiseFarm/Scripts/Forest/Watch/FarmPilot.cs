@@ -87,12 +87,14 @@ namespace RaiseFarm.Forest
 #endif
         }
         void OnDestroy()=>Disconnect();
+        partial void Playback();
         void Queue()
         {
             if(InputState.currentUpdateType!=InputUpdateType.Dynamic || !w || !w.J)return;
             keys=default;pointer=default;left=right=false;
             Frames++;
             if(Policy!=Role.Idle || ConfirmMenus && (w.AtTitle || w.Gifts))Decide();
+            Playback();
             if(TestKey!=Key.None)keys.Press(TestKey);
             if(HoldBlock)right=true;
             if(left && !lastUse){Presses++;if(s.Dark)Attacks++;else FarmPresses++;}

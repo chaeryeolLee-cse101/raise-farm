@@ -209,7 +209,8 @@ namespace RaiseFarm.Forest
             if(quietHud==quiet)return;
             quietHud=quiet;
             foreach(Transform child in root){
-                if((medalPage && child==medalPage.transform)||(pausePage && child==pausePage.transform)||(finish && child==finish.transform)||
+                if((workMenu && child==workMenu.transform)||(workSteps && child==workSteps.transform)||
+                   (medalPage && child==medalPage.transform)||(pausePage && child==pausePage.transform)||(finish && child==finish.transform)||
                    (film && child==film.transform)||(awards && child==awards.transform))continue;
                 if(!child.TryGetComponent<CanvasGroup>(out var group))group=child.gameObject.AddComponent<CanvasGroup>();
                 group.alpha=quiet?0:1;
