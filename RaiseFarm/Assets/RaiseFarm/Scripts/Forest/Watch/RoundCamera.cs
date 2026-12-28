@@ -16,8 +16,11 @@ namespace RaiseFarm.Forest
         readonly System.Collections.Generic.List<(FarmWatch watch,string path,int size)> shots=new();
         public void Queue(FarmWatch watch,string path,int width=1920)=>shots.Add((watch,path,width));
         // Read the previous complete frame before input changes the next pose. Skinning finishes after LateUpdate.
+        internal System.Action AfterPose;
         void Update()
         {
+            try{AfterPose?.Invoke();}catch(Exception e){Error=e.ToString();}
+            AfterPose=null;
             foreach(var item in shots){
                 try{
                     string result=Snap(item.watch,item.path,item.size);

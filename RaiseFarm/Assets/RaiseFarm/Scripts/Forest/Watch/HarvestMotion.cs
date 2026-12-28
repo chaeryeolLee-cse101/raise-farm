@@ -115,6 +115,53 @@ namespace RaiseFarm.Forest
             return new Pose(p,Quaternion.Euler(angle));
         }
         float lastStroke;
+        // A working implement has a fixed-length handle. Place the actual point
+        // or edge on the near half of the bed, and solve backwards to the palm.
+        void PlantTool(float progress)
+        {
+            if(J.Row<0 || progress<=0)return;
+            bool stick=CurrentStroke==Stroke.Dibble;
+            float catchUp=stick?Ease(progress,.03f,.21f):Ease(progress,.325f,.542f);
+            float finish=stick?Ease(progress,.82f,1):Ease(progress,.78f,1);
+            float weight=catchUp*(1-finish);
+            if(weight<=0)return;
+            var center=J.beds[J.Row].transform.position;
+            Vector3 along=Vector3.ProjectOnPlane(center-Eye.position,Vector3.up);
+            float distance=along.magnitude;
+            along=distance>.01f?along/distance:transform.forward;
+            var right=Vector3.Cross(Vector3.up,along);
+
+            float lane=Ease(progress,.31f,.45f)+Ease(progress,.56f,.70f)-1;
+            float draw=stick?0:Ease(progress,.59f,.8f);
+            float depth=stick?.333f:.30f+.14f*draw;
+            float height;
+            if(stick){
+                float beat=Repeat(progress-.27f+.125f,.25f)-.125f;
+                height=.264f*Ease(Mathf.Abs(beat),.018f,.11f);
+            }else height=.12f*Ease(progress,.68f,.82f);
+            var point=center-along*Min(depth,distance)+right*(stick?.102f*lane:0)+Vector3.up*((stick?.0005f:.012f)+height);
+            // Local coordinates of the working edge, relative to the bound grip.
+            var end=stick?new Vector3(-.019f,1.26f,.064f):new Vector3(0,1.215f,.293f);
+            var reach=point-Eye.position;
+            // Long-range bonuses still use the nearest reachable earth. Never
+            // lengthen the player's arm or change the actual selected row.
+            float limit=end.magnitude+.778f;
+            if(reach.sqrMagnitude>limit*limit){
+                float flat=Sqrt(Max(0,limit*limit-reach.y*reach.y));
+                point=Eye.position+Vector3.up*reach.y+Vector3.ClampMagnitude(Vector3.ProjectOnPlane(reach,Vector3.up),flat);
+            }
+            Vector3 aim=Eye.TransformPoint(.188f,-.179f+height*.17f,.689f-.115f*draw);
+            var dir=(point-aim).normalized;
+            var grip=point-dir*end.magnitude;
+            grip=Eye.position+Vector3.ClampMagnitude(grip-Eye.position,.82f);
+            dir=(point-grip).normalized;
+            var face=Vector3.Cross(right,dir);
+            if(face.sqrMagnitude<.001f)return;
+            var turn=Quaternion.LookRotation(face,dir)*Quaternion.FromToRotation(end,Vector3.up);
+            var root=grip-turn*cultivator.localPosition;
+            J.hoe.SetPositionAndRotation(Vector3.Lerp(J.hoe.position,root,weight),
+                Quaternion.Slerp(J.hoe.rotation,turn,weight));
+        }
         internal void FieldPose(float dt,float progress,TaskId task)
         {
             cultivator.gameObject.SetActive(true);
@@ -127,10 +174,15 @@ namespace RaiseFarm.Forest
             }
             lastStroke=progress;
             var pose=SampleStroke(CurrentStroke,progress);
+            if(State.Round && CurrentStroke is Stroke.Dibble or Stroke.Chop){
+                float raise=CurrentStroke==Stroke.Chop?Ease(progress,0,.31f)*(1-Ease(progress,.32f,.62f)):0;
+                pose.rotation=Quaternion.Euler(58-13*raise,-9+6*raise,-19-5*raise);
+            }
             float ease=1-Exp(-dt*23);
             var target=pose.position+J.Player.Sway*.56f-Vector3.up*.19f*J.DrawDrop;
             J.hoe.SetLocalPositionAndRotation(Vector3.Lerp(J.hoe.localPosition,target,ease),
                 Quaternion.Slerp(J.hoe.localRotation,J.Player.Wrist*pose.rotation,ease));
+            if(State.Round && task==TaskId.Dig && CurrentStroke is Stroke.Dibble or Stroke.Chop)PlantTool(progress);
             if(progress>0 && (CurrentStroke==Stroke.Plough || CurrentStroke==Stroke.Drill)){
                 BeginTeam(CurrentStroke==Stroke.Drill,progress);
             }

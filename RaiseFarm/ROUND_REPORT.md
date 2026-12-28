@@ -276,3 +276,24 @@
 **유지**  [전](Builds/RoundWork/P05ref/wolf24.png) · [후](Builds/RoundWork/P05b/wolf24.png)  등·귀에는 달빛을 넓게 받고 배는 어둡게 했다. [처음 측정](Builds/RoundWork/P05/contrast.csv)에서는 측정용 색도 빛에 반응해 면적이 약 2% 달랐다. 22장에 걸쳐 1,246,434개 화소를 같은 자리에서 [수정 전](Evidence/round/polish/P05/before.csv)과 [수정 뒤](Evidence/round/polish/P05/contrast.csv)로 다시 비교했다. 서쪽 길 늑대 평균 차이는 15.44→31.09, 차이 12 미만은 40.19→14.55%다. 정면 한 장은 55.68→17.12%다. 이동 중 약탈자는 18.06→24.75, 짐승 정면·옆면은 21.05→33.56, 사람은 21.42→30.23이다. 190을 넘는 밝기는 0.26%였다. [다리 사이가 보이지만](Builds/RoundWork/P05b/wolf8.png) 그늘 쪽 털 무늬가 약해졌다.
 
 [전체 104개 검사](Evidence/test_results/P05b.json) 중 104개 통과, [콘솔](Evidence/test_results/P05b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P05/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P05/frames.csv) 58.03FPS, 가장 느린 1초 71.70FPS. 42장의 이름표 110개가 겹치지 않았다. 시간과 체력 변화, 소리 검사도 전과 같았다.
+
+### 6번째 바퀴 · 농사 동작 1/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P06ref/carry.png) | 물 든 두 손의 안쪽 끝에 회색 물이 낮게 떠 있다. 떠내는 손에서 손가락보다 물 표면 반사가 더 단단해 보인다. |
+| [무기 타격](Builds/RoundWork/P06ref/axeHit.png) | 늑대가 도끼 아래를 파고들어 맞힌 순간 얼굴이 화면 아래로 잘린다. 뒤로 뺄 때는 눈이 또렷하다. |
+| [적의 모습과 움직임](Builds/RoundWork/P06ref/raider16.png) | 약탈자가 길을 가로지르며 몸을 돌릴 때 골반과 어깨가 함께 움직인다. 달리는 사람에게 보이는 엇갈린 회전이 작다. |
+| [밤의 시인성](Builds/RoundWork/P06ref/wolf1.png) | 흙길에서 정면으로 오는 늑대의 눈과 귀는 또렷해졌다. 옆구리에 비친 달빛이 비슷한 굵기로 이어져 어깨와 등의 움직임은 구분하기 어렵다. |
+| [숲과 빛](Builds/RoundWork/P06ref/shore.png) | 해변 쪽 굵은 나무의 그림자는 아랫부분에서 진하지만 잎 뭉치 사이로 보이는 가는 가지가 적다. |
+| [농사 동작](Builds/RoundWork/P06ref/hoeSoil1.png) | 막대는 흙을 찌르는 소리와 함께 화면 중앙을 가리키지만 실제 끝은 밭 앞 허공에 있다. 괭이는 이랑 오른쪽 가장자리에서 멈춘다. |
+| [소리](Builds/RoundWork/P06ref/signals.csv) | 도구 소리 네 번 모두 흙에서 멀리 떨어진 자세와 함께 재생돼 무엇에 부딪혔는지 연결되지 않는다. |
+| [화면 글자](Builds/RoundWork/P06ref/mass62.png) | 등불을 향해 달려오는 우두머리 무리의 이름표가 여러 줄로 떨어져 있고 글자와 몸을 연결하는 표시가 없다. |
+
+**선택과 합격 기준**  실제로 도구가 이랑에 닿지 않는 문제를 고른다. [수정 전 네 번의 소리 시점](Builds/RoundWork/P06ref/soil.csv)에서 막대와 괭이는 모두 밭 바깥이다. 이때만 밭 중앙 기준 높이 4.5cm를 써서 높이 차이를 표시했다. 막대는 70.9~71.3cm, 괭이는 58.5cm 위다. Blender로 자루의 실제 길이를 확보하고 일하는 손과 날의 방향을 맞춘다. 같은 네 순간 모두 날 또는 끝의 가장 낮은 점이 밭 위에 있어야 한다. 그 점 바로 아래의 땅 표면과 차이는 위로 2cm에서 아래로 6cm 이내, 세 번 찌른 곳은 각각 5cm 이상 떨어져야 한다. 손잡이와 눈 사이는 85cm 이내, 농사 시간·작물·소리는 그대로 둔다.
+
+- [첫 접촉 검사](Builds/RoundWork/P06/soil.csv)에서 막대는 한 줄에 10.2cm 간격으로 세 곳을 찔렀다. [괭이](Builds/RoundWork/P06/hoeSoil1.png)는 날 끝이 흙보다 4.19cm 위였다. 짧은 도구를 들던 각도라 [준비 자세](Builds/RoundWork/P06/hoeReady.png)에서도 괭이날이 화면 위로 잘렸다. 발 앞의 밭바닥과 장애물을 구분하고 드는 각도를 바꾼다.
+
+**유지**  [전](Builds/RoundWork/P06ref/hoeSoil1.png) · [후](Builds/RoundWork/P06b/hoeSoil1.png)  [기존 소리 시점](Evidence/round/polish/P06/before.csv)과 같은 네 번에 [날 밑의 실제 표면](Evidence/round/polish/P06/soil.csv)을 비교했다. [막대](Builds/RoundWork/P06b/stickSoil1.png)는 10.2cm 간격 세 곳에서 각각 3.33cm, 0.15cm, 1.48cm 들어갔다. 괭이는 1.85cm 들어갔다. Blender에서 자루를 새로 깎아 움직이는 동안 길이가 바뀌지 않는다. 네 번 모두 이랑 안이다. 손잡이는 눈으로부터 최대 80.0cm다. 도구와 별개로 흙이 실제로 튀는 시점은 여전히 늦다. 검사에서 밭 중앙과 발 사이 수평 거리는 1.56m 정도다. 작업 범위 보상 등으로 멀리 있는 칸을 선택하면 팔을 늘리지 않고 닿는 쪽 땅을 가리킨다. 그때는 화면의 끝점과 일하는 칸이 어긋날 수 있다.
+
+[전체 104개 검사](Evidence/test_results/P06b.json) 중 104개 통과, [콘솔](Evidence/test_results/P06b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P06/night.csv) 평균 71.98FPS, [최저](Evidence/round/polish/P06/frames.csv) 33.75FPS, 가장 느린 1초 70.19FPS. 두 도구 동작 길이, 작물 상태가 넘어간 시점과 소리 9종은 같았다. 가장 오래 걸린 한 장은 29.63밀리초로 여유가 작다.

@@ -96,7 +96,12 @@ namespace RaiseFarm.Forest
             bool twig=cargo && cargo.Type==Kind.Branch;
             bool carrying=log || twig;
             if(five && tool && !weapon && !carrying && !journey.axe.Busy && tool.TryGetComponent<MeshFilter>(out var held))
-                watch.ClearTool(tool,held.sharedMesh,Vector3.zero);
+            {
+                if(watch.State.Round && tool==journey.hoe && watch.CurrentStroke is Stroke.Dibble or Stroke.Chop){
+                    var graspPoint=watch.cultivator.localPosition;
+                    watch.ClearTool(tool,watch.farmTool.sharedMesh,graspPoint,graspPoint);
+                }else watch.ClearTool(tool,held.sharedMesh,Vector3.zero);
+            }
             grasp=MoveTowards(grasp,carrying?1:0,Time.deltaTime*(carrying?3.6f:4.35f));
             if(carrying)wasLog=log;
             if(!carrying && (tool || cup || journey.Reaching || journey.Ending))grasp=0;

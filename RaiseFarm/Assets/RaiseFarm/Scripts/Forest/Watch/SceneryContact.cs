@@ -6,7 +6,7 @@ namespace RaiseFarm.Forest
     public sealed partial class FarmWatch
     {
         readonly RaycastHit[] sceneryHits=new RaycastHit[24];
-        bool CastScenery(Vector3 from,Vector3 to,float radius,out RaycastHit closest)
+        bool CastScenery(Vector3 from,Vector3 to,float radius,out RaycastHit closest,bool till=false)
         {
             closest=default;
             var ray=to-from;
@@ -24,16 +24,24 @@ namespace RaiseFarm.Forest
                 // Boxes close gaps between rocks and fence off deep water for walking only.
                 if(perimeter && c is BoxCollider && c.transform.IsChildOf(perimeter))continue;
                 if(c.transform.IsChildOf(transform))continue;
+                // The flat top of the chosen bed is where the edge must land.
+                // Keep checking for walls and raised scenery along the whole cast.
+                if(till && hit.normal.y>.91f && J.Row>=0){
+                    Vector3 gap=hit.point-J.beds[J.Row].transform.position;
+                    if(Abs(gap.y)<.09f && Abs(gap.x)<.67f && Abs(gap.z)<.65f)continue;
+                }
                 closest=hit;first=hit.distance;
             }
             return first<float.PositiveInfinity;
         }
 
         // Preserve tool size. Pivot the shaft about the real grip, then let the arms follow it.
-        internal void ClearTool(Transform tool,Mesh mesh,Vector3 grip)
+        internal void ClearTool(Transform tool,Mesh mesh,Vector3 grip,Vector3 offset=default)
         {
             if(raidEntrances?.Length!=4 || !mesh)return;
             var b=mesh.bounds;
+            b.center+=offset;
+            bool till=tool==J.hoe && State.Round && J.Task==TaskId.Dig && J.Progress>0;
             var e=b.extents;
             var along=e.z>e.y?Vector3.forward:Vector3.up;
             float half=Max(e.y,e.z);
@@ -43,9 +51,9 @@ namespace RaiseFarm.Forest
                 Vector3 c=tool.TransformPoint(b.center);
                 Vector3 axis=tool.TransformDirection(along);
                 var delta=axis*half;
-                if(!CastScenery(eye,c+delta,radius,out var hit) &&
-                   !CastScenery(eye,c,radius,out hit) &&
-                   !CastScenery(eye,c-delta,radius,out hit))break;
+                if(!CastScenery(eye,c+delta,radius,out var hit,till) &&
+                   !CastScenery(eye,c,radius,out hit,till) &&
+                   !CastScenery(eye,c-delta,radius,out hit,till))break;
                 Vector3 normal=hit.normal;
                 if(half>.48f && Vector3.Dot(normal,axis)<-.15f){
                     var pivot=tool.TransformPoint(grip);

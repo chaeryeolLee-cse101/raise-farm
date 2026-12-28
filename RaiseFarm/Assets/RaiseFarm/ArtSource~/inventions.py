@@ -15,12 +15,44 @@ def spear(name,mat,length=.76,edge=.204):
     tube(Y*(length-.026)+Z*.014,Y*(length+edge)-Y*.008,.006,.001,mat,IRON)
     finish(.001,.044)
 
-def stone():
+def dibble():
+    # The origin remains the palm. Carve a tapered, charred digging point.
     begin('AshDibble')
-    haft(.27,0x87502a)
-    loft([((0,.23,0),.022),((-.01,.34,.034),.026),((-.016,.407,.092),.018),((-.019,.45,.14),.002)],0x63351e,WOOD,12,jitter=.09)
-    wrap(Y*.214,Y,.023,6,.006)
+    haft(1.048,0x895029,-.177)
+    loft([((0,1.013,0),.022),((-.003,1.054,.007),.029),
+          ((-.014,1.131,.02),.025),((-.019,1.216,.05),.018),
+          ((-.019,1.26,.064),.003)],0x674125,WOOD,14,jitter=.077)
+    loft([((-.019,1.218,.051),.017),((-.019,1.248,.060),.011),
+          ((-.019,1.26,.064),.002)],0x41281a,WOOD,10,jitter=.06)
+    wrap(Y*.975,Y,.023,6,.007)
+    wrap(Y*.202,Y,.022,3,.005,leather)
+    for j in range(3):
+        tube((.006,.157+.014*j,.018),(-.012,.178+.014*j,.016),.002,.001,0xce984a,WOOD,6)
     finish(.002,.04)
+
+def adze():
+    # A full-length hoe. Keep the tang, flared edge and the grip unscaled.
+    begin('BronzeAdze')
+    haft(1.272,0x8e643b,-.195)
+    tube((0,1.25,-.038),(0,1.25,.189),.031,.017,copper,IRON,14)
+    tube((0,1.192,0),(0,1.274,0),.032,.034,0x94734a,IRON,14)
+    wrap((0,1.133,0),Y,.025,6,.009)
+    wrap((0,.286,0),Y,.022,4,.006,hide)
+    loft([((0,1.25,.079),.022,.036),((0,1.241,.171),.055,.022),
+          ((0,1.231,.238),.114,.018),((0,1.215,.293),.144,.003)],0xb87836,IRON,13,Z,X)
+    block((-.14,1.22,.282),(.14,1.22,.282),.012,.015,brass,IRON)
+    for s in [-1,1]:
+        tube((s*.061,1.25,.195),(s*.119,1.234,.276),.005,.003,0x43756b,IRON)
+        oval((s*.032,1.228,.003),(.007,.008,.008),brass,IRON,9,5)
+    finish(.002)
+
+def field_tools(api):
+    globals().update({k:v for k,v in api.items() if not k.startswith('__')})
+    dibble()
+    adze()
+
+def stone():
+    dibble()
     begin('FlintKnife')
     haft(.165)
     loft([((0,.122,0),.022,.017),((0,.193,0),.054,.018),((-.012,.258,0),.042,.015),((-.042,.344,.012),.002,.002)],0x736c60,CHAR,9,Y,X,.21,smooth=False)
@@ -140,15 +172,7 @@ def bow5(name,color):
     finish(.002,.034)
 
 def bronze():
-    begin('BronzeAdze')
-    haft(.355,0x8e643b)
-    tube((0,.337,-.038),(0,.337,.189),.031,.017,copper,IRON,14)
-    wrap((0,.27,0),Y,.035,6,.009)
-    loft([((0,.337,.079),.022,.036),((0,.328,.171),.055,.022),((0,.318,.238),.114,.018),((0,.302,.293),.144,.003)],0xb87836,IRON,9,Z,X)
-    block((-.14,.307,.282),(.14,.307,.282),.012,.015,brass,IRON)
-    for s in [-1,1]:
-        tube((s*.061,.337,.195),(s*.119,.321,.276),.005,.003,0x43756b,IRON)
-    finish(.002)
+    adze()
     sickle('BronzeHook',0xb17333)
     spear('CastPike',copper,.69,.29)
     bow5('MulberryBow',0xa35d25)

@@ -192,6 +192,64 @@ namespace RaiseFarm.Forest
 
         // Read the front and rear surfaces along the real pike axis, using the visible meshes.
         // The release game never traverses triangles or changes hit detection for this check.
+        // World-space tool contact after the player and both hand controls have settled.
+        void SoilTrace(int row,string stamp,StringBuilder log,string dir)
+        {
+            var t=farmTool.transform;
+            var mesh=farmTool.sharedMesh;
+            var bed=J.beds[row].transform;
+            if(!farmTool.gameObject.activeInHierarchy || !mesh || !mesh.isReadable)return;
+            Vector3 tip=Vector3.up*100f,edge=tip;
+            float reach=mesh.bounds.max.z;
+            foreach(var p in mesh.vertices){
+                var q=t.TransformPoint(p);
+                if(q.y<tip.y)tip=q;
+                bool working=CurrentStroke==Stroke.Dibble?p.y>mesh.bounds.max.y-.006f:p.z>reach-.006f;
+                if(working && q.y<edge.y)edge=q;
+            }
+            var cam=J.Player.Eye;
+            Vector3 view=cam.WorldToViewportPoint(edge);
+            var grip=J.hoe.TransformPoint(.003f,.046f,.005f);
+            var spot=bed.position;
+            var rim=edge-spot;
+            var d=Vector3.ProjectOnPlane(rim,Vector3.up);
+            float depth=spot.y+.035f;
+            bool onSoil=false;
+            void Surface(MeshFilter pad){
+                if(!pad || !pad.sharedMesh || !pad.sharedMesh.isReadable)return;
+                var local=pad.transform;
+                var shape=pad.sharedMesh;
+                var a=shape.vertices;
+                var ix=shape.triangles;
+                for(int k=0;k<ix.Length;k+=3){
+                    var p=local.TransformPoint(a[ix[k]]);
+                    var s=local.TransformPoint(a[ix[k+1]])-p;
+                    var u=local.TransformPoint(a[ix[k+2]])-p;
+                    float det=s.x*u.z-u.x*s.z;
+                    if(Mathf.Abs(det)<.0000001f)continue;
+                    var rel=edge-p;
+                    float x=(rel.x*u.z-rel.z*u.x)/det;
+                    float z=(rel.z*s.x-rel.x*s.z)/det;
+                    if(x<0 || z<0 || x+z>1)continue;
+                    float y=p.y+x*s.y+z*u.y;
+                    if(!onSoil || y>depth)depth=y;
+                    onSoil=true;
+                }
+            }
+            Surface(bed.parent.GetComponent<MeshFilter>());
+            if(plotFrames!=null)Surface(plotFrames[row]);
+            if(stamp.Length!=0){
+                var note=new StringBuilder();
+                note.AppendLine($"{t.name} {mesh.name} {mesh.bounds} scale {t.lossyScale:F3} tip {edge:F4} lowest {tip:F4} grip {grip:F4} bed {spot:F4} eye {cam.transform.position:F4}");
+                foreach(var m in bed.parent.GetComponentsInChildren<MeshFilter>()){
+                    if(m.TryGetComponent(out Renderer r) && r.enabled)
+                        note.AppendLine($"{m.name} {m.sharedMesh?.name} {r.bounds} readable={m.sharedMesh?.isReadable}");
+                }
+                File.WriteAllText(Path.Combine(dir,stamp+"-soil.txt"),note.ToString());
+            }
+            log.AppendLine(FormattableString.Invariant($"{CurrentStroke},{stamp},{lastStroke:F4},{edge.y:F4},{tip.y:F4},{depth:F4},{onSoil},{edge.y-depth:F4},{rim.x:F4},{rim.z:F4},{d.magnitude:F4},{view.x:F4},{view.y:F4},{Vector3.Distance(grip,cam.transform.position):F4}"));
+        }
+
         void TracePike(Raider enemy,int frame,string title,StringBuilder log)
         {
             if(!enemy || !Armed || HandArm.kind!=ActionKind.BronzePike)return;
@@ -245,6 +303,7 @@ namespace RaiseFarm.Forest
             var before=Time.captureDeltaTime;int step=OnDemandRendering.renderFrameInterval;
             Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
             var log=new StringBuilder("frame,day,scene,row,task,progress,hp,dist,x,y,z,enemyX,enemyY,enemyZ,grip,stroke,hit,recoil,animation\n");
+            var soilLog=new StringBuilder("tool,shot,progress,edge,bottom,soil,onPlot,gap,x,z,radius,viewX,viewY,reach\n");
             var tracing=new StringBuilder("frame,shot,phase,hp,nearest,length,enter,exit,inside,torso,axis,tipX,tipY,aimX,aimY,socketX,socketY,socketZ,backHand,frontHand,retract\n");
             int origin=Time.frameCount;
             Raider target=null;
@@ -345,9 +404,17 @@ namespace RaiseFarm.Forest
                     string tool=age==0?"stick":"hoe";
                     Observe(tool+"Ready");yield return null;
                     int tick=0;float[] marks=age==0?new[]{.17f,.29f,.42f,.54f,.79f}:new[]{.12f,.32f,.45f,.57f,.79f};
+                    int impacts=0;
+                    float[] hits=age==0?new[]{.27f,.52f,.77f}:new[]{.55f};
                     pilot.StudyHold(true);
                     for(int i=0;i<86 && s.farm.rows[2].Phase==Phase.Ground;i++){
-                        Observe(tick<marks.Length && J.Progress>=marks[tick]?tool+(++tick):"");
+                        string mark=tick<marks.Length && J.Progress>=marks[tick]?tool+(++tick):"";
+                        Observe(mark);
+                        if(impacts<hits.Length && lastStroke>=hits[impacts]){
+                            mark=tool+"Soil"+(++impacts);
+                            lens.Queue(this,folder+"/"+mark);
+                        }
+                        lens.AfterPose=()=>SoilTrace(2,mark,soilLog,folder);
                         yield return null;
                     }
                     pilot.StudyHold(false);
@@ -388,6 +455,7 @@ namespace RaiseFarm.Forest
                 OnDemandRendering.renderFrameInterval=step;Time.captureDeltaTime=before;
                 File.WriteAllText(folder+"/study.csv",log.ToString());
                 File.WriteAllText(folder+"/blade.csv",tracing.ToString());
+                File.WriteAllText(folder+"/soil.csv",soilLog.ToString());
             }
         }
     }
