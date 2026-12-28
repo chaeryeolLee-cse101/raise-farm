@@ -5,9 +5,9 @@ namespace RaiseFarm.Forest
 {
     public static class DuelRules
     {
-        public static int Wound(Gear g,Incursion foe,bool charged,bool jab,bool open,int forge,bool barb)
+        public static int Wound(Gear g,Incursion foe,bool charged,bool jab,bool open,int power,bool barb)
         {
-            int p=Mathf.RoundToInt(g.power*(1+.25f*forge))+(barb?7:0);
+            int p=power+(barb?7:0);
             if(g.kind==ActionKind.Torch || g.kind==ActionKind.Keg)return 0;
             if(foe.line==RaidRole.Bear && !open)return 1;
             if(foe.shield && !open && !charged && g.kind is not (ActionKind.Bolt or ActionKind.Matchlock))return 0;

@@ -49,7 +49,7 @@ namespace RaiseFarm.Forest
             Grant(3,s.farm.Land>=4);Grant(4,s.farm.Land==9);
             for(int i=1;i<(data.Five?5:7);i++)Grant(4+i,s.AgeIndex>=i);
             if(data.Five){Grant(9,s.PreviewSeen || s.AgeIndex>0);Grant(10,s.Survived>=5);}
-            Grant(11,s.Forge>0);Grant(12,WallsPlaced>0);Grant(13,SnaresPlaced>0);
+            Grant(11,s.Goods?.Improved??(s.Forge>0));Grant(12,WallsPlaced>0);Grant(13,SnaresPlaced>0);
             Grant(14,s.Kills>0);Grant(15,Parries>0);
             Grant(16,s.Survived>0);Grant(17,Choices>0);Grant(18,s.StoryWon);Grant(19,Best>=2);
         }

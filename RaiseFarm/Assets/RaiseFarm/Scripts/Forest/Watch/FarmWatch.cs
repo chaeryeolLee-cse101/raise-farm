@@ -97,7 +97,7 @@ namespace RaiseFarm.Forest
 
         void SetEra()
         {
-            blade.sharedMesh=State.Age.weaponMesh;
+            blade.sharedMesh=data.Five?HandArm.shape:State.Age.weaponMesh;
             farmTool.sharedMesh=State.Age.toolMesh;
             for(int i=0;i<changes.Length;i++)
                 changes[i].gameObject.SetActive(i<=State.AgeIndex);
@@ -173,7 +173,7 @@ namespace RaiseFarm.Forest
                         }
                     }
                     if(FarmInput.Pressed(Key.Digit2))Modes(1);
-                    if(FarmInput.Pressed(Key.Digit3))Modes(2);
+                    if(!data.Five && FarmInput.Pressed(Key.Digit3))Modes(2);
                     if(FarmInput.Pressed(Key.Q))
                     {
                         State.ChangeSeed();var c=data.crops[State.Seeds];
@@ -187,7 +187,7 @@ namespace RaiseFarm.Forest
                         }
                         else Notice(State.AwaitingScout?"오늘 밤 낯선 무기를 확인한 뒤 아침에 G를 누르세요.":State.Final?"최종 시대입니다. 농사는 계속됩니다.":"수확으로 발전 점수를 더 모으세요.");
                     }
-                    if(FarmInput.Pressed(Key.R) && !(data.Five && Armed && State.Final))
+                    if(!data.Five && FarmInput.Pressed(Key.R))
                     {
                         if(State.Improve()){J.Chime();Notice("무기 강화  +"+State.Forge+"    공격력 "+State.Damage);}
                         else Notice(State.Cost>0?"강화에 낟알 "+State.Cost+"알이 필요해요.":"무기를 끝까지 강화했어요.");

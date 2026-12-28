@@ -17,8 +17,6 @@ namespace RaiseFarm.Forest
             var plan=Instantiate(source);
             data=plan;
             var story=plan.inventions[age];
-            var kit=story.kit;
-            var previous=plan.inventions[Max(0,age-1)].kit;
             int challenge=new[]{2,1,2,0,0}[age];
             var foe=story.attackers[challenge];
             var file="Evidence/Five/duel"+age+".csv";
@@ -46,9 +44,9 @@ namespace RaiseFarm.Forest
                     for(int policy=0;policy<3;policy++){
                         State=new WatchRules(plan,J.Rules);State.Restore(template);State.BeginNight();
                         ResetArsenal();Mode=2;shotAt=damageAt=0;StrikeReset();
-                        story.kit=policy==0?kit:previous;
                         int slot=policy==1?new[]{0,2,0,2,1}[age]:policy==0?new[]{2,1,2,1,1}[age]:new[]{0,1,0,2,1}[age];
-                        SelectArm(slot);
+                        int id=(policy==0?age:Max(0,age-1))*Workshop.Slots+slot;
+                        PrepareTestWeapon(id);EquipWeapon(id);
                         var g=HandArm;
                         target.Wake(foe.life,foe.speed,0,transform.position+Vector3.right*range);
                         Physics.SyncTransforms();
@@ -81,7 +79,7 @@ namespace RaiseFarm.Forest
                 File.WriteAllText(file,csv.ToString());
                 if(hp[0]<=0 || hp[0]<1.3*hp[1] || hp[0]<1.3*hp[2])throw new Exception("health "+string.Join(",",hp));
             }finally{
-                story.kit=kit;State=prior;data=source;
+                State=prior;data=source;
                 Time.captureDeltaTime=0;Time.timeScale=1;OnDemandRendering.renderFrameInterval=interval;
                 ResetArsenal();pilot.Disconnect();Destroy(plan);
                 J.Player.Body.enabled=true;J.enabled=true;J.Player.enabled=true;

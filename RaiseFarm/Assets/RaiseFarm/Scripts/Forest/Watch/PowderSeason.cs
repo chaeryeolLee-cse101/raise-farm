@@ -12,8 +12,9 @@ namespace RaiseFarm.Forest
         public int Misfires,Blasts,Shells;
         void PrepareCharges()
         {
-            if(!marker && State.buried)
-                marker=Detail(null,State.Craft.kit[2].shape,"Buried cask",State.cacheSpot);
+            var box=State.Goods; int keg=box.Find(ActionKind.Keg);
+            if(!marker && State.buried && box.Owns(keg))
+                marker=Detail(null,box.Tool(keg).shape,"Buried cask",State.cacheSpot);
             if(marker){
                 marker.gameObject.SetActive(State.buried);
                 marker.position=State.cacheSpot;
@@ -21,6 +22,8 @@ namespace RaiseFarm.Forest
         }
         partial void Detonate()
         {
+            int keg=State.Goods.Find(ActionKind.Keg);
+            if(!State.Goods.Owns(keg) || HandArm.kind!=ActionKind.Keg)return;
             if(!State.Dark){
                 if(State.buried){Notice("이미 묻은 통이 있어요.");return;}
                 if(State.Compost<=0){Notice("수확 10알마다 거름 하나를 얻어요.");return;}
@@ -33,7 +36,7 @@ namespace RaiseFarm.Forest
             }
             if(!State.buried){Notice("낮에 화약통부터 묻으세요.");return;}
             var center=State.cacheSpot;
-            foreach(var e in pack)if(Live(e) && Flat(e.transform.position-center)<3.42f)Hurt(e,340);
+            foreach(var e in pack)if(Live(e) && Flat(e.transform.position-center)<State.Goods.SpecialRadius(keg))Hurt(e,340);
             for(int i=0;i<State.farm.Land;i++)if(Flat(J.beds[i].transform.position-center)<2.31f)DamagePlot(i);
             State.buried=false;PrepareCharges();Smoke(center,3);Emit(Chirp.Hit,volley);Blasts++;
         }

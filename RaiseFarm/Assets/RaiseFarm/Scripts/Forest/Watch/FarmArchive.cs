@@ -22,6 +22,7 @@ namespace RaiseFarm.Forest
 
     [Serializable] public sealed class FarmRecord
     {
+        public FarmGoods goods;
         public int age,points,total,food,day=1,land=3,wood,harvested,forge,seed,water,survived,dayYield;
         public bool buried;
         public Vector3 cacheSpot;
@@ -41,9 +42,10 @@ namespace RaiseFarm.Forest
         public bool Valid(WatchPlan p)
         {
             if(age<0 || age>=p.ages.Length || points<0 || total<0 || food<0 || day<1 ||
-                land<3 || land>9 || forge<0 || forge>p.temperCost.Length || seed<0 || seed>=p.crops.Length ||
+                land<3 || land>9 || forge<0 || !p.Five && forge>p.temperCost.Length || seed<0 || seed>=p.crops.Length ||
                 !(seconds>=0 && seconds<=p.daySeconds) || options==null || beds?.Length!=9 ||
                 walls?.Length!=4 || traps?.Length!=4 || rewards?.Length!=18 || stock?.Length!=10 || collected==null)return false;
+            if(p.Five && (goods==null || !goods.Valid(p,age,food)))return false;
             foreach(var bed in beds)
                 if(bed==null || bed.kind<0 || bed.kind>=p.crops.Length || (int)bed.phase<0 ||
                     bed.phase>Phase.Ripe || !(bed.remaining>=0 && bed.remaining<=p.crops[bed.kind].seconds+.01))return false;
@@ -80,7 +82,7 @@ namespace RaiseFarm.Forest
                 return Path.Combine(Application.persistentDataPath,"Saves","farm.json");
             }
         }
-        public static string SlotPath(WatchPlan p)=>p.Five?Path.Combine(Path.GetDirectoryName(MainFile),"five-seasons.json"):MainFile;
+        public static string SlotPath(WatchPlan p)=>p.Five?Path.Combine(Path.GetDirectoryName(MainFile),"round-survival.json"):MainFile;
         // Checksum detects torn files, including ones that still parse as JSON.
         static string Sum(string data)
         {
@@ -96,7 +98,7 @@ namespace RaiseFarm.Forest
                 if(!raw.StartsWith("{") || !raw.EndsWith("}"))return null;
                 var e=JsonUtility.FromJson<Envelope>(raw);
                 FarmSlot slot;
-                if(e.version==1){
+                if(e.version==1 && !p.Five){
                     var old=JsonUtility.FromJson<FirstEdition>(raw);
                     var r=new FarmRecord{age=old.age,day=old.day,food=old.food,points=old.points,
                         total=old.points,water=p.waterCapacity,seed=old.age};
@@ -187,7 +189,8 @@ namespace RaiseFarm.Forest
             PreviewSeen=r.previewSeen;StoryWon=r.storyWon;LastRaid=r.lastRaid;EndlessNight=r.endless;Streak=r.streak;
             Reaped=r.reaped;AgeIndex=r.age;Score=r.points;Total=r.total;Forge=r.forge;Seeds=r.seed;
             TotalDefeats=r.defeats;Survived=r.survived;Remaining=r.seconds;
-            farm.Land=r.land;farm.Day=r.day;farm.Stored=r.food;farm.Harvested=r.harvested;
+            farm.Land=r.land;farm.Day=r.day;farm.Harvested=r.harvested;
+            if(plan.Five)Goods=new Workshop(plan,r.goods);else farm.Stored=r.food;
             bolts=r.bolts?.Length==4?(int[])r.bolts.Clone():new int[4];
             wall=(int[])r.walls.Clone();trap=(int[])r.traps.Clone();Rewards=(int[])r.rewards.Clone();
             for(int i=0;i<9;i++){

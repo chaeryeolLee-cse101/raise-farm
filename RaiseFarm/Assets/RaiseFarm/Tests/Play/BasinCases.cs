@@ -19,6 +19,7 @@ public partial class LiveFarm
         try{
             Time.captureDeltaTime=1f/60;
             Call(w,"NewFarm");
+            Call(w,"PrepareTestWeapon",1);
             Call(w,"SelectArm",1);
             var side=((Transform[])Read(w,"raidEntrances"))[1].parent;
             var body=w.GetComponent<CharacterController>();

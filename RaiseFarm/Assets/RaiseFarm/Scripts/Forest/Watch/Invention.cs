@@ -8,7 +8,10 @@ namespace RaiseFarm.Forest
     public enum Stroke { Dibble, Flint, Chop, Sweep, Plough, Sluice, Drill, Shear, Harrow, Bundle, Scythe }
     [Serializable] public sealed class Gear
     {
-        public string label;
+        public string label,counter;
+        public int cropCost,olderCost,guardHits;
+        public float effectiveRadius;
+        public bool Utility=>kind is ActionKind.Torch or ActionKind.Shield or ActionKind.Keg;
         public ActionKind kind;
         public Mesh shape;
         public float range,period;
@@ -32,6 +35,7 @@ namespace RaiseFarm.Forest
         public string[] sites;
         public Mesh[] structures;
         public Gear[] kit;
+        public int[] temperPrices;
         public Incursion[] attackers;
         public Incursion herald;
         public int[] wave,finalAssault;
@@ -63,10 +67,10 @@ namespace RaiseFarm.Forest
         public string FiveHelp=>"<color=#FFD394><b>"+State.Age.name+" 시대     ·     H 닫기</b></color>\n"+
             "1 밭    왼쪽 길게 작업     Q 씨앗     2 개간\n"+Tip+"\n"+
             (State.Final?"수수 수확 → 대포와 둔덕 준비 → 밤에 저장고 지키기\n":"수확 점수 채우기 → 밤의 예고 → 아침 G 발전\n")+
-            "3 "+State.Craft.kit[0].label+"    4 "+State.Craft.kit[1].label+"    5 "+State.Craft.kit[2].label+"\n"+
+            SlotNames+"   ·   같은 키로 이전 무기\n"+
             "왼쪽 공격   오른쪽 방어   Ctrl 피하기   F 식사\n"+DefenceTip+"\n"+
             BuildHint+"\n"+SiteHelp+"\n"+
-            "R 강화    N 해질녘    E 줍기    J 도전    K 통계\n"+
+            "제작대 E 제작·강화    N 해질녘    E 줍기    J 도전    K 통계\n"+
             "오늘 밤   "+State.Age.threat;
     }
 }

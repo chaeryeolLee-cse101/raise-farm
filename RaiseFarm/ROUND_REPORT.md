@@ -21,3 +21,15 @@
 - 첫 재검사에서 87개가 모두 통과했지만 전환 중 편집기의 명령 목록에 접근한 연결 오류가 하나 있어 그 실행을 통과로 세지 않았다. 검증 도구가 처음 상태를 묻기 전에 12초를 두었다. 게임 시간과 합격 조건은 바꾸지 않았다. 상대 경로로 지정한 첫 편집기 로그는 Unity가 Windows 임시 폴더의 `Logs/RoundEditor.log`로 해석했다. 파일 삭제 금지에 따라 보존하고 이후에는 프로젝트 안 절대 경로를 사용했다.
 
 - **통과.** [전체 87개](Evidence/test_results/round01b.json)가 통과했고 [컴파일과 콘솔 오류](Evidence/test_results/round01b-console.json)는 0개다. 저장 경로와 장면 재로딩 검사를 추가했다.
+
+## 2단계 · 작물과 무기
+
+- **통과.** [89개 모두 통과](Evidence/test_results/round02.json), [컴파일 오류와 콘솔 경고·오류 0개](Evidence/test_results/round02-console.json). 옛 장면의 공용 창고 규칙은 보존했다. 새 농장은 별도 파일 `round-survival.json`만 읽고 쓴다.
+- 처음엔 돌도끼만 있다. 제작과 강화에 작물 두 종류가 필요할 때 어느 한쪽이라도 모자라면 둘 다 그대로 남는다. 같은 주문은 한 번만 결제한다. 다른 용도로 쓸 때는 조부터 쓴다. 3·4·5를 다시 누르면 그 칸의 예전 무기로 바뀐다. 횃불·방패·화약통은 각각 거리·횟수·범위를 늘린다. 보유하고 손에 든 장비에 따라 작동한다.
+- 각 무기의 5단계 비용과 성격, 빈 칸, 중복 처리, 발전 뒤의 돌창과 활 교체, 재접속 후 재고와 장비를 확인했다. 가격표는 지시서의 시작값이다. 방패 기본 방어 횟수는 지시서에 없어 6회로 뒀다. 첫 컴파일에서 기존 도전 과제와 겹친 이름을 구분했다. 뒤 시대는 기존 자료의 보존과 규칙 검사만 했다.
+
+| 바꾼 검사 | 기존 기준 | 적용 기준과 이유 |
+|---|---|---|
+| WalkingAndDuskRespectManualEquipment, WeaponContactsAt30Hz·60Hz·120Hz, ThrownSpearFallsClearOfTheBeachRocks | 돌창을 바로 꺼내 장착·타격·착지 검사 | 장면 검사 준비 중 정가를 내고 돌창을 만든 뒤 같은 동작·거리·시각을 검사한다. 무료 지급이 없어졌기 때문이다. |
+| FiveStoneFirePitAndSpear, FiveBronzeBellGrainAndShield, FiveIronPloughAndGuardBreak, FiveBoltsSluiceMoatAndRam, FivePowderDrillReloadAndBlast | 식량 합계를 설정하면 해당 시대 장비로 즉시 시험 | 실제 작물 칸에 넣고 장비를 각각 구매한 뒤 공격력과 특수 동작을 검사한다. 화약통은 직접 선택한다. |
+| CompareArms | 장비 목록을 통째로 바꿔 이전 시대와 비교 | 목록을 그대로 두고 소유한 무기를 골라 같은 적을 비교한다. 수치 기준은 유지한다. |

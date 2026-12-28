@@ -79,8 +79,7 @@ namespace RaiseFarm.Forest
                 // Night restricts work without equipping a combat weapon.
                 task=TaskId.Craft;
                 if(w.Axing)implement=Implement.Axe;
-                var kit=state.Craft.kit;
-                text=FarmInput.UsingPad?"방향키 →  무기 들기":"무기 선택    3 "+kit[0].label+"    4 "+kit[1].label+"    5 "+kit[2].label;
+                text=FarmInput.UsingPad?"방향키 →  무기 들기":"무기 선택    "+w.SlotNames;
             }
             else if(w.Axing)
             {

@@ -155,7 +155,7 @@ namespace RaiseFarm.Forest
                 task.text=s.Age.name+" 시대     "+(s.Final?"누적 "+s.Total+"점":"발전 "+s.Score+(s.CanAdvance?"    G  발전":s.AwaitingScout?"   밤의 예고":"    "+Max(0,s.Age.target-s.Score)+"점 남음"));
                 int sec=CeilToInt(s.Remaining);
                 dayLabel.text=s.Day+"일째   "+(s.Dark?"밤  "+(s.LastRaid?"대습격 "+Max(1,w.SiegePart)+"/3":w.Forecast):w.Alert?"해질녘":"낮")+"   "+(sec/60)+"분 "+(sec%60).ToString("D2")+"초";
-                bank.text="낟알 "+s.Food+"    체력 "+s.Health+"    저장고 "+s.Integrity;
+                bank.text=(d.Five?w.StockLine:"낟알 "+s.Food)+"    체력 "+s.Health+"    저장고 "+s.Integrity;
                 feed.text=s.Dark?(d.Five?w.ToolName:s.Age.weapon)+" +"+s.Forge+"   ·   "+(w.Calm?"휴식":w.EnRoute+"기 남음   F  회복"):
                     "밭 "+j.Rules.Land+"칸   ·   "+d.crops[s.Seeds].name+"   ·   물 "+(w.Irrigated?"자동":j.WaterLeft+"회")+"   ·   H 도움말  J 도전";
                 task.text=FarmInput.Hints(task.text);
@@ -167,11 +167,11 @@ namespace RaiseFarm.Forest
                 if(hint.text!=info){hint.text=info;prompt.rectTransform.sizeDelta=new(hint.preferredWidth+54,53);}
                 string detail=Time.time<w.MessageUntil?w.Message:j.ThoughtNow;
                 if(d.Five && s.Dark && detail.Length==0)detail=s.Final?w.SideName+"    Z  대포  "+w.ChargesLeft+"발    ·    3 장도    4 총    5 화약통":w.DefenceTip;
-                if(detail.Length==0 && !s.Dark && w.Armed)detail=(d.Five?w.ToolName:s.Age.weapon)+"  +"+s.Forge+"    공격력 "+(d.Five?Mathf.RoundToInt(w.HandArm.power*(1+.25f*s.Forge)):s.Damage)+"    1  농사    2  개간";
+                if(detail.Length==0 && !s.Dark && w.Armed)detail=(d.Five?w.ToolName:s.Age.weapon)+"  +"+s.Forge+"    공격력 "+s.Damage+"    1  농사    2  개간";
                 if(detail.Length==0 && game.Hints)
                     detail=s.Dark?(w.Calm?"하늘이 밝아질 때까지 쉬어 가자.":s.Age.threat+"    붉은 표식이 공격할 때 정면을 막으세요."):
                         w.Alert?w.Forecast+"    "+s.Age.threat+(d.Five?"   ·   3 · 4 · 5  무기 선택":"   ·   해가 지면 무기를 듭니다"):
-                        "오늘 밤  "+w.Forecast+"     "+s.Age.threat+"    "+(s.Cost>0?"R  강화 "+s.Cost+"알":"강화 완료")+"    N  해질녘";
+                        "오늘 밤  "+w.Forecast+"     "+s.Age.threat+"    "+(d.Five?"제작대에서 강화":s.Cost>0?"R  강화 "+s.Cost+"알":"강화 완료")+"    N  해질녘";
                 direction.text=FarmInput.Hints(detail);
                 sign.rectTransform.sizeDelta=new(direction.preferredWidth+58,49);
                 // Leave the lower centre clear for the spear and the return cut.

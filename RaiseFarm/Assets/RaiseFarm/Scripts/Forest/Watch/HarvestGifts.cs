@@ -53,7 +53,7 @@ namespace RaiseFarm.Forest
             if(!Gifts || branch<0 || branch>=3)return false;
             int id=GiftId(branch);
             bool owned=State.Has(id);
-            if(owned)State.farm.Stored+=4;
+            if(owned)State.Credit(State.AgeIndex,4);
             else State.Rewards[id]=1;
             Choices++;
             J.Player.Guided=false;Gifts=false;Time.timeScale=giftScale;

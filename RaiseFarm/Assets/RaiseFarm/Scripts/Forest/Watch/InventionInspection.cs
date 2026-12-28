@@ -12,11 +12,12 @@ namespace RaiseFarm.Forest
         {
             void Check(bool ok,string note){if(!ok)throw new InvalidOperationException("Era "+era+" / "+note);}
             NewFarm();
-            var r=CaptureFarm();r.age=r.seed=era;r.day=3;r.harvested=40;r.land=9;r.food=64;r.points=0;
+            var r=CaptureFarm();r.age=r.seed=era;r.day=3;r.harvested=40;r.land=9;r.food=r.goods.bins[0]=64;r.points=0;
             foreach(var b in r.beds){b.kind=era;b.phase=Phase.Ground;b.remaining=0;}
             var s=State;
             s.Restore(r);J.RestoreClearing(r);SetEra();
             var a=s.Craft;
+            for(int slotId=0;slotId<3;slotId++)PrepareTestWeapon(era*Workshop.Slots+slotId);
             Check(data.ages.Length==5 && data.crops.Length==5 && data.inventions.Length==5 && data.nightSeconds==38,"calendar");
             Check(data.crops[era].name==new[]{"조","콩","밀","벼","수수"}[era],"seed");
             Check(data.crops.Select(x=>x.plant).Distinct().Count()==5 && data.ages.Select(x=>x.toolMesh).Distinct().Count()==5,"models");
@@ -64,7 +65,7 @@ namespace RaiseFarm.Forest
             Check(walls[side].GetComponent<MeshFilter>().sharedMesh==a.structures[0] && stakes[side].GetComponent<MeshFilter>().sharedMesh==a.structures[1],"render sites");
             if(era==3)Check(LoadTower(side) && s.bolts[side]==1,"stock");
             if(era==4){
-                Detonate();Check(s.buried && s.fertilizerSpent==1,"plant charge");
+                SelectArm(2);Detonate();Check(s.buried && s.fertilizerSpent==1,"plant charge");
             }
             var record=CaptureFarm();
             Check(FarmArchive.Write(new FarmSlot{current=record,dawn=record},data),"write save");
@@ -78,7 +79,7 @@ namespace RaiseFarm.Forest
             Check(!BuildAt(1,false) && !LoadTower(side),"no building at night");
             var first=NewFoe(0);
             var second=NewFoe(1);
-            int W(int k,int f,bool heavy=false)=>DuelRules.Wound(a.kit[k],a.attackers[f],heavy,false,false,0,false);
+            int W(int k,int f,bool heavy=false)=>DuelRules.Wound(a.kit[k],a.attackers[f],heavy,false,false,s.Goods.Power(era*Workshop.Slots+k),false);
             switch(era){
                 case 0:
                     Check(W(0,0)>W(0,1) && W(1,1)>W(1,0) && W(0,2)<=1,"animal weapons");
@@ -125,7 +126,7 @@ namespace RaiseFarm.Forest
                     Cannon();Check(Shells==1 && ChargesLeft==2 && first.Dead,"cannon");
                     var attacker=NewFoe(2);var plot=J.beds[0].transform.position;
                     s.farm.rows[0].Clear();s.farm.rows[0].Dig();s.cacheSpot=plot;attacker.transform.position=plot;
-                    Detonate();Check(Blasts==1 && !s.buried && attacker.Dead && s.farm.rows[0].Phase==Phase.Ground,"field damage");break;
+                    SelectArm(2);Detonate();Check(Blasts==1 && !s.buried && attacker.Dead && s.farm.rows[0].Phase==Phase.Ground,"field damage");break;
             }
             if(era<4){
                 var herald=NewFoe(s.Wave-1);Check(herald.role.era==era+1 && s.PreviewSeen && !s.Advance(),"scout before dawn");

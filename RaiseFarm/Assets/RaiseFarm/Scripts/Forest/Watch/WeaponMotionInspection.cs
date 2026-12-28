@@ -77,6 +77,7 @@ namespace RaiseFarm.Forest
                     held=false;yield return null;yield return null;
                     RequireMotion(!J.secondHand.gameObject.activeSelf && !J.hoe.gameObject.activeSelf && !J.water.gameObject.activeSelf,"released "+i);
                 }
+                PrepareTestWeapon(1);
                 State.CallDusk();State.Tick(7);
                 yield return null;yield return null;
                 RequireMotion(State.Dark && !Armed && !Shooting,"automatic draw at dusk");
@@ -177,7 +178,7 @@ namespace RaiseFarm.Forest
 
         public void CheckWeaponContact(int hz)
         {
-            NewFarm();State.BeginNight();Mode=2;BeginRaid();
+            NewFarm();PrepareTestWeapon(1);State.BeginNight();Mode=2;BeginRaid();
             var target=NewFoe(0);
             J.Player.Body.enabled=false;
             try{

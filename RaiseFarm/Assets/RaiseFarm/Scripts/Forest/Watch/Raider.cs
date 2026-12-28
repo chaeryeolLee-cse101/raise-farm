@@ -13,6 +13,7 @@ namespace RaiseFarm.Forest
         internal float pace,hit,wind,delay,stagger,stride,down;
         internal bool aimingAtPlayer;
         internal int flank,carry;
+        internal int[] loot;
         internal float flankTime,open,engaged;
         internal bool retreat;
         internal readonly System.Collections.Generic.Stack<int> route=new();
@@ -37,7 +38,7 @@ namespace RaiseFarm.Forest
         {
             hp=maxHp=health;cell=route;pace=speed;wind=stagger=hit=down=0;delay=.42f;
             transform.position=pos;transform.localScale=Vector3.one;
-            carry=0;retreat=false;flank=Beast?(route%2==0?-1:1):0;flankTime=open=0;engaged=-1;
+            carry=0;loot=null;retreat=false;flank=Beast?(route%2==0?-1:1):0;flankTime=open=0;engaged=-1;
             this.route.Clear();this.route.Push(cell);
             if(!strikeArm && !Beast && !Flying){strikeArm=body.Find("Strike");guardArm=body.Find("Guard");}
             if(!Flying){

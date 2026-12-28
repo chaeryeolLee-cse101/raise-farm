@@ -10,7 +10,9 @@ namespace RaiseFarm.Forest
         public int AgeIndex {get;private set;}
         public int Score {get;private set;}
         public int Total {get;private set;}
-        public int Forge {get;private set;}
+        public Workshop Goods {get;private set;}
+        int sharedForge;
+        public int Forge {get=>Goods!=null?Goods.Grade(Goods.Selected):sharedForge;private set=>sharedForge=value;}
         public int Day=>farm.Day;
         public bool Dark {get;private set;}
         double secondsLeft;
@@ -33,9 +35,10 @@ namespace RaiseFarm.Forest
         public bool Due=>Remaining<=0;
         public RaidKind Event=>plan.Five && !LastRaid && ForecastRaid && Scheduled==RaidKind.Rest?RaidKind.Pack:LastRaid?RaidKind.Siege:Endless && Scheduled==RaidKind.Rest?RaidKind.Pack:Scheduled;
         public int Wave=>plan.Five?Craft.Count(Day,LastRaid,ForecastRaid):LastRaid?12:Event==RaidKind.Rest?0:Age.raid+(Event==RaidKind.Siege?3:0)+Math.Min(9,EndlessNight/2);
-        public int Damage=>Age.power+(Has(6)?7:0)+(int)Math.Round(Age.power*Forge*.25);
-        public int Cost=>Forge<plan.temperCost.Length?plan.temperCost[Forge]:0;
-        public int Food=>farm.Stored;
+        public int Damage=>plan.Five?Goods.Power(Goods.Selected)+(Has(6)?7:0):Age.power+(Has(6)?7:0)+(int)Math.Round(Age.power*Forge*.25);
+        public int Cost=>!plan.Five && Forge<plan.temperCost.Length?plan.temperCost[Forge]:0;
+        public int Food=>Goods?.Total??farm.Stored;
+        public void Credit(int crop,int units){if(Goods!=null)Goods.Add(crop,units);else farm.Stored+=units;}
         public int[] cultivar=new int[9];
         public int fertilizerSpent;
         public bool buried;
@@ -46,7 +49,8 @@ namespace RaiseFarm.Forest
 
         public WatchRules(WatchPlan data, HarvestRules field)
         {
-            plan=data;farm=field;farm.Stored=data.startFood;
+            plan=data;farm=field;
+            if(plan.Five)Goods=new Workshop(plan);else farm.Stored=data.startFood;
             Remaining=data.daySeconds;Health=data.playerLife;Integrity=data.baseLife;
         }
         public void Tick(float dt){secondsLeft=Math.Max(0,secondsLeft-dt);}
@@ -73,25 +77,26 @@ namespace RaiseFarm.Forest
             if(!Dark)return;
             Loss=Breached?Math.Min(12,Food/4):0;
             if(!Breached && Event!=RaidKind.Rest)Survived++;
-            farm.Stored-=Loss;
+            if(Loss>0)Spend(Loss);
             Health=plan.playerLife;Integrity=plan.baseLife;
             farm.Day++;Remaining=plan.daySeconds;Dark=false;
         }
         public bool Advance()
         {
             if(Dark || !CanAdvance)return false;
-            if(plan.Five){Array.Clear(bolts,0,4);Forge=0;}
+            if(plan.Five)Array.Clear(bolts,0,4);
             Score-=Age.target;AgeIndex++;Seeds=AgeIndex;PreviewSeen=false;return true;
         }
         public void ChangeSeed(){Seeds=(Seeds+1)%(Final?plan.crops.Length:AgeIndex+1);}
-        public bool Spend(int units)
+        public bool Spend(int units,int[] receipt=null)
         {
+            if(Goods!=null)return Goods.SpendOldest(units,receipt);
             if(units<=0 || Food<units)return false;
             farm.Stored-=units;return true;
         }
         public bool Improve()
         {
-            if(Dark || !Spend(Cost))return false;
+            if(plan.Five || Dark || !Spend(Cost))return false;
             Forge++;return true;
         }
         public bool Heal()
@@ -104,7 +109,7 @@ namespace RaiseFarm.Forest
             if(Dark || row<0 || row>=farm.Land || farm.rows[row].Phase!=Phase.Ripe)return false;
             int goods=NextYield(row),points=PointsFor(row);
             farm.rows[row].Clear();if(Has(1))farm.rows[row].Dig();
-            farm.Stored+=goods;farm.Harvested+=goods;
+            Credit(cultivar[row],goods);farm.Harvested+=goods;
             Reaped++;Score+=points;Total+=points;return true;
         }
     }

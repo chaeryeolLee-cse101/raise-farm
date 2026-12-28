@@ -6,12 +6,34 @@ namespace RaiseFarm.Forest
 {
     public sealed partial class FarmWatch
     {
-        public int SelectedArm {get;private set;}
-        public Gear HandArm=>State.Craft.kit[SelectedArm];
+        public int SelectedArm=>State.Goods?.Slot??0;
+        public Gear HandArm=>State.Goods.Held;
+        string SlotText(int slot){
+            var box=State.Goods;
+            int id=box.Next(slot,false);
+            return (slot+3)+" "+(id<0?"미제작":box.Tool(id).label);
+        }
+        public string SlotNames=>SlotText(0)+"    "+SlotText(1)+"    "+SlotText(2);
+        public string StockLine{
+            get{
+                string line="";
+                for(int crop=0;crop<=State.AgeIndex;crop++)
+                    line+=(crop==0?"":"  ")+data.crops[crop].name+" "+State.Goods.Amount(crop);
+                return line;
+            }
+        }
         int shieldCracks;
         bool shieldBroken;
-        public bool HasShield=>!shieldBroken && (State.AgeIndex>1 || HandArm.kind==ActionKind.Shield);
-        public bool CanWind=>!HandArm.Projectile;
+        public bool HasShield=>!shieldBroken && HandArm.kind==ActionKind.Shield;
+        public int BlocksLeft=>HasShield?Mathf.Max(0,State.Goods.GuardCount(State.Goods.Selected)-shieldCracks):0;
+        void WearShield(){
+            if(!HasShield)return;
+            if(++shieldCracks>=State.Goods.GuardCount(State.Goods.Selected)){
+                shieldBroken=true;Blocking=false;
+                Notice("방패가 갈라졌어요. 다음 날 다시 쓸 수 있어요.");
+            }
+        }
+        public bool CanWind=>HandArm.kind is ActionKind.Sword or ActionKind.Lance or ActionKind.Sabre or ActionKind.LongBlade;
         public bool OnTower {get;private set;}
         public string ToolName=>HandArm.label;
         public bool SpearLanded {get;private set;}
@@ -20,7 +42,7 @@ namespace RaiseFarm.Forest
         public bool Primed {get;private set;}
         public float Loading {get;private set;}
         public int ChargesLeft {get;private set;}
-        readonly float[] readyAt=new float[3];
+        float[] readyAt;
         readonly List<Transform> loose=new();
         readonly List<Vector3> launch=new(),landing=new();
         readonly List<float> flight=new();
@@ -39,21 +61,34 @@ namespace RaiseFarm.Forest
         void ResetArsenal(bool keepSlot=false){
             LeaveTower();ClearCast();ReleaseChain();guardWeight=0;
             shieldCracks=0;shieldBroken=false;
-            if(!keepSlot)SelectedArm=0;
-            Primed=true;Loading=0;ChargesLeft=3;System.Array.Clear(readyAt,0,3);shotAt=0;SpearLanded=false;Quiver=8;
+            if(!keepSlot)State.Goods.Select(0);
+            readyAt??=new float[State.Goods.Count];
+            Primed=true;Loading=0;ChargesLeft=3;System.Array.Clear(readyAt,0,readyAt.Length);shotAt=0;SpearLanded=false;Quiver=8;
             foreach(var item in loose)if(item)Destroy(item.gameObject);
             loose.Clear();launch.Clear();landing.Clear();flight.Clear();
             loaded=0;winding=false;strike=-1;Blocking=false;
         }
         public void SelectArm(int slot)
         {
-            if(slot<0 || slot>2 || J.axe.Grip.Held || J.axe.Busy || J.Player.Guided)return;
-            if(slot==2 && shieldBroken && State.AgeIndex==1){Notice("방패는 다음 날 고칠 수 있어요.");return;}
+            if(slot<0 || slot>=Workshop.Slots || J.axe.Grip.Held || J.axe.Busy || J.Player.Guided || !data.Five)return;
+            int id=State.Goods.Next(slot,Armed && slot==SelectedArm);
+            if(id<0){Notice("아직 만들지 않았어요");return;}
+            if(shieldBroken && State.Goods.Tool(id).kind==ActionKind.Shield){
+                if(Armed && slot==SelectedArm){Notice("방패는 내일 고쳐져요.");return;}
+                id=State.Goods.Next(slot,false);
+                while(id>=0 && State.Goods.Tool(id).kind==ActionKind.Shield)id-=Workshop.Slots;
+                if(!State.Goods.Owns(id)){Notice("방패는 내일 고쳐져요.");return;}
+            }
+            EquipWeapon(id);
+        }
+        void EquipWeapon(int id)
+        {
+            if(!State.Goods.Owns(id))return;
             Modes(2);
             if(!Armed)return;
-            if(slot!=SelectedArm){
-                strike=-1;winding=false;loaded=0;Blocking=false;ReleaseChain();SelectedArm=slot;
-                shotAt=Max(Time.time+.12f,readyAt[slot]);
+            if(id!=State.Goods.Selected){
+                strike=-1;winding=false;loaded=0;Blocking=false;ReleaseChain();State.Goods.Select(id);
+                shotAt=Max(Time.time+.12f,readyAt[id]);
             }
             blade.sharedMesh=HandArm.shape;
         }
@@ -105,18 +140,19 @@ namespace RaiseFarm.Forest
         void Wield(float dt,bool use,bool guard)
         {
             var g=HandArm;var kind=g.kind;
+            var goods=State.Goods;int id=goods.Selected;float period=goods.Interval(id);
             bool isSpear=kind==ActionKind.StoneSpear;
             bool arrow=kind is ActionKind.Bow or ActionKind.Broadhead;
             bool gun=kind==ActionKind.Matchlock;
             bool ranged=g.Projectile;
             blade.sharedMesh=g.shape;
-            bool empty=isSpear && SpearLanded || arrow && Quiver==0;
+            bool empty=isSpear && SpearLanded || arrow && Quiver==0 || kind==ActionKind.Shield && shieldBroken;
             weapon.gameObject.SetActive(!J.axe.Grip.Held && !(isSpear && SpearLanded));
             float reach=isSpear && strike>=0 && thrusting?JabReach:g.range*(OnTower && ranged?1.6f:1);
             Mark=Closest(reach,ranged);
             BeginTiming(Mark);AimCharge(use,guard,dt);
             bool shield=kind==ActionKind.Shield;
-            Blocking=guard && !use && strike<0 && !shieldBroken && !(isSpear && SpearLanded);
+            Blocking=guard && !use && strike<0 && !(shield && shieldBroken) && !(isSpear && SpearLanded);
             if(shield && !shieldBroken && guard && strike<0)Blocking=true;
             Cross=MoveTowards(Cross,0,dt*5);
             if(gun && FarmInput.Pressed(Key.R))StartReload();
@@ -127,14 +163,14 @@ namespace RaiseFarm.Forest
                 heavy=Charge>=1 || CounterReady;CounterReady=false;
                 if(heavy)Charges++;
                 loadedAtStart=Charge;swished=connected=false;loaded=0;winding=false;thrusting=isSpear && Sighted && Vector3.Distance(Eye.position,Mark.Aim)<JabReach;
-                shotAt=readyAt[SelectedArm]=Time.time+g.period;strike=0;delivered=false;
+                goods.Used();shotAt=readyAt[id]=Time.time+period;strike=0;delivered=false;
                 if(!gun && !WeaponMotion.Driven(kind))Emit(Chirp.Attack,ranged?volley:whoosh);
             }
             bool moving=strike>=0;
             bool throwing=isSpear && !thrusting;
             bool driven=WeaponMotion.Driven(kind);
             // Let the empty arm finish its deceleration during the spear cooldown.
-            float duration=throwing?g.period:Min(.84f,g.period);
+            float duration=throwing?period:Min(.84f,period);
             float t=moving?Clamp01(strike+dt/duration):0;
             float impact=throwing?WeaponMotion.Release:driven?WeaponMotion.Contact:gun?.045f:ranged?.27f:.44f;
             if(moving && driven && !swished && t>=impact-.145f){
@@ -156,7 +192,7 @@ namespace RaiseFarm.Forest
                     if(throwing)ThrowSpear(g,Mark);
                     else if(kind==ActionKind.Keg)Detonate();
                     else if(kind==ActionKind.Torch){
-                        foreach(var e in pack)if(Live(e) && e.Beast && Flat(e.transform.position-transform.position)<4.25f)Repel(e);
+                        foreach(var e in pack)if(Live(e) && e.Beast && Flat(e.transform.position-transform.position)<goods.SpecialRadius(id))Repel(e);
                     }else if(!gun || Ignite()){
                         if(Sighted){
                             connected=driven;
@@ -177,11 +213,11 @@ namespace RaiseFarm.Forest
                 ActionKind.StoneSpear=>SpearLanded?(InFlight?"창이 날아가는 중":"돌창 근처 E 회수"):"가까이 찌르기  ·  멀리 던지기",
                 ActionKind.Torch=>"왼쪽으로 불 휘두르기",
                 ActionKind.Bow or ActionKind.Broadhead=>"화살 "+Quiver+"  ·  E 회수",
-                ActionKind.Shield=>"직전 오른쪽 받아치기  ·  왼쪽 밀기",
+                ActionKind.Shield=>shieldBroken?"방패 파손  ·  다른 무기로 바꾸세요":"받아치기  ·  막기 "+BlocksLeft+"회  ·  왼쪽 밀기",
                 ActionKind.Keg=>State.Dark?"왼쪽 기폭  ·  밭 주의":"왼쪽 묻기   거름 "+State.Compost+" / 1",
                 ActionKind.Matchlock=>Primed?"왼쪽 발사":Loading<=0?"R 장전   ·   3 칼":Loading<1?"화약 넣기":Loading<2.36f?"탄환 다지기":"심지 붙이기",
                 ActionKind.Bolt or ActionKind.Repeater=>Time.time<shotAt?"시위 당기는 중":"왼쪽 발사",
-                _=>State.AgeIndex>=2?"왼쪽 공격  ·  C 모아치기":"왼쪽 공격  ·  오른쪽 방어"
+                _=>CanWind?"왼쪽 공격  ·  C 모아치기":"왼쪽 공격  ·  오른쪽 방어"
             };
             Info=Blocking?"방어 중":winding?"모아치기 "+RoundToInt(Charge*100)+"%":ToolName+"   "+action+"    3 · 4 · 5 교체";
         }
@@ -261,7 +297,9 @@ namespace RaiseFarm.Forest
         void StrikeFoe(Raider r,Gear g,bool charged,bool jab)
         {
             bool flank=r.Shielded && Vector3.Dot(r.transform.forward,(transform.position-r.transform.position).normalized)<.32f;
-            int damage=DuelRules.Wound(g,r.role,charged,jab,r.open>0 || flank,State.Forge,State.Has(6));
+            int used=State.Goods.Find(g.kind);
+            if(!State.Goods.Owns(used))return;
+            int damage=DuelRules.Wound(g,r.role,charged,jab,r.open>0 || flank,State.Goods.Power(used),State.Has(6));
             if(damage<=0){Notice("갑옷에 막혔어요. "+State.Craft.tactic,1.65f);return;}
             // A glancing hit on hide or plate cannot repeatedly cancel the attack wind-up.
             if(damage<=2 && r.hp>damage){
@@ -271,6 +309,12 @@ namespace RaiseFarm.Forest
             }
             if(r.Shielded && charged){r.open=3;Breaks++;}
             Hurt(r,damage);
+            if(!r.Dead && State.Goods.Trait(used)==WeaponTrait.Weight){
+                var away=Vector3.ProjectOnPlane(r.transform.position-transform.position,Vector3.up).normalized;
+                var to=r.transform.position+away*data.heavyPush;
+                if(!Physics.SphereCast(r.transform.position+Vector3.up*.47f,.25f,away,out _,data.heavyPush) &&
+                   paths.Passable(r.transform.position,to))r.transform.position=to;
+            }
             if(charged || g.kind==ActionKind.Shield)r.stagger=1.44f;
             if(charged && State.Has(9))foreach(var other in pack)
                 if(other!=r && Live(other) && Vector3.Distance(other.Aim,r.Aim)<2.4f)Hurt(other,damage/2);

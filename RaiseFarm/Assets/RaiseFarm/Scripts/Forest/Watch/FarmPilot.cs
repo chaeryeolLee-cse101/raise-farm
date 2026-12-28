@@ -121,7 +121,7 @@ namespace RaiseFarm.Forest
             if(Policy==Role.Guard)return;
             if(Policy==Role.Full){
                 if(s.CanAdvance && !HoldEra)Press(Key.G);
-                if(!NoForge && s.Cost>0 && s.Food>=s.Cost)Press(Key.R);
+                if(!w.data.Five && !NoForge && s.Cost>0 && s.Food>=s.Cost)Press(Key.R);
             }
             if(w.Mode!=0){Press(Key.Digit1);return;}
             Farm();
@@ -211,6 +211,7 @@ namespace RaiseFarm.Forest
             bool full=Policy==Role.Full;
             if(full && w.data.Five){
                 int slot=IntendedArm(best);
+                if(s.Goods.Next(slot,false)<0 || slot==1 && w.SpearLanded && s.Goods.Tool(s.Goods.Next(slot,false)).kind==ActionKind.StoneSpear)slot=0;
                 if(w.SelectedArm!=slot){
                     Press(slot==2?Key.Digit5:slot==1?Key.Digit4:Key.Digit3);
                     return;
@@ -225,7 +226,7 @@ namespace RaiseFarm.Forest
                 }
                 if(tool.kind==ActionKind.Matchlock && !w.Primed){if(w.Loading<=0)Press(Key.R);return;}
                 if(off<13 && d<tool.range){
-                    if(best.Shielded && s.AgeIndex>=2 && !tool.Projectile)keys.Press(Key.C);
+                    if(best.Shielded && w.CanWind)keys.Press(Key.C);
                     else left=true;
                 }
                 return;

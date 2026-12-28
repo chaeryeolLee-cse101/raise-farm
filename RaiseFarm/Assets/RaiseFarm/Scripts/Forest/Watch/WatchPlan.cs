@@ -31,6 +31,8 @@ namespace RaiseFarm.Forest
     {
         public Age[] ages;
         public Invention[] inventions;
+        public float improvement,swiftInterval,heavyDamage,heavyPush;
+        public int traitAt;
         public bool Five=>inventions!=null && inventions.Length>0;
         public Cultivar[] crops;
         public RaidKind[] calendar;

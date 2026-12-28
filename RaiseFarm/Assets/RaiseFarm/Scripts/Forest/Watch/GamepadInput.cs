@@ -89,7 +89,7 @@ namespace RaiseFarm.Forest
             "RT  농사·벌목·공격      LT  막기·받아치기      RB  식사\n"+
             "A  점프      B  피하기      X  제작·길게 모아치기      Y  줍기\n"+
             "방향 패드    ← 농사    ↑ 개간    → 무기    ↓ 씨앗\n"+
-            "LB 누른 채    ← 울타리    → 덫    ↑ 시대 발전    ↓ 강화\n"+
+            (owner && owner.data.Five?"LB + ←·→ 시설    LB + ↑ 발전    Y 제작대   무기 중 ↓·↑ 교체\n":"LB 누른 채    ← 울타리    → 덫    ↑ 시대 발전    ↓ 강화\n")+
             "LB + RB  해질녘      LB + A  안내 생략      LB + B  걸음 흔들림\n"+
             "LB + X  도전 과제      LB + Y  통계      선택  수첩      시작  멈춤";
         static string PadName(Key key)=>key switch{

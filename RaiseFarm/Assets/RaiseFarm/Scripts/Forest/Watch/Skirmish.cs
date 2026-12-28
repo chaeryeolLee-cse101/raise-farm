@@ -116,17 +116,16 @@ namespace RaiseFarm.Forest
         {
             if(Invincible){Evaded++;return;}
             bool front=Vector3.Dot(transform.forward,(r.transform.position-transform.position).normalized)>.32f;
-            if(Blocking && front && Time.time-raised<.2f && (!data.Five || State.AgeIndex>=1 && HasShield)){
+            if(Blocking && front && Time.time-raised<.2f && (!data.Five || HasShield)){
                 r.stagger=1.34f;r.open=2;r.wind=0;r.warning.SetActive(false);
                 if(State.Has(8))Hurt(r,Max(1,State.Damage/2));
+                if(data.Five)WearShield();
                 Parries++;Emit(Chirp.Parry);Cross=1;Feedback(false);Notice("받아치기  ·  지금 공격하세요",1.1f);
                 return;
             }
             bool covered=Blocking && front;
             if(data.Five && covered && (r.Ranged && !HasShield || r.role?.line==RaidRole.BoltScout))covered=false;
-            if(data.Five && covered && r.role?.line==RaidRole.Chief && ++shieldCracks>=3){
-                shieldBroken=true;covered=false;Notice("쇠칼에 방패가 쪼개졌어요. 옆으로 피하세요.");
-            }
+            if(data.Five && covered)WearShield();
             Emit(covered?Chirp.Block:Chirp.Hit);
             State.TakeHit(covered?2:damage,false);
             shove=Vector3.ProjectOnPlane(transform.position-r.transform.position,Vector3.up).normalized*(covered?.89f:3.26f);
@@ -149,7 +148,8 @@ namespace RaiseFarm.Forest
         internal void Plunder(Raider r)
         {
             r.carry=Min(6,State.Food);
-            if(!State.Spend(r.carry))return;
+            if(data.Five)r.loot=new int[data.crops.Length];
+            if(!State.Spend(r.carry,r.loot))return;
             Stolen+=r.carry;r.retreat=true;r.wind=0;
             Notice("약탈자가 낟알 "+r.carry+"개를 훔쳤어요. 도망치기 전에 잡으세요.");
         }
@@ -208,7 +208,7 @@ namespace RaiseFarm.Forest
         }
         void AimCharge(bool use,bool guard,float dt)
         {
-            bool want=(!data.Five || State.AgeIndex>=2 && CanWind) && FarmPilot.Keys!=null && FarmInput.Held(Key.C) && J.Player.Active && !guard && !use;
+            bool want=(!data.Five || CanWind) && FarmPilot.Keys!=null && FarmInput.Held(Key.C) && J.Player.Active && !guard && !use;
             if(guard && !Blocking && strike<0)raised=Time.time;
             if(!want || strike>=0){winding=false;loaded=0;}
             if(want && strike<0 && Time.time>=shotAt){
@@ -222,7 +222,11 @@ namespace RaiseFarm.Forest
         void KillRecord(Raider r)
         {
             if(r.engaged>=0){EliminationSeconds+=Time.time-r.engaged;TimedKills++;}
-            if(r.carry>0){State.farm.Stored+=r.carry;Recovered+=r.carry;Notice("훔쳐 간 낟알을 되찾았어요.");r.carry=0;}
+            if(r.carry>0){
+                if(r.loot==null)State.Credit(0,r.carry);
+                else for(int i=0;i<r.loot.Length;i++)State.Credit(i,r.loot[i]);
+                Recovered+=r.carry;Notice("훔쳐 간 낟알을 되찾았어요.");r.carry=0;r.loot=null;
+            }
             Resolved++;
         }
     }

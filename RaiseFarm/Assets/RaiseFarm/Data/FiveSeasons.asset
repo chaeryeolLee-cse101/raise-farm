@@ -122,23 +122,40 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 34fc576c09c72b146920b280fd55fd06, type: 2}
     kit:
     - label: "\uB3CC\uB3C4\uB07C"
+      counter: "\uB291\uB300\uAC00 \uB2EC\uB824\uB4E4\uBA74 \uAC00\uAE4C\uC774\uC11C
+        \uCC0D\uC73C\uC138\uC694."
+      cropCost: 0
+      olderCost: 0
+      guardHits: 0
+      effectiveRadius: 0
       kind: 0
       shape: {fileID: 4300000, guid: 86fcd508137d578409c840b915735c86, type: 2}
       range: 2.36
       period: 0.77
       power: 20
     - label: "\uB3CC\uCC3D"
+      counter: "\uBA40\uB9AC \uC788\uB294 \uBA67\uB3FC\uC9C0\uC5D0\uAC8C \uB358\uC9C0\uC138\uC694."
+      cropCost: 30
+      olderCost: 0
+      guardHits: 0
+      effectiveRadius: 0
       kind: 1
       shape: {fileID: 4300000, guid: f5b5b2602ff790c47b987cdb4338fcce, type: 2}
       range: 10
       period: 1.04
       power: 42
     - label: "\uD683\uBD88"
+      counter: "\uB2E4\uAC00\uC624\uB294 \uC9D0\uC2B9 \uB5BC\uB97C \uBD88\uB85C \uCAD3\uC73C\uC138\uC694."
+      cropCost: 45
+      olderCost: 0
+      guardHits: 0
+      effectiveRadius: 4.25
       kind: 2
       shape: {fileID: 4300000, guid: 50f9d02ad5f15ef40887343d55ac8179, type: 2}
       range: 4.25
       period: 0.58
       power: 0
+    temperPrices: 190000002d00000046000000640000008c000000
     attackers:
     - title: "\uB291\uB300"
       line: 0
@@ -220,23 +237,40 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 824e705e8ebe9854a97d2b9ad4222f4e, type: 2}
     kit:
     - label: "\uCCAD\uB3D9 \uCC3D"
+      counter: "\uC57D\uD0C8\uC790\uAC00 \uC2DD\uB7C9\uC5D0 \uB2FF\uAE30 \uC804\uC5D0
+        \uCC0C\uB974\uC138\uC694."
+      cropCost: 50
+      olderCost: 15
+      guardHits: 0
+      effectiveRadius: 0
       kind: 3
       shape: {fileID: 4300000, guid: 8963b1fad498d0649b26949011d6e326, type: 2}
       range: 3.18
       period: 0.56
       power: 33
     - label: "\uD65C"
+      counter: "\uAD81\uC218\uAC00 \uC3D8\uAE30 \uC804\uC5D0 \uBA40\uB9AC\uC11C \uB178\uB9AC\uC138\uC694."
+      cropCost: 75
+      olderCost: 20
+      guardHits: 0
+      effectiveRadius: 0
       kind: 4
       shape: {fileID: 4300000, guid: 1277c388a3aab7941a492f08229b8716, type: 2}
       range: 15
       period: 0.88
       power: 39
     - label: "\uAC00\uC8FD \uBC29\uD328"
+      counter: "\uAD81\uC218\uC758 \uD654\uC0B4\uC744 \uB9C9\uACE0 \uBC14\uB85C \uBC1B\uC544\uCE58\uC138\uC694."
+      cropCost: 90
+      olderCost: 25
+      guardHits: 6
+      effectiveRadius: 0
       kind: 5
       shape: {fileID: 4300000, guid: 67cc165088ea99f40be4e870ceca1d2b, type: 2}
       range: 2.07
       period: 0.6
       power: 14
+    temperPrices: 320000005a0000008c000000c800000018010000
     attackers:
     - title: "\uC57D\uD0C8\uC790"
       line: 4
@@ -318,23 +352,39 @@ MonoBehaviour:
     - {fileID: 4300000, guid: e2796552c7d0bc74193506a07b17f480, type: 2}
     kit:
     - label: "\uC1E0\uCE7C"
+      counter: "\uBC29\uD328\uBCD1 \uC606\uC744 \uD30C\uACE0\uB4DC\uC138\uC694."
+      cropCost: 90
+      olderCost: 25
+      guardHits: 0
+      effectiveRadius: 0
       kind: 6
       shape: {fileID: 4300000, guid: 31979cba4d09fd34e923ffd4a3b6d2f7, type: 2}
       range: 2.49
       period: 0.42
       power: 41
     - label: "\uC1E0\uCD09 \uD65C"
+      counter: "\uCC3D\uBCD1\uC758 \uC0AC\uAC70\uB9AC \uBC16\uC5D0\uC11C \uC3D8\uC138\uC694."
+      cropCost: 130
+      olderCost: 35
+      guardHits: 0
+      effectiveRadius: 0
       kind: 7
       shape: {fileID: 4300000, guid: 619e41474de45cd49bf0eaab36f8ffa4, type: 2}
       range: 17
       period: 0.78
       power: 56
     - label: "\uAE34 \uC1E0\uCC3D"
+      counter: "\uAE30\uB9C8 \uC57D\uD0C8\uC790\uC5D0\uAC8C \uAE38\uAC8C \uB0B4\uC9C0\uB974\uC138\uC694."
+      cropCost: 160
+      olderCost: 45
+      guardHits: 0
+      effectiveRadius: 0
       kind: 8
       shape: {fileID: 4300000, guid: e42764545b6ce134e8999af5cb2ccccd, type: 2}
       range: 3.57
       period: 0.82
       power: 58
+    temperPrices: 5a00000096000000e60000004a010000c2010000
     attackers:
     - title: "\uBC29\uD328\uBCD1"
       line: 8
@@ -416,23 +466,40 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 8e7b2d218e4b4684cb3684e5a59e3518, type: 2}
     kit:
     - label: "\uAC15\uCCA0\uB3C4"
+      counter: "\uBCF4\uBCD1\uC774 \uBE48\uD2C8\uC744 \uBCF4\uC77C \uB54C \uBCA0\uC138\uC694."
+      cropCost: 160
+      olderCost: 45
+      guardHits: 0
+      effectiveRadius: 0
       kind: 9
       shape: {fileID: 4300000, guid: edcbabb15576daf40b59febd082a0d83, type: 2}
       range: 2.59
       period: 0.39
       power: 56
     - label: "\uC1E0\uB1CC"
+      counter: "\uC911\uBB34\uC7A5 \uAE30\uBCD1\uC758 \uAC11\uC637\uC744 \uB6AB\uC73C\uC138\uC694."
+      cropCost: 240
+      olderCost: 65
+      guardHits: 0
+      effectiveRadius: 0
       kind: 10
       shape: {fileID: 4300000, guid: 3c4dd86768abd9844878072c104ec2f8, type: 2}
       range: 19
       period: 3.51
       power: 179
     - label: "\uC5F0\uBC1C \uC1E0\uB1CC"
+      counter: "\uC218\uB808\uB97C \uBBF8\uB294 \uBCD1\uC0AC\uC5D0\uAC8C \uC787\uB2EC\uC544
+        \uC3D8\uC138\uC694."
+      cropCost: 300
+      olderCost: 80
+      guardHits: 0
+      effectiveRadius: 0
       kind: 11
       shape: {fileID: 4300000, guid: 72f836ab95aa3314e81691113286ee93, type: 2}
       range: 13
       period: 0.365
       power: 23
+    temperPrices: a00000000e010000900100003a0200000c030000
     attackers:
     - title: "\uC911\uBB34\uC7A5 \uAE30\uBCD1"
       line: 12
@@ -514,23 +581,39 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 82793474514baf74ebbbda743288638c, type: 2}
     kit:
     - label: "\uC7A5\uB3C4"
+      counter: "\uB3CC\uACA9\uBCD1\uC758 \uAE38\uC744 \uB9C9\uACE0 \uBCA0\uC138\uC694."
+      cropCost: 280
+      olderCost: 80
+      guardHits: 0
+      effectiveRadius: 0
       kind: 12
       shape: {fileID: 4300000, guid: 308c7bdb4080d86499deaf4eb30a2ee8, type: 2}
       range: 2.71
       period: 0.34
       power: 74
     - label: "\uD654\uC2B9\uCD1D"
+      counter: "\uD654\uC2B9\uCD1D\uBCD1\uC758 \uBE48\uD2C8\uC744 \uB178\uB9AC\uC138\uC694."
+      cropCost: 420
+      olderCost: 120
+      guardHits: 0
+      effectiveRadius: 0
       kind: 13
       shape: {fileID: 4300000, guid: 83643a84dbf7e9d4f97694e0374bb6dc, type: 2}
       range: 23
       period: 0.67
       power: 284
     - label: "\uD654\uC57D\uD1B5"
+      counter: "\uBAB0\uB824\uC624\uB294 \uC801\uC758 \uAE38\uC5D0 \uBBF8\uB9AC \uBB3B\uC73C\uC138\uC694."
+      cropCost: 520
+      olderCost: 150
+      guardHits: 0
+      effectiveRadius: 3.42
       kind: 14
       shape: {fileID: 4300000, guid: ddf614a37f8c98b42bdedb04555220e0, type: 2}
       range: 3.3
       period: 0.8
       power: 0
+    temperPrices: 18010000d6010000bc020000e803000064050000
     attackers:
     - title: "\uD654\uC2B9\uCD1D\uBCD1"
       line: 16
@@ -600,6 +683,11 @@ MonoBehaviour:
     digLabel: "\uAC08\uD034\uB85C \uB545 \uACE0\uB974\uAE30"
     reapLabel: "\uC218\uC218 \uBB36\uC5B4 \uBCA0\uAE30"
     reapSeconds: 0.69
+  improvement: 0.1
+  swiftInterval: 0.85
+  heavyDamage: 1.2
+  heavyPush: 0.63
+  traitAt: 3
   crops:
   - name: "\uC870"
     points: 21
