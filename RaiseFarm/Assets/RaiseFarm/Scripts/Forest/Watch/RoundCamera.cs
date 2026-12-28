@@ -181,6 +181,61 @@ namespace RaiseFarm.Forest
         // Same instant, three views. First draw the real frame. A false colour
         // identifies visible body pixels, then the uncovered ground is measured.
         // The comparison cannot include pixels hidden by plants, hands or the HUD.
+        // Render the same HUD without type, then with black and white type.
+        // Restrict measurements to ink, excluding anti-aliased edges and shadow.
+        static void HintContrast(Canvas ui,Camera cam,string path,Texture2D buffer,Action draw)
+        {
+            string shot=Path.GetFileName(path);
+            if(shot is not ("bank" or "shore" or "carry" or "pour" or "stickReady" or "stickSoil2" or "hoeReady" or "hoeSoil1" or
+                "axeHit" or "pikeReady" or "wolf8" or "raider8" or "mass10" or "mass28" or "mass62" or "small10" or "small28" or "small62"))return;
+            var items=new System.Collections.Generic.List<(Text copy,Color color,Image plate,RectInt area)>();
+            int width=buffer.width,height=buffer.height;
+            var corners=new Vector3[4];
+            foreach(var copy in ui.GetComponentsInChildren<Text>()){
+                if(!copy.transform.parent || copy.text.Length==0 || copy.transform.parent.name is not ("Action" or "Fall bearing" or "Guard"))continue;
+                var plate=copy.transform.parent.GetComponent<Image>();
+                if(!plate)continue;
+                plate.rectTransform.GetWorldCorners(corners);
+                var a=cam.WorldToScreenPoint(corners[0]);var b=cam.WorldToScreenPoint(corners[2]);
+                int x=Mathf.Clamp(Mathf.FloorToInt(a.x),0,width),y=Mathf.Clamp(Mathf.FloorToInt(a.y),0,height);
+                var area=new RectInt(x,y,Mathf.Clamp(Mathf.CeilToInt(b.x),x,width)-x,Mathf.Clamp(Mathf.CeilToInt(b.y),y,height)-y);
+                items.Add((copy,copy.color,plate,area));
+            }
+            if(items.Count==0)return;
+            var full=buffer.GetPixels32();
+            var linear=new float[256];
+            for(int i=0;i<256;i++)linear[i]=Mathf.GammaToLinearSpace(i/255f);
+            float Y(Color32 c)=>.2126f*linear[c.r]+.7152f*linear[c.g]+.0722f*linear[c.b];
+            Color32[] Isolate(Color color){
+                foreach(var e in items)e.copy.color=color;
+                Canvas.ForceUpdateCanvases();draw();return buffer.GetPixels32();
+            }
+            string file=Path.Combine(Path.GetDirectoryName(path),"type.csv");
+            var log=new StringBuilder();
+            if(!File.Exists(file))log.AppendLine("shot,pixels,plate,span,alpha,font,characters,width,available,points,below45,below3,minRatio,meanRatio");
+            try{
+                var backdrop=Isolate(Color.clear);var black=Isolate(Color.black);var white=Isolate(Color.white);
+                foreach(var (copy,color,plate,area) in items){
+                    int total=0,miss=0,low=0;
+                    float sum=0,worst=100;
+                    for(int y=area.yMin;y<area.yMax;y++)for(int x=area.xMin;x<area.xMax;x++){
+                        int index=y*width+x;
+                        if(Y(white[index])-Y(black[index])<.78f)continue;
+                        float ratio=(Y(full[index])+.05f)/(Y(backdrop[index])+.05f);
+                        total++;sum+=ratio;worst=Mathf.Min(worst,ratio);
+                        if(ratio<4.5f)miss++;
+                        if(ratio<3f)low++;
+                    }
+                    log.AppendLine(FormattableString.Invariant($"{shot},{width},{plate.name},{area.width*area.height},{plate.color.a:F3},{copy.fontSize},{copy.text.Length},{copy.preferredWidth:F2},{plate.rectTransform.rect.width:F2},{total},{miss},{low},{worst:F3},{sum/Mathf.Max(total,1):F3}"));
+                }
+                File.AppendAllText(file,log.ToString());
+            }finally{
+                foreach(var e in items)e.copy.color=e.color;
+                Canvas.ForceUpdateCanvases();
+                buffer.SetPixels32(full);buffer.Apply(false);
+            }
+        }
+
         static void LeafCoverage(FarmWatch w,string path,Texture2D photo,System.Action draw)
         {
             string name=Path.GetFileName(path);
@@ -386,6 +441,7 @@ namespace RaiseFarm.Forest
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllBytes(path+".png",pic.EncodeToPNG());
                 File.WriteAllText(path+".txt",report.ToString());
+                HintContrast(ui,cam,path,pic,Draw);
                 NightContrast(watch,path,pic,Draw);
                 LeafCoverage(watch,path,pic,Draw);
                 return report.ToString();

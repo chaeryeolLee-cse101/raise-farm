@@ -513,3 +513,22 @@
 **유지**  [전](Builds/RoundWork/P16ref/mass10.png) · [후](Builds/RoundWork/P16/mass10.png)  사진은 3초 전 경고가 뜬 같은 장면이다. [수정 전 소리](Evidence/round/polish/P16/old-approach.wav)와 [바꾼 소리](Evidence/round/polish/P16/Approach.wav)를 비교했다. 두 번째 소리 직전의 울림은 [작은 쪽 타격의 22.3%](Evidence/round/polish/P16/old-taps.csv)에서 [8.9%](Evidence/round/polish/P16/taps.csv)로 줄어들었다. 두 번째 소리는 첫 소리의 102.6%다. [이전](Evidence/round/polish/P16/before.csv)과 [이후](Evidence/round/polish/P16/audio.csv)의 잘린 점은 4→0개, 정점 0.760→0.684, 전체 실효 크기 0.099→0.082였다. 평균값 절댓값은 0.00001 아래, 시작은 0.1밀리초 안이고 길이와 간격은 그대로다. [게임 안에서](Evidence/round/polish/P16/signals.csv) 몸을 돌리자 좌우 값 0.77이 −0.77로 바뀌었다. 소리와 함께 주어진 시간은 3초다. 실제 스피커와 다른 신호가 섞인 좌우 위치감은 미확인이다.
 
 [전체 104개 검사](Evidence/test_results/P16.json) 중 104개 통과, [콘솔](Evidence/test_results/P16-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P16/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P16/frames.csv) 58.11FPS, 가장 느린 1초 71.74FPS. 단독 실행 결과다. 다른 8개 추출 음원은 파일이 같고 식사·농사·전투 조작은 바꾸지 않았다. 최근 두 바퀴에서 외부 측정 중 기준 미달이 있었고 같은 빌드의 단독 실행은 통과했다. 이후에는 프레임 측정을 게임 안에서 그대로 하고 별도의 프로세스 조회 없이 시작한다. 앞서 기록한 지연의 원인과 재발 여부는 확인되지 않았다.
+
+### 17번째 바퀴 · 화면 글자 3/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P17ref/carry.png) | 물 든 손에서 두 소매가 화면 가운데로 비스듬히 올라온다. 손과 물은 보이지만 남은 물 숫자가 왼쪽 하늘에 묻힌다. |
+| [무기 타격](Builds/RoundWork/P17ref/pikeLift.png) | 당겨 든 창과 약탈자 칼날이 화면 오른편에서 비슷한 색이다. 두 날의 비스듬한 방향 차이는 보인다. |
+| [적의 모습과 움직임](Builds/RoundWork/P17ref/wolf8.png) | 늑대가 옆으로 지나갈 때 발은 길 위를 디디는데 몸이 꺾이기 전까지 주둥이가 다음 방향을 가리키지 않는다. |
+| [밤의 시인성](Builds/RoundWork/P17ref/raider8.png) | 옆길의 약탈자는 달빛으로 옷과 두건이 구별된다. 이름표에는 밝은 주황이 보이지만 칼자루와 몸통이 겹친다. |
+| [숲과 빛](Builds/RoundWork/P17ref/shore.png) | 낮에 밝은 하늘과 바다를 배경으로 나무 밑 그림자는 진해졌다. 시선이 밝은 구름을 가로지르면 물과 밭 숫자가 빠르게 흐려진다. |
+| [농사 동작](Builds/RoundWork/P17ref/hoeSoil1.png) | 괭이 옆으로 들어오는 햇빛이 흙과 아래 문구를 함께 밝힌다. 날 끝을 보다가 아래의 남은 작업량을 읽기 어렵다. |
+| [소리](Builds/RoundWork/P17ref/Approach.wav) | 방향 예고가 두 번 구분되고 괭이를 끌 때는 긁는 소리가 이어진다. 물을 든 손을 움직일 때는 저만큼 긴 물소리가 들리지 않는다. |
+| [화면 글자](Builds/RoundWork/P17ref/carry.png) | 물 들기 사진에서 왼쪽 위 두 번째 줄이 구름 위에서 흐릿하다. 괭이가 닿은 사진에서는 아래쪽 노란 글자의 바탕이 마른 흙과 겹친다. |
+
+**선택과 합격 기준**  밝은 곳에서 사라지는 안내 글자를 고른다. 같은 18장면에서 왼쪽 상태 두 번째 줄과 아래 두 안내판, 총 54줄을 잰다. 글씨만 검정과 흰색으로 찍어 밝기 차이가 0.78 이상인 획 안쪽을 뽑고 실제 글씨와 그 자리에서 글씨를 뺀 바탕의 상대 밝기에 각각 0.05를 더해 나눈다. [수정 전](Builds/RoundWork/P17ref/type.csv)에 89,973점 중 대비 4.5배 미만은 7,319점이고 3배 미만은 1,450점이다. 720p와 1080p 각각 4.5배 미만을 0.1% 아래로, 3배 미만을 0점으로 줄인다. 글자 1,799자, 글자 크기, 사용한 면적, 표시판 수와 위치는 유지한다. 글자 잘림과 적 이름 겹침도 없어야 한다.
+
+**유지**  [전](Builds/RoundWork/P17ref/hoeSoil1.png) · [후](Builds/RoundWork/P17/hoeSoil1.png)  [이전](Evidence/round/polish/P17/before.csv)과 [수정 뒤](Evidence/round/polish/P17/type.csv)를 비교했다. 어두운 녹색 바탕이 [구름 위 물과 밭 숫자](Builds/RoundWork/P17/carry.png)와 햇빛을 받은 밭의 안내 글을 받쳐 준다. 4.5배 미만인 점은 1080p에서 7,308→0점, [720p](Builds/RoundWork/P17/small10.png)에서 11→0점이다. 3배 미만도 0점이고 가장 낮은 값은 6.96배였다. 54줄의 1,799자와 글자 크기, 안내판 너비와 높이, 위치는 유지했다. 바탕색만 바꿨다. 사진에서 계산한 안내판 경계는 정수 화소로 넓혀 잡아 양쪽 끝이 1화소씩 달라지는 경우가 있다. 그래서 측정된 사각형 면적 합계는 1,262,266→1,261,779화소, 획 안쪽은 89,973→90,053점이다. 어두운 곳에서는 배경을 가리는 면이 전보다 짙다. 멀리 겹친 적은 이름만 보고 찾기 어렵다.
+
+[전체 104개 검사](Evidence/test_results/P17.json) 중 104개 통과, [콘솔](Evidence/test_results/P17-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P17/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P17/frames.csv) 56.93FPS, 가장 느린 1초 71.72FPS. 두 해상도에 걸친 96개 적 이름에서 겹침과 머리 가림, 잘림은 모두 0건이었다. 농사·전투 시각과 소리는 유지했다.

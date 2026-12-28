@@ -19,6 +19,11 @@ namespace RaiseFarm.Forest
             dayLabel.fontSize=32;
             scoreLine.gameObject.SetActive(false);
             bank.fontSize=21;
+            // Keep the sky and sunlit beds from washing out the narrow strokes.
+            var backing=new Color(.032f,.054f,.049f,.928f);
+            feed.transform.parent.GetComponent<Image>().color=backing;
+            prompt.color=backing;
+            sign.color=new Color(backing.r,backing.g,backing.b,.952f);
             raidStrip=Plate("Arrival",root,new(0,-121),new(606,44),new Color(.114f,.048f,.021f,.92f));
             Anchor(raidStrip,.5f,1);
             raidCopy=Caption(raidStrip.transform,Vector2.zero,new(596,44),Amber,23);
