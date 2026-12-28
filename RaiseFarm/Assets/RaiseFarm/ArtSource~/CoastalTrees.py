@@ -83,16 +83,35 @@ for i in range(6):
     # The trunk overlaps the axe notch at 0.85 metres above ground.
     stem=[Vector((0,0,.168)),Vector((0,0,.24)),trunk(.19),trunk(.29),trunk(.43),trunk(.57),trunk(.71),trunk(.85),trunk(.98)]
     bark.branch(stem,[.316,.301,.24,.189,.147,.108,.08,.052,.012],16)
+    # Uneven tiers of older side limbs and steeper leaders. Each tree has a
+    # different clear bole, but the entire stem below the forks stays registered
+    # to the same felling hinge. Keep leaf placement on its own random stream.
+    growth=random.Random(3463+329*i)
+    first=(.215,.358,.249,.303,.417,.259)[i]
+    crown_top=(.847,.922,.787,.851,.878,.895)[i]
+    weight=[.72,1.52,.63,1.27,.56,1.53,1.18,.59]
+    growth.shuffle(weight)
+    lower=(11,32,17,23,36,12)[i]
+    lean=(-.25,.21,.11,-.36,.33,-.16)[i]
     for j in range(9):
-        u=.248+.071*j
+        u=first+(crown_top-first)*sum(weight[:j])/sum(weight)
         base=trunk(u)
-        a=az+j*2.399
+        a=az+j*2.399+growth.uniform(-.42,.42)
         f=radial(a)
-        extent=(1.10-.062*j)*R(.79,1.15)
-        end=base+up*((.75-.025*j)*R(.72,1.19)) + f*extent + breeze*.51
-        knee=base.lerp(end,.40)+radial(a+.98)*.115-up*.109
-        wrist=base.lerp(end,.74)-radial(a+.83)*.071+up*.064
-        bark.branch([base,knee,wrist,end],[.104-.006*j,.067-.0035*j,.041,.012],8)
+        reach=(1.10-.062*j)*R(.79,1.15)
+        lift=(.75-.025*j)*R(.72,1.19)
+        size=math.hypot(reach,lift)*growth.uniform(.91,1.03)
+        pitch=math.radians(lower+(65-lower)*j/9+growth.uniform(-8,8))
+        sailing=1+lean*f.x
+        end=base+size*(f*math.cos(pitch)*sailing+up*math.sin(pitch))+breeze*growth.uniform(.21,.83)
+        # Downward bow on the older limbs. The exposed shoot turns back
+        # toward the sun instead of following the same zigzag at every node.
+        sweep=radial(a+math.pi*.5)*growth.uniform(-.19,.19)
+        drop=math.cos(pitch)*size*growth.uniform(.054,.158)
+        knee=base.lerp(end,growth.uniform(.28,.47))+sweep*.68-up*drop
+        wrist=base.lerp(end,growth.uniform(.66,.79))+sweep-up*(drop*.52)+breeze*.16
+        root=(.098-.0063*j)*growth.uniform(.84,1.11)
+        bark.branch([base,knee,wrist,end],[root,root*.69,root*.393,.009],8)
         for s in range(5):
             angle=a+(-1 if s%2 else 1)*R(.58,1.64)
             p=knee.lerp(wrist,s*.5) if s<3 else wrist.lerp(end,.5*(s-2))

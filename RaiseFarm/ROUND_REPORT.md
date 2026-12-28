@@ -471,3 +471,24 @@
 **유지**  [전](Builds/RoundWork/P14ref/hoeSpray1.png) · [후](Builds/RoundWork/P14b/hoeSpray1.png)  [처음](Evidence/round/polish/P14/before.csv)에는 막대를 세 번 찌르고 0.37초 뒤, 괭이를 찍고 0.63초 뒤에 흙이 튀었다. [지금](Evidence/round/polish/P14/clay.csv)은 [막대를 넣을 때마다](Builds/RoundWork/P14b/stickSpray2.png) 끝에서 2.66cm 안에 5개씩, 괭이는 날 한쪽 모서리에서 25.41cm 안에 10개가 바로 들린다. 0.1초 뒤 모두 남아 최고 높이 12.37~13.74cm와 17.37cm다. 뒤로 긁을 때 4개가 더 들린다. 전체 최고 높이는 막대 14.57cm, 괭이 20.37cm로 줄었다. [마치는 순간](Builds/RoundWork/P14b/hoeDone.png)에는 새 흙이 솟지 않는다. 흙이 가라앉은 뒤 이랑에 구덩이가 남지는 않는다.
 
 [전체 104개 검사](Evidence/test_results/P14b.json) 중 104개 통과, [콘솔](Evidence/test_results/P14b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P14/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P14/frames.csv) 56.47FPS, 가장 느린 1초 71.68FPS. 동시에 쓴 흙 조각은 최대 14개다. [밭 깊이](Evidence/round/polish/P14/soil.csv)와 239시점에 걸친 작물의 변화, 전투와 농사 시각, 소리 9종은 그대로다.
+
+### 15번째 바퀴 · 숲과 빛 2/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P15ref/bank.png) | 개울에서는 양손이 붙어 그릇처럼 보이지만 빠른 물결이 지나갈 때에도 손끝과 손등의 빛은 고정돼 있다. |
+| [무기 타격](Builds/RoundWork/P15ref/pikeCheck.png) | 창을 빼기 직전 약탈자 칼이 화면 오른편 손가락 바로 위에 떠 있다. 소매와 창이 닿은 쪽은 읽을 수 있다. |
+| [적의 모습과 움직임](Builds/RoundWork/P15ref/raider8.png) | 약탈자가 등을 보이며 달리다 칼을 들 때, 장화가 길에 남는 동안 두건은 몸과 함께 돈다. 목표를 먼저 보는 눈의 움직임은 작다. |
+| [밤의 시인성](Builds/RoundWork/P15ref/wolf24.png) | 늑대가 길을 직선으로 가로지르면 다리 아래 어둠이 따라온다. 멀리 선 늑대의 얼굴과 푸른 벼랑 바위가 비슷한 빛이다. |
+| [숲과 빛](Builds/RoundWork/P15ref/yardSun.png) | 낮과 밤에 마당을 보면 왼쪽과 오른쪽 가지가 같은 높이에서 비슷하게 꺾여 있다. 그 사이로 바다가 보이는 높이도 비슷해 뒷줄까지 한 덩어리로 이어진다. |
+| [농사 동작](Builds/RoundWork/P15ref/hoeSpray1.png) | 괭이에 흙이 따라붙어 올라오지만 다음 이랑과 경계를 짓는 나무틀은 여전히 반듯한 정사각형이고 자국은 안 남는다. |
+| [소리](Builds/RoundWork/P15ref/signals.csv) | 접근 경고는 덜컥거리는 소리 두 번 사이의 울림이 크다. 창을 맞힌 소리에는 높은 쇳소리가 끝나면서 낮은 소리만 짧게 남는다. |
+| [화면 글자](Builds/RoundWork/P15ref/mass62.png) | 무리가 등불에 겹쳐 다가오면 몸 사이에 이름이 붙는다. 그 위에서 다음 무리 예고와 우두머리 이름이 같은 크기라 우선순위가 잘 안 드러난다. |
+
+**선택과 합격 기준**  잎 사이로 똑같이 갈라지는 굵은 가지를 고른다. [나무 6그루의 54개 가지](Builds/RoundWork/P15ref/wood.csv)를 잰다. 나무별로 갈라지는 높이 간격의 표준편차를 평균으로 나눈 비율이 0.53~1.15%다. 이 비율은 각각 25~60% 안에, 가장 짧은 간격은 8cm 이상으로 맞춘다. 여섯 나무 첫 가지 높이의 범위는 23cm에서 55cm 이상으로, 가지가 수평에서 올라가는 각도의 표준편차는 6.27도에서 11도 이상으로 넓힌다. [밭과 개울 세 자리](Builds/RoundWork/P15ref/leaves.csv)에서 잎이 가리는 면적 합계는 낮과 밤 각각 이전의 80~115%여야 한다. 줄기 전체와 벌목 위치, 잎 수와 삼각형 수를 유지하고 13,500장 잎의 밑점이 새 잔가지 중심에서 1mm 안에 있어야 한다.
+
+- [첫 성능 측정](Evidence/round/polish/P15/first-run.csv)은 71.95 / 25.05FPS로 미달이다. [42.95초와 43.17초](Evidence/round/polish/P15/first-frames.csv)에 37.70밀리초와 39.92밀리초가 걸렸다. [프로세스 메모리](Evidence/round/polish/P15/first-host.csv)는 해당 구간 전후 약 627MiB로 비슷했다. 원인을 확정하기 어려워 외부 프로세스 측정만 끄고 같은 실행 파일을 단독으로 다시 잰다.
+
+**유지**  [전](Builds/RoundWork/P15ref/yardSun.png) · [후](Builds/RoundWork/P15/yardSun.png)  [이전](Evidence/round/polish/P15/before.csv)과 [수정 후](Evidence/round/polish/P15/wood.csv)를 비교했다. 마당 오른쪽 나무는 가지가 개울로 낮게 뻗고 왼쪽 두 그루는 갈라지는 높이가 다르다. 첫 가지 높이의 범위는 22.9→61.2cm다. 한 나무에서 가지 사이의 간격이 달라지는 비율은 38.95~39.77%, 가장 짧은 간격은 9.15cm다. 위로 기우는 각도의 표준편차는 6.27→15.07도다. [개울](Builds/RoundWork/P15/creekSun.png)과 [밤](Builds/RoundWork/P15/yardDusk.png)을 포함한 [잎의 면적](Evidence/round/polish/P15/leaves.csv)은 각각 낮과 밤 합계가 [전](Evidence/round/polish/P15/old-leaves.csv)의 100.4%, 100.1%였다. 가지 중심을 단면 네 점의 평균으로 잡았을 때 잎자루가 벗어난 거리는 최대 0.57mm였다. [밑동과 벌목 위치, 삼각형 78,246개](Evidence/round/polish/P15/grove.csv)는 그대로다. 뿌리의 뾰족한 끝과 비슷한 줄기 굵기는 남아 있다.
+
+[전체 104개 검사](Evidence/test_results/P15.json) 중 104개 통과, [콘솔](Evidence/test_results/P15-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P15/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P15/frames.csv) 58.40FPS, 가장 느린 1초 71.74FPS. 두 촬영에서 무기와 농사 시각은 같았다. 손 흔들림을 포함한 자루 좌표 차이는 축별 최대 7mm이고 맞혔을 때 창 3.78cm, 도끼 약 7mm였다. 외부 측정만 끈 재검사 값이다. 앞선 지연은 재현되지 않았다.

@@ -1,0 +1,2 @@
+width,height,quality,renderScale,gpu,api,guid,warmup,seconds,frames,rendered,validFrames,minAlive,minInView,errors,averageFPS,minimumFPS,worstSecondFPS,over33ms,interval,passes,cameraRenders,targetWidth,targetHeight,frameLimit
+1920,1080,Mobile,1.00,AMD Radeon 760M Graphics,Direct3D11,081c443f5a8c4ad9ab1ea50f289d64c5,12,60.013090,4318,4318,4318,12,11,0,71.951,25.047,68.754,2,1,23,4318,1920,1080,72
