@@ -65,13 +65,13 @@ namespace RaiseFarm.Forest
 
 #if UNITY_EDITOR
         // The ten samples are the middle and end of each finger, in world space.
-        internal float ContactGap(Transform shaft,float radius)
+        internal float ContactGap(Transform shaft,float radius,float center=0)
         {
             float nearest=float.PositiveInfinity;
             for(int n=0;n<10;n++){
                 var f=fingers[n];
                 var offset=shaft.InverseTransformPoint(new Vector3(f.x,f.y,f.z));
-                if(Abs(offset.y)<.09f)nearest=Min(nearest,new Vector2(offset.x,offset.z).magnitude-f.w-radius);
+                if(Abs(offset.y-center)<.09f)nearest=Min(nearest,new Vector2(offset.x,offset.z).magnitude-f.w-radius);
             }
             return nearest;
         }

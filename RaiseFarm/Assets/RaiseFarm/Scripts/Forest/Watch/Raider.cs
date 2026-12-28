@@ -56,6 +56,50 @@ namespace RaiseFarm.Forest
             gameObject.SetActive(true);
         }
 
+        // The visible clothing moves with the arm joints, separately from the root.
+        // These small volumes only stop the displayed blade. They never select hits.
+        internal float CoatSurface(Vector3 origin,Vector3 axis,float length)
+        {
+            float first=length;
+            void Sleeve(Transform joint,float side){
+                var inv=joint.worldToLocalMatrix;
+                Vector3 p=inv.MultiplyPoint3x4(origin),ray=inv.MultiplyVector(axis);
+                float scale=1/ray.magnitude;
+                ray*=scale;
+                void Check(Vector3 center,float radius){
+                    var v=center-p;
+                    float d=Vector3.Dot(ray,v);
+                    float inset=radius*radius-v.sqrMagnitude+d*d;
+                    if(inset<0 || d<0)return;
+                    first=Min(first,(d-Sqrt(inset))*scale);
+                }
+                if(side==0){
+                    Check(new(0,1.31f,0),.196f);
+                    Check(new(0,1.15f,0),.193f);
+                    Check(new(0,.97f,0),.188f);
+                    Check(new(0,.81f,0),.178f);
+                    return;
+                }
+                // Shoulder lames, sleeve, leather cuff and glove in the local arm frame.
+                Check(new(side*.014f,-.04f,-.005f),.11f);
+                Check(new(side*.03f,-.119f,-.014f),.115f);
+                Check(new(side*.04f,-.195f,-.027f),.09f);
+                Check(new(side*.049f,-.258f,-.037f),.076f);
+                var elbow=new Vector3(side*.049f,-.304f,-.029f);
+                var palm=new Vector3(side*.036f,-.561f,.031f);
+                Check(elbow,.078f);
+                Check(Vector3.Lerp(elbow,palm,.17f),.086f);
+                Check(Vector3.Lerp(elbow,palm,.37f),.079f);
+                Check(Vector3.Lerp(elbow,palm,.56f),.071f);
+                Check(Vector3.Lerp(elbow,palm,.75f),.062f);
+                Check(palm,.067f);
+            }
+            Sleeve(body,0);
+            if(strikeArm)Sleeve(strikeArm,1);
+            if(guardArm)Sleeve(guardArm,-1);
+            return first;
+        }
+
         const float BlendTime=.16f;
         Transform strikeArm,guardArm;
         Vector3 lastPosition,sole;

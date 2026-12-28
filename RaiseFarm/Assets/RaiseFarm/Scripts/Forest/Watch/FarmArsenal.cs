@@ -59,7 +59,7 @@ namespace RaiseFarm.Forest
             _=>"5 낮에 묻기 · 밤에 기폭   Z 대포 3발   R 장전"
         };
         void ResetArsenal(bool keepSlot=false){
-            LeaveTower();ClearCast();ReleaseChain();guardWeight=0;
+            LeaveTower();ClearCast();ReleaseChain();guardWeight=choke=withdrawal=0;
             shieldCracks=0;shieldBroken=false;
             if(!keepSlot)State.Goods.Select(0);
             readyAt??=new float[State.Goods.Count];
@@ -183,7 +183,7 @@ namespace RaiseFarm.Forest
                 linked=true;
             if(!use || !moving && Time.time>shotAt+.1f)linked=false;
             linkWeight=linked?(moving?Ease(t,.6f,.876f):1):MoveTowards(linkWeight,0,dt*5);
-            PoseWeapon(kind,t,moving);
+            PoseWeapon(kind,t,moving,dt);
 
             if(moving){
                 if(!delivered && t>=impact){
@@ -221,7 +221,31 @@ namespace RaiseFarm.Forest
             };
             Info=Blocking?"방어 중":winding?"모아치기 "+RoundToInt(Charge*100)+"%":ToolName+"   "+action+"    3 · 4 · 5 교체";
         }
-        void PoseWeapon(ActionKind kind,float t,bool moving)
+        float choke,withdrawal;
+        void FitPike(float t,float dt)
+        {
+            float required=0;
+            bool impact=t>=WeaponMotion.Contact && t<.62f;
+            if(Live(Mark) && Mark.kind==RaiderKind.Scout){
+                float end=HandArm.shape.bounds.max.y;
+                float clearance=Lerp(.048f,-.038f,Ease(t,.33f,WeaponMotion.Contact));
+                float stop=Mark.CoatSurface(weapon.position,weapon.up,end+Max(clearance,0));
+                required=Clamp(end+clearance-stop,0,.65f);
+                // Prepare for an arm about to cross the shaft. Release this lead-in
+                // before impact, so reaching a target still depends on the surface.
+                float approach=Clamp(1.66f-Flat(Mark.transform.position-transform.position),0,.35f);
+                float aim=Vector3.Cross(weapon.up,Mark.Aim-weapon.position).magnitude;
+                required=Max(required,approach*(1-Ease(aim,.3f,.58f))*(1-Ease(t,.35f,WeaponMotion.Contact)));
+            }
+            // Carry the check through hit stop even if this blow defeated the target.
+            if(!impact || !connected)withdrawal=MoveTowards(withdrawal,0,dt*(t>0?2.04f:2.3f));
+            withdrawal=Max(withdrawal,required);
+            if(withdrawal<=0)return;
+            weapon.position-=weapon.up*withdrawal;
+            choke=Min(.355f,withdrawal*.76f);
+            SupportDistance=Min(SupportDistance,.589f-choke);
+        }
+        void PoseWeapon(ActionKind kind,float t,bool moving,float dt=0)
         {
             bool spent=kind==ActionKind.StoneSpear && SpearLanded;
             float phase=spent && !moving?1:t;
@@ -290,7 +314,10 @@ namespace RaiseFarm.Forest
             turn=J.Player.Wrist*turn;
             if(kind==ActionKind.StoneSpear)p+=turn*Vector3.up*SpearGrip;
             weapon.SetLocalPositionAndRotation(p+J.Player.Sway*.72f,turn);
-            if(!spent)ClearTool(weapon,HandArm.shape,kind==ActionKind.StoneSpear?Vector3.down*SpearGrip:Vector3.zero);
+            choke=0;
+            if(State.Round && kind==ActionKind.BronzePike && dt>0)FitPike(t,dt);
+            else withdrawal=0;
+            if(!spent)ClearTool(weapon,HandArm.shape,Vector3.up*(kind==ActionKind.StoneSpear?-SpearGrip:choke));
             if(spent && moving)GuideRelease();
         }
         static bool Live(Raider r)=>r && r.gameObject.activeSelf && !r.Dead;

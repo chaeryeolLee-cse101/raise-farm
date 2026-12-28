@@ -215,3 +215,24 @@
 **유지**  [전](Builds/RoundWork/P01c/sideArcher.png) · [후](Builds/RoundWork/P02b/sideArcher.png)  갑옷에 가려졌던 손이 보인다. [약탈자의 돌려 맨 끈](Builds/RoundWork/P02b/sideThief.png), [궁수의 화살통](Builds/RoundWork/P02b/sideArcher.png), [방화꾼의 검댕 두건](Builds/RoundWork/P02b/sideFirebrand.png)과 부싯깃 주머니로 구분한다. 42장의 110개 표시에서 이름표 겹침과 머리 가림은 0건이다. 검사용 동작 239시점과 소리 9종은 전과 일치했다. 무릎 모양과 팔꿈치 굽힘은 여전히 단순하다.
 
 [전체 104개 검사](Evidence/test_results/P02b.json) 중 104개 통과, [콘솔](Evidence/test_results/P02b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P02/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P02/frames.csv) 56.85FPS, 가장 느린 1초 71.72FPS. 전체 검사 뒤 같은 실행 파일로 잰 값이다. [프로세스 측정](Evidence/round/polish/P02/host.csv)에서 게임의 실제 메모리 사용량은 약 620~623MiB였다. 47초 전후의 긴 지연이 재현되지 않아 앞선 한 장이 느렸던 원인은 단정하지 않았다.
+
+### 3번째 바퀴 · 무기 타격 1/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P03base/pikeLift.png) | 청동 창을 당길 때 손가락은 자루를 감싼다. 앞손이 날 가까이 올라가면서 한쪽 손등이 조준점에 가깝다. |
+| [무기 타격](Builds/RoundWork/P03base/pikeHit.png) | 약탈자와 맞부딪힌 장면에서 창날이 소매에 전부 사라졌다가 회수할 때 팔 너머로 보인다. 사냥 장면처럼 몸에 걸린 지점을 읽기가 어렵다. |
+| [적의 모습과 움직임](Builds/RoundWork/P03base/pikeCheck.png) | 발을 바꿔 디딜 때 약탈자의 상체가 옆으로 크게 돌아 팔로 가슴을 가리는 순간이 있다. |
+| [밤의 시인성](Builds/RoundWork/P03base/wolf24.png) | 정면으로 달려오는 늑대의 귀는 바위와 갈리고 뒷발은 몸통 그림자에 가려 보이지 않는다. |
+| [숲과 빛](Builds/RoundWork/P03base/orchard.png) | 과수림을 정면으로 보니 한쪽 가지가 다른 나무의 줄기를 수평으로 관통한 듯 이어진다. |
+| [농사 동작](Builds/RoundWork/P03base/pour.png) | 밭에 손을 기울일 때 물보다 밝은 원형 표시가 먼저 눈에 띄어 물이 빠져나가는 모양을 보기 어렵다. |
+| [소리](Builds/RoundWork/P03base/signals.csv) | 두 번의 접근 신호가 짧게 이어진다. 금속 타격은 고음이 남고, 찌른 곳의 옷이나 가죽이 눌리는 소리는 구분되지 않는다. |
+| [화면 글자](Builds/RoundWork/P03base/wolfLane.png) | 서쪽 길로 몸을 돌렸을 때 화면 위 세 줄은 남쪽 경보와 일반 공격 조언, 날짜가 동시에 떠서 적이 선 방향의 하늘을 덮는다. |
+
+**선택과 합격 기준**  약탈자와 근접했을 때 찌르기 전부터 창날이 팔을 뚫는다. [창날의 축으로 실물 표면을 잰 값](Builds/RoundWork/P03base/blade.csv)에서 처음 만나는 옷의 앞면을 기준으로 대기 때 29.63cm, 적의 체력이 줄어든 순간 57.65cm 더 나갔다. 첫 접촉부터의 거리에는 빈 공간도 포함된다. 창은 원래 길이를 유지한다. 앞손은 청동 날 아래 나무에 둔다. 대기 때 관통이 없어지고 타격 때 창끝이 실제 표면 안쪽 0~8cm에 멎어야 한다. 체력이 줄어드는 490번째 시점과 피해량, 돌도끼와 빗맞은 공격은 유지한다. 조사선이 표면에 닿지 않을 때 기록된 음수 −9.02는 대상 없음으로 읽는다.
+
+- [첫 수정](Builds/RoundWork/P03/pikeHit.png)으로 찌르기 전 3.23cm 여유가 생겼다. 맞힌 순간에는 3.79cm가 소매 안에 들어갔다. 다만 [기록](Builds/RoundWork/P03/blade.csv)에서 약탈자가 팔을 앞으로 내민 한 프레임 사이에 뒷손의 자리가 자루를 따라 25.11cm 미끄러졌다. 팔이 닿기 전에 가까운 거리에서 미리 고쳐 쥐도록 보완한다. 목표는 같은 찌르기 구간에서 한 프레임당 8cm 이내다.
+
+**유지**  [전](Builds/RoundWork/P03base/pikeHit.png) · [후](Builds/RoundWork/P03b/pikeHit.png)  [바꾸기 전](Evidence/round/polish/P03/before.csv)에는 약탈자의 팔 뒤로 날이 사라졌다. [바꾼 뒤](Evidence/round/polish/P03/blade.csv) 대기 때 5.37cm 틈이 생기고 타격 시에는 날 끝 3.79cm가 소매에 박혔다. 찌르는 중 뒷손의 이동은 프레임당 최대 6.18cm다. 앞손 중심은 자루 기준점에서 58.9cm를 넘지 않고 날이 시작되는 69cm 아래다. 두 손 간격은 최소 23.4cm다. 같은 490번째 시점에 적 체력이 63에서 0이 됐다. 돌도끼 동작과 거리가 먼 장면은 그대로다. 적이 없는 헛찌르기는 기존 동작을 유지한다. 실시간에는 팔과 몸통을 간단한 둥근 부피로 잡아 거리를 맞추므로 비스듬히 스치는 각도에서는 날이 살짝 뜨거나 겹칠 수 있다.
+
+[전체 104개 검사](Evidence/test_results/P03b.json) 중 104개 통과, [콘솔](Evidence/test_results/P03b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P03/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P03/frames.csv) 56.81FPS, 가장 느린 1초 71.70FPS. 전투 28장의 96개 이름표에서 겹침과 머리 가림은 없었다.

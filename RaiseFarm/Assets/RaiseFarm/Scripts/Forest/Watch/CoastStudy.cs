@@ -190,6 +190,50 @@ namespace RaiseFarm.Forest
             }
         }
 
+        // Read the front and rear surfaces along the real pike axis, using the visible meshes.
+        // The release game never traverses triangles or changes hit detection for this check.
+        void TracePike(Raider enemy,int frame,string title,StringBuilder log)
+        {
+            if(!enemy || !Armed || HandArm.kind!=ActionKind.BronzePike)return;
+            Vector3 origin=weapon.position;
+            Vector3 end=weapon.TransformPoint(Vector3.up*HandArm.shape.bounds.max.y);
+            float length=Vector3.Distance(end,origin);
+            if(length<.15f)throw new InvalidOperationException("unexpected pike length");
+            Vector3 unit=(end-origin)/length;
+            float first=10,last=-1,torso=10;
+            string part="clear";
+            foreach(var piece in enemy.body.GetComponentsInChildren<MeshFilter>()){
+                if(!piece || !piece.sharedMesh || !piece.GetComponent<MeshRenderer>().enabled)continue;
+                var mesh=piece.sharedMesh;
+                if(!mesh.isReadable)throw new InvalidOperationException("inspect "+mesh.name);
+                if(mesh==enemy.role.arm)continue;
+                var inv=piece.transform.worldToLocalMatrix;
+                Vector3 p=inv.MultiplyPoint3x4(origin),d=inv.MultiplyVector(unit);
+                var points=mesh.vertices;var ix=mesh.triangles;
+                for(int i=0;i<ix.Length;i+=3){
+                    var a=points[ix[i]];var x=points[ix[i+1]]-a;var y=points[ix[i+2]]-a;
+                    var h=Vector3.Cross(d,y);
+                    float det=Vector3.Dot(x,h);
+                    if(Mathf.Abs(det)<.00000001f)continue;
+                    var dif=p-a;
+                    float u=Vector3.Dot(dif,h)/det;
+                    if(u<0 || u>1)continue;
+                    var q=Vector3.Cross(dif,x);
+                    float v=Vector3.Dot(d,q)/det;
+                    if(v<0 || v+u>1)continue;
+                    float t=Vector3.Dot(y,q)/det;
+                    if(t<0)continue;
+                    if(first>t){first=t;part=mesh.name;}
+                    last=Mathf.Max(last,t);
+                    if(piece.transform==enemy.body || mesh.name.EndsWith("Vest"))torso=Mathf.Min(torso,t);
+                }
+            }
+            var screen=J.Player.Eye.WorldToViewportPoint(end);
+            var aim=J.Player.Eye.WorldToViewportPoint(enemy.Aim);
+            float axis=Vector3.Cross(unit,enemy.Aim-origin).magnitude;
+            log.AppendLine(FormattableString.Invariant($"{frame},{title},{strike:F4},{enemy.hp},{part},{length:F4},{first:F4},{last:F4},{length-first:F4},{length-torso:F4},{axis:F4},{screen.x:F4},{screen.y:F4},{aim.x:F4},{aim.y:F4},{HandSocket.x:F4},{HandSocket.y:F4},{HandSocket.z:F4},{choke:F4},{choke+SupportDistance:F4},{withdrawal:F4}"));
+        }
+
         // Controlled scenes for repeated art reviews. This is separate from the input-only survival runs.
         public IEnumerator InspectStudy(string folder)
         {
@@ -201,14 +245,16 @@ namespace RaiseFarm.Forest
             var before=Time.captureDeltaTime;int step=OnDemandRendering.renderFrameInterval;
             Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
             var log=new StringBuilder("frame,day,scene,row,task,progress,hp,dist,x,y,z,enemyX,enemyY,enemyZ,grip,stroke,hit,recoil,animation\n");
+            var tracing=new StringBuilder("frame,shot,phase,hp,nearest,length,enter,exit,inside,torso,axis,tipX,tipY,aimX,aimY,socketX,socketY,socketZ,backHand,frontHand,retract\n");
             int origin=Time.frameCount;
             Raider target=null;
             void Observe(string title="",int width=1920){
-                float gap=J.liveHands && Armed?J.liveHands.ContactGap(weapon,.021f):0;
+                float gap=J.liveHands && Armed?J.liveHands.ContactGap(weapon,.021f,HandArm.kind==ActionKind.BronzePike?choke:0):0;
                 Vector3 p=Armed?weapon.localPosition:J.hoe.localPosition;
                 Vector3 foe=target?target.transform.position:Vector3.zero;
                 int hp=target?target.hp:0;float dist=target?Flat(foe-transform.position):0;
                 log.AppendLine(FormattableString.Invariant($"{Time.frameCount-origin},{s.Day},{title},{J.Row},{J.Task},{J.Progress:F4},{hp},{dist:F4},{p.x:F4},{p.y:F4},{p.z:F4},{foe.x:F4},{foe.y:F4},{foe.z:F4},{gap:F4},{CurrentStroke},{strike:F4},{Kick:F3},{(target?target.wind:0):F3}"));
+                TracePike(target,Time.frameCount-origin,title,tracing);
                 if(title.Length!=0){
                     lens.Queue(this,folder+"/"+title,width);
                     File.WriteAllText(folder+"/study.csv",log.ToString());
@@ -341,6 +387,7 @@ namespace RaiseFarm.Forest
                 pilot.TestKey=Key.None;pilot.StudyHold(false);pilot.Disconnect();
                 OnDemandRendering.renderFrameInterval=step;Time.captureDeltaTime=before;
                 File.WriteAllText(folder+"/study.csv",log.ToString());
+                File.WriteAllText(folder+"/blade.csv",tracing.ToString());
             }
         }
     }

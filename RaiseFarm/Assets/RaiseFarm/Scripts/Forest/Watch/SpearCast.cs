@@ -20,7 +20,8 @@ namespace RaiseFarm.Forest
         Vector3 impactTip,groundTip,impactAxis;
         RaycastHit surface;
         bool InFlight=>elapsed<travel || dropTime<dropDuration;
-        internal Vector3 HandSocket=>HandArm.kind==ActionKind.StoneSpear?weapon.TransformPoint(0,-SpearGrip,0):weapon.position;
+        internal Vector3 HandSocket=>HandArm.kind==ActionKind.StoneSpear?weapon.TransformPoint(0,-SpearGrip,0):
+            HandArm.kind==ActionKind.BronzePike?weapon.TransformPoint(0,choke,0):weapon.position;
         internal float RelaxHand {get;private set;}
         internal bool FrontGrip=>HandArm.kind is ActionKind.StoneSpear or ActionKind.BronzePike or ActionKind.Lance;
         internal float LoosenSupport {get;private set;}
