@@ -113,6 +113,87 @@ namespace RaiseFarm.Forest
             log.AppendLine($"labels={marks.Count} living={alive} overlap={pairs} face={blocked} edge={off}");
         }
 
+        // Same instant, three views. First draw the real frame. A false colour
+        // identifies visible body pixels, then the uncovered ground is measured.
+        // The comparison cannot include pixels hidden by plants, hands or the HUD.
+        static void NightContrast(FarmWatch w,string path,Texture2D photo,System.Action draw)
+        {
+            string name=Path.GetFileName(path);
+            if(!w.State.Dark || !(name.StartsWith("front") || name.StartsWith("side") ||
+                name is "wolf1" or "wolf8" or "wolf16" or "wolf24" or "raider1" or "raider8" or "raider16" or "raider24"))return;
+            var parts=new System.Collections.Generic.List<(MeshRenderer part,MaterialPropertyBlock old)>();
+            var dye=Shader.PropertyToID("_RaidDye");
+            var screen=photo.GetPixels32();
+            try{
+                foreach(var foe in w.Enemies){
+                    if(!foe || foe.Dead || !foe.gameObject.activeInHierarchy)continue;
+                    foreach(var r in foe.GetComponentsInChildren<MeshRenderer>()){
+                        if(!r.enabled || r.forceRenderingOff || !r.sharedMaterial || !r.sharedMaterial.HasProperty(dye))continue;
+                        var saved=new MaterialPropertyBlock();r.GetPropertyBlock(saved);
+                        parts.Add((r,saved));
+                        var guide=new MaterialPropertyBlock();
+                        guide.SetVector(dye,new Vector4(40,0,40,1));
+                        r.SetPropertyBlock(guide);
+                    }
+                }
+                draw();
+                var colour=photo.GetPixels32();
+                foreach(var item in parts)item.part.forceRenderingOff=true;
+                draw();
+                var bare=photo.GetPixels32();
+                int width=photo.width,height=photo.height;
+                var body=new bool[screen.Length];
+                int low=height,high=0;
+                for(int i=0;i<body.Length;i++){
+                    Color32 c=colour[i],b=bare[i];
+                    if(c.r+c.b-c.g*2<80 || c.r+c.b-b.r-b.b<40)continue;
+                    body[i]=true;
+                    int y=i/width;
+                    if(y<low)low=y;
+                    if(y>high)high=y;
+                }
+                void Compare(Color32[] frame,string table){
+                    int Y(Color32 p)=>(54*p.r+183*p.g+19*p.b+128)>>8;
+                    int n=0,edge=0,weak=0,limb=0,pale=0,bright=0;
+                    double ground=0,subject=0,contrast=0,outline=0,feet=0;
+                    for(int i=width+1;i<body.Length-width-1;i++){
+                        if(!body[i])continue;
+                        int a=Y(frame[i]),b=Y(bare[i]);
+                        int gap=Math.Abs(a-b);
+                        n++;subject+=a;ground+=b;contrast+=gap;
+                        if(gap<12)weak++;
+                        if(a>190)bright++;
+                        if(!body[i-1] || !body[i+1] || !body[i-width] || !body[i+width]){
+                            edge++;outline+=gap;
+                        }
+                        if(i/width<low+(high-low)*.35f){
+                            limb++;feet+=gap;
+                            if(gap<12)pale++;
+                        }
+                    }
+                    if(n<120 || edge<12 || limb<12)throw new InvalidOperationException("Incomplete mask "+name+"/"+n);
+                    string file=Path.Combine(Path.GetDirectoryName(path),table);
+                    if(!File.Exists(file))File.WriteAllText(file,"shot,pixels,ground,luma,contrast,below12,over190,edge,margin,lower,lowerGap,lowerWeak\n");
+                    File.AppendAllText(file,FormattableString.Invariant($"{name},{n},{ground/n:F3},{subject/n:F3},{contrast/n:F3},{weak},{bright},{edge},{outline/edge:F3},{limb},{feet/limb:F3},{pale}\n"));
+                }
+                Compare(screen,"contrast.csv");
+                // Optional unmodified PNG from the same camera pose. Reuse exactly
+                // the same coverage and background for both measurements.
+                string folder=Path.GetDirectoryName(path);
+                string before=Path.Combine(folder,"Compare",name+".png");
+                if(File.Exists(before)){
+                    if(!photo.LoadImage(File.ReadAllBytes(before)) || photo.width!=width || photo.height!=height)
+                        throw new InvalidOperationException("Mismatched baseline "+before);
+                    Compare(photo.GetPixels32(),"compare.csv");
+                }
+            }finally{
+                foreach(var item in parts){
+                    item.part.SetPropertyBlock(item.old.isEmpty?null:item.old);
+                    item.part.forceRenderingOff=false;
+                }
+            }
+        }
+
         public static string Snap(FarmWatch watch,string path,int width=1920)
         {
             var cam=watch.J.Player.Eye;
@@ -148,13 +229,17 @@ namespace RaiseFarm.Forest
                 }
                 if(icon)report.AppendLine("Icon "+icon.canvasRenderer.cull+" verts="+icon.canvasRenderer.GetMesh()?.vertexCount);
                 var request=new RenderPipeline.StandardRequest{destination=rt};
-                if(RenderPipeline.SupportsRenderRequest(cam,request))RenderPipeline.SubmitRenderRequest(cam,request);
-                else cam.Render();
-                RenderTexture.active=rt;
-                pic.ReadPixels(new Rect(0,0,width,height),0,0,false);pic.Apply(false);
+                void Draw(){
+                    if(RenderPipeline.SupportsRenderRequest(cam,request))RenderPipeline.SubmitRenderRequest(cam,request);
+                    else cam.Render();
+                    RenderTexture.active=rt;
+                    pic.ReadPixels(new Rect(0,0,width,height),0,0,false);pic.Apply(false);
+                }
+                Draw();
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllBytes(path+".png",pic.EncodeToPNG());
                 File.WriteAllText(path+".txt",report.ToString());
+                NightContrast(watch,path,pic,Draw);
                 return report.ToString();
             }finally{
                 ui.renderMode=oldMode;ui.worldCamera=oldCamera;ui.planeDistance=oldPlane;

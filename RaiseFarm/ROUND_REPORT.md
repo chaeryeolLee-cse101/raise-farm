@@ -257,3 +257,22 @@
 **유지**  [전](Builds/RoundWork/P04ref/mallet5.png) · [후](Builds/RoundWork/P04/mallet5.png)  [수정 전](Evidence/round/polish/P04/before.csv)과 [수정 뒤](Evidence/round/polish/P04/hammer.csv) 12자세에서 나무에 들어간 피부 점이 136→0개, 끈 반지름 안쪽은 260→36개가 됐다. 접촉 띠에 68개가 닿고, [엄지 끝](Evidence/round/polish/P04/hammer-grip.csv)은 축에서 45.1mm 떨어져 보인다. 돌머리를 약 0.06초 더 누르고 들어 올린다. [첫날 조 수확과 제작, 첫 처치](Evidence/round/polish/P04/play.txt)는 [이전 입력 기록](Evidence/round/polish/P04/before.txt)과 같았다. 세 번째에만 조 30알을 쓰고 73프레임 뒤 완성한다. 손가락 살이 끈을 살짝 덮는 부분은 남아 있다.
 
 [전체 104개 검사](Evidence/test_results/P04.json) 중 104개 통과, [콘솔](Evidence/test_results/P04-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P04/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P04/frames.csv) 57.30FPS, 가장 느린 1초 71.68FPS. 전후 66장씩 찍었다. 다른 무기의 타격과 농사 239시점, 소리 9개 값도 같다.
+
+### 5번째 바퀴 · 밤의 시인성 1/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P05ref/bank.png) | 개울 앞에서 손을 펼치면 오른손과 왼손의 검지가 같은 각도로 들린다. 두 손에 물을 받을 때 손가락 사이 틈이 보인다. |
+| [무기 타격](Builds/RoundWork/P05ref/axeHit.png) | 늑대가 쓰러지기 전 돌도끼의 날이 목보다 등 가운데로 가고 얼굴은 도끼 아래까지 지나간다. |
+| [적의 모습과 움직임](Builds/RoundWork/P05ref/raider24.png) | 서쪽 길을 달려오는 약탈자의 팔꿈치가 옷에 가려져 걷는 중 어느 쪽 팔이 앞으로 나오는지 손 위치로만 읽힌다. |
+| [밤의 시인성](Builds/RoundWork/P05ref/wolf24.png) | 늑대가 정면으로 달려올 때 눈은 밝지만 앞다리와 몸의 중간 밝기가 흙길과 가깝다. 멀리서 발 디딜 곳이 몸통에 묻힌다. |
+| [숲과 빛](Builds/RoundWork/P05ref/orchard.png) | 밭 옆 세 나무 중 앞 두 그루의 줄기와 잎사귀가 이어진다. 잎 그늘은 보이나 굵은 가지 사이의 빈 하늘이 좁다. |
+| [농사 동작](Builds/RoundWork/P05ref/stick4.png) | 괭이를 쓰기 전 막대를 꽂는 장면에서 손이 밭 뒤쪽으로 뻗는다. 손잡이만 보이는 순간에는 찌른 곳과 흙의 움직임이 구분되지 않는다. |
+| [소리](Builds/RoundWork/P05ref/signals.csv) | 밤이 되는 소리와 적이 접근하는 신호가 첫 무리에서 이어진다. 방향을 알리는 두 번의 높은 소리가 바닷가 주변 소리보다 도드라진다. |
+| [화면 글자](Builds/RoundWork/P05ref/rear.png) | 등을 돌린 화면에서 왼쪽 가장자리에 이름 9개가 한 줄로 쌓인다. 겹치지 않아도 같은 방향에 몇 명이 있는지 세어야 한다. |
+
+**선택과 합격 기준**  정면에서 달려오는 늑대의 다리와 얼굴이 흐려지는 점을 고른다. 같은 순간에 적이 있는 화면과 잠시 감춘 화면을 그리고 임시 색으로 보이는 몸의 위치만 찾는다. 화면에 표시된 빨강·초록·파랑을 약 21·72·7%로 합쳐 0~255 밝기로 보고 적과 바탕의 차이를 잰다. [비교 전](Builds/RoundWork/P05ref/contrast.csv) 서쪽 길의 달리는 늑대 4장에서 평균 차이 15.47을 21 이상, 차이 12 미만인 면적 40.06%를 30% 아래로 줄인다. 정면에서 가장 흐린 한 장도 55.4%에서 38% 아래가 목표다. 약탈자 이동 4장과 짐승 정면·옆면 8장, 사람 정면·옆면 6장은 각 묶음의 평균 차이를 유지하거나 높인다. 전체에서 밝기 190을 넘는 면적은 1% 미만으로 두고 추가 광원과 가려진 적의 투시는 쓰지 않는다.
+
+**유지**  [전](Builds/RoundWork/P05ref/wolf24.png) · [후](Builds/RoundWork/P05b/wolf24.png)  등·귀에는 달빛을 넓게 받고 배는 어둡게 했다. [처음 측정](Builds/RoundWork/P05/contrast.csv)에서는 측정용 색도 빛에 반응해 면적이 약 2% 달랐다. 22장에 걸쳐 1,246,434개 화소를 같은 자리에서 [수정 전](Evidence/round/polish/P05/before.csv)과 [수정 뒤](Evidence/round/polish/P05/contrast.csv)로 다시 비교했다. 서쪽 길 늑대 평균 차이는 15.44→31.09, 차이 12 미만은 40.19→14.55%다. 정면 한 장은 55.68→17.12%다. 이동 중 약탈자는 18.06→24.75, 짐승 정면·옆면은 21.05→33.56, 사람은 21.42→30.23이다. 190을 넘는 밝기는 0.26%였다. [다리 사이가 보이지만](Builds/RoundWork/P05b/wolf8.png) 그늘 쪽 털 무늬가 약해졌다.
+
+[전체 104개 검사](Evidence/test_results/P05b.json) 중 104개 통과, [콘솔](Evidence/test_results/P05b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P05/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P05/frames.csv) 58.03FPS, 가장 느린 1초 71.70FPS. 42장의 이름표 110개가 겹치지 않았다. 시간과 체력 변화, 소리 검사도 전과 같았다.

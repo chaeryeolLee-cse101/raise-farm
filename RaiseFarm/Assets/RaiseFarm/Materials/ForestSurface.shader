@@ -402,11 +402,16 @@ Shader "RaiseFarm/Woodland"
             {
                 // Moonlight on an exposed shoulder or crest. This only shades the
                 // visible surface, so the silhouette cannot show through cover.
+                // Keep unlit fur and cloth darker than the neighbouring path.
+                // Faces turned to the sky catch a broader, cooler glancing light.
                 half rim=1-saturate(abs(dot(n,normalize(view))));
                 half sky=saturate(.35+.65*n.y);
-                half contour=rim*rim*(.45+.55*sky);
+                half contour=smoothstep(.245,.90,rim)*(.34+.66*sky);
                 half reach=1-smoothstep(6,lerp(22,11,_HearthHour.z),dist);
-                lit+=_HearthHour.x*reach*(half3(.093,.155,.218)*contour+half3(.017,.031,.047)*sky);
+                half moon=_HearthHour.x*reach;
+                half recess=1-smoothstep(.09,.32,max(lit.r,max(lit.g,lit.b)));
+                lit*=1-moon*recess*(.64-.32*sky*sky);
+                lit+=moon*(half3(.113,.176,.224)*contour+half3(.014,.027,.045)*sky*sky);
             }
             return half4(lit,1);
             #endif
