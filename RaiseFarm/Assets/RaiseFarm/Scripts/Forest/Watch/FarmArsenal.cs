@@ -221,6 +221,40 @@ namespace RaiseFarm.Forest
             };
             Info=Blocking?"방어 중":winding?"모아치기 "+RoundToInt(Charge*100)+"%":ToolName+"   "+action+"    3 · 4 · 5 교체";
         }
+        Vector3 axeTravel;
+        Quaternion axeRoll=Quaternion.identity;
+        void CheckEdge(float t)
+        {
+            // Approaching quadrupeds expose the ridge of the muzzle. Bring the
+            // wrist forward and turn the haft towards it, without changing the hit.
+            var basis=weapon.parent;
+            var bladePoint=new Vector3(0,.298f,.168f);
+            if(!delivered){
+                axeTravel=Vector3.zero;axeRoll=Quaternion.identity;
+                if(t<=.24f || !Sighted || !Mark.Beast || Mark.role?.line==RaidRole.Bear)return;
+                Vector3 target=Mark.head.TransformPoint(0,.018f,.219f);
+                Vector3 facing=Eye.position-Mark.transform.position;facing.y=0;
+                float front=Ease(Vector3.Dot(Mark.transform.forward,facing.normalized),.48f,.86f);
+                float reach=Vector3.Distance(Eye.position,target);
+                float distance=front*(1-Ease(reach,1.15f,1.43f))*Ease(reach,.57f,.79f);
+                if(distance<=0)return;
+                // Accelerate into the actual contact step at any refresh rate.
+                float step=Max(.0001f,t-strike);
+                float arrival=t+Ceil(Max(0,WeaponMotion.Contact-t)/step)*step;
+                float drive=Pow(InverseLerp(.24f,arrival,t),2.25f);
+                var to=basis.InverseTransformPoint(target)-weapon.localPosition;
+                var rotation=weapon.localRotation;
+                var turn=Quaternion.FromToRotation(rotation*bladePoint,to)*rotation;
+                var fitted=Quaternion.RotateTowards(rotation,turn,22);
+                var hand=Vector3.ClampMagnitude(basis.InverseTransformPoint(target)-fitted*bladePoint,.806f);
+                axeTravel=Vector3.ClampMagnitude(hand-weapon.localPosition,.255f)*(drive*distance);
+                axeRoll=Quaternion.Slerp(Quaternion.identity,fitted*Quaternion.Inverse(rotation),drive*distance);
+            }else if(!connected)return;
+            float hold=1-Ease(t,.48f,.735f);
+            weapon.localPosition=Vector3.ClampMagnitude(weapon.localPosition+axeTravel*hold,.807f);
+            weapon.localRotation=Quaternion.Slerp(Quaternion.identity,axeRoll,hold)*weapon.localRotation;
+        }
+
         float choke,withdrawal;
         void FitPike(float t,float dt)
         {
@@ -315,6 +349,7 @@ namespace RaiseFarm.Forest
             if(kind==ActionKind.StoneSpear)p+=turn*Vector3.up*SpearGrip;
             weapon.SetLocalPositionAndRotation(p+J.Player.Sway*.72f,turn);
             choke=0;
+            if(State.Round && moving && kind==ActionKind.Axe)CheckEdge(t);
             if(State.Round && kind==ActionKind.BronzePike && dt>0)FitPike(t,dt);
             else withdrawal=0;
             if(!spent)ClearTool(weapon,HandArm.shape,Vector3.up*(kind==ActionKind.StoneSpear?-SpearGrip:choke));
