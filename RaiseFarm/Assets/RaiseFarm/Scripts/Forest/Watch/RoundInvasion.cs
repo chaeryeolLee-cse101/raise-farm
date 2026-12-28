@@ -35,10 +35,27 @@ namespace RaiseFarm.Forest
                 MaxVisitors=Max(MaxVisitors,LiveVisitors);
             }
         }
+        // Keep the Scout's body, weapon socket and motion. These three roles have no
+        // shield in combat, so they wear a fitted sleeve on the off hand.
+        void FitWear(Raider r)
+        {
+            if(r.kind!=RaiderKind.Scout)return;
+            var role=r.role.line;
+            if(role is not (RaidRole.Thief or RaidRole.Archer or RaidRole.Firebrand))return;
+            var kit=data.rounds;
+            if(!kit.knifeSleeve || !kit.watchSleeve)return;
+            r.body.Find("Strike").GetComponent<MeshFilter>().sharedMesh=kit.knifeSleeve;
+            r.body.Find("Guard").GetComponent<MeshFilter>().sharedMesh=kit.watchSleeve;
+            var hood=role==RaidRole.Archer?kit.reedHood:role==RaidRole.Firebrand?kit.coalHood:kit.bayHood;
+            var layer=role==RaidRole.Archer?kit.reedVest:role==RaidRole.Firebrand?kit.coalVest:kit.bayVest;
+            r.head.GetComponent<MeshFilter>().sharedMesh=hood;
+            Detail(r.body,layer,layer.name,Vector3.zero);
+        }
         void MarkVisitor(Raider e,WaveMember arrival)
         {
             e.leader=arrival.boss;e.stepOrigin=e.transform.position;e.basePace=e.pace;
             var role=e.role.line;
+            FitWear(e);
             if(e.leader){
                 e.transform.localScale*=data.rounds.bossSize;
                 Leader=e;

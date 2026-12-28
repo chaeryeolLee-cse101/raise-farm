@@ -105,6 +105,62 @@ namespace RaiseFarm.Forest
             }
         }
 
+        // A short inspection of each existing rig in the same stretch of road.
+        // Stop its approach for one pose, like a stagger, to see both front and side.
+        public IEnumerator InspectClothes(string folder)
+        {
+            if(!AtTitle || HasContinue || string.IsNullOrEmpty(FarmArchive.Session))throw new InvalidOperationException("Use an empty test slot");
+            Directory.CreateDirectory(folder);
+            var bot=gameObject.AddComponent<FarmPilot>();bot.Connect("Idle",516);bot.ScenarioSeed=516;
+            var lens=gameObject.AddComponent<RoundCamera>();
+            var s=State;
+            float before=Time.captureDeltaTime;int step=OnDemandRendering.renderFrameInterval;
+            Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
+            var log=new StringBuilder("role,body,head,arm,guard,guardDepth,handSocket,weapon,power,hp,triangles,materials\n");
+            try{
+                NewFarm();Lesson=5;
+                for(int i=0;i<5;i++)yield return null;
+                var setup=CaptureFarm();
+                foreach(int id in new int[]{4,5,7,0,3,1,2}){
+                    if(s.Dark)EndRaid();
+                    int age=id/4;
+                    setup.age=setup.seed=age;setup.day=age*9+9;setup.survived=setup.day-1;
+                    setup.seconds=data.daySeconds;setup.lesson=5;setup.farmSeed=516;
+                    s.Restore(setup);Lesson=5;MessageUntil=0;SetEra();EquipWeapon(0);
+                    J.Player.Body.enabled=false;transform.position=new Vector3(-5.4f,.035f,-2.97f);J.Player.Body.enabled=true;
+                    s.Tick(data.daySeconds);InputAndTime(.01f,FarmPilot.Keys,false);dusk=1;Lighting(0);
+                    var role=s.Craft.attackers[id%4];
+                    var unit=SpawnVisitor(0,new WaveMember(role,3,0,0,role.life,false,false));
+                    unit.stagger=1;spawnCursor=Spawned;
+                    unit.transform.position=new Vector3(-7.85f,0,-2.97f);
+                    unit.transform.rotation=Quaternion.LookRotation(Vector3.right);
+                    unit.cell=paths.FreeCell(unit.transform.position);unit.stepOrigin=unit.transform.position;
+                    J.Player.Face(unit.Aim-Eye.position);
+                    for(int i=0;i<12;i++)yield return null;
+                    Mesh MeshOf(Transform t)=>t?t.GetComponent<MeshFilter>()?.sharedMesh:null;
+                    var arm=unit.body.Find("Strike");var guard=unit.body.Find("Guard");
+                    var held=arm && arm.childCount>0?arm.GetChild(arm.childCount-1):null;
+                    float span=guard?MeshOf(guard).bounds.size.z:0,offset=held?Vector3.Distance(held.localPosition,new Vector3(.036f,-.561f,.031f)):0;
+                    int tris=0;var mats=new System.Collections.Generic.HashSet<Material>();
+                    foreach(var m in unit.GetComponentsInChildren<MeshFilter>()){
+                        if(!m.sharedMesh)continue;
+                        tris+=(int)m.sharedMesh.GetIndexCount(0)/3;
+                        if(m.TryGetComponent(out MeshRenderer draw))mats.Add(draw.sharedMaterial);
+                    }
+                    var type=role.line.ToString();
+                    log.AppendLine(FormattableString.Invariant($"{type},{MeshOf(unit.body).name},{MeshOf(unit.head).name},{MeshOf(arm)?.name},{MeshOf(guard)?.name},{span:F4},{offset:F4},{MeshOf(held)?.name},{role.damage},{unit.hp},{tris},{mats.Count}"));
+                    lens.Queue(this,folder+"/front"+type);yield return null;
+                    unit.transform.rotation=Quaternion.Euler(0,18,0);
+                    for(int i=0;i<4;i++)yield return null;
+                    lens.Queue(this,folder+"/side"+type);yield return null;
+                }
+                RequireRound(lens.Error==null,lens.Error);
+            }finally{
+                bot.Disconnect();OnDemandRendering.renderFrameInterval=step;Time.captureDeltaTime=before;
+                File.WriteAllText(folder+"/rig.csv",log.ToString());
+            }
+        }
+
         public IEnumerator InspectSpacing(string folder)
         {
             if(!AtTitle || HasContinue || string.IsNullOrEmpty(FarmArchive.Session))throw new InvalidOperationException("Use an empty test slot");

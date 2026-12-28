@@ -282,7 +282,7 @@ namespace RaiseFarm.Forest
         Rect FindLabel(int n,int count,float x,float y,float width,float sx,float sy)
         {
             // Try the nearest spot above the head first, then the flanks for a close enemy.
-            const float height=32,step=40;
+            const float height=32,step=46;
             float left=width*.5f+16,right=sx-left,bottom=.19f*sy,top=sy-244;
             y=Clamp(y,bottom,top);
             x=Clamp(x,left,right);
@@ -290,7 +290,7 @@ namespace RaiseFarm.Forest
             bool Free(float atX,float atY){
                 if(atY<bottom || atY>top)return false;
                 box=new Rect(Clamp(atX,left,right)-width*.5f,atY-height*.5f,width,height);
-                Rect space=new Rect(box.x-4,box.y-3,width+8,height+6);
+                Rect space=new Rect(box.x-6,box.y-9,width+12,height+18);
                 for(int j=0;j<count;j++)if(space.Overlaps(faces[j]))return false;
                 for(int j=0;j<n;j++)if(space.Overlaps(plates[j]))return false;
                 if(space.Overlaps(new Rect(sx*.5f-21,sy*.5f-21,42,42)))return false;

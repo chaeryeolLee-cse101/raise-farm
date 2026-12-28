@@ -4,6 +4,9 @@ def build(api,section):
     if section.startswith('invention'):
         import runpy
         runpy.run_path(str(Path(__file__).with_name('inventions.py')))['build'](api,int(section[-1]))
+    elif section=='coastwear':
+        import runpy
+        runpy.run_path(str(Path(__file__).with_name('RaidWear.py')))['build'](api)
     elif section=='defences':
         defences()
     else:

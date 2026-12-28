@@ -192,3 +192,26 @@
 **유지**  [전](Builds/RoundWork/P00/mass28.png) · [후](Builds/RoundWork/P01c/mass28.png)  [이전 표](Evidence/round/polish/P01/before.csv)와 [수정 뒤 표](Evidence/round/polish/P01/labels.csv)에서 96개 모두 보이고 겹침 104→0쌍, 머리 가림 47→0건, 화면 밖 잘림 0건이다. [이름 앞에 가렸던 눈](Builds/RoundWork/P00/pikeReady.png)이 [다시 보인다](Builds/RoundWork/P01c/pikeReady.png). 동작과 소리 수치 239시점과 9종이 같다. 적이 몰리면 떨어져 배치된 이름이 누구 것인지 바로 연결하기 어렵다.
 
 [전체 104개 검사](Evidence/test_results/P01c.json) 중 104개 통과, [콘솔](Evidence/test_results/P01c-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P01/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P01/frames.csv) 58.44FPS, 가장 느린 1초 71.71FPS. 앞서 기록한 지연이 항상 없어졌다고 판단할 수는 없다.
+
+### 2번째 바퀴 · 적의 모습과 움직임 1/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P01c/stickReady.png) | 막대를 아래로 겨누면 엄지만 자루 왼쪽에 걸쳐 보이고 나머지 손가락의 힘이 드러나지 않는다. |
+| [무기 타격](Builds/RoundWork/P01c/pikeCheck.png) | 찌른 뒤 창끝을 빼기 시작했는데도 약탈자의 방패가 화면 오른쪽을 채운다. 타격점이 손에 가리는 때가 있다. |
+| [적의 모습과 움직임](Builds/RoundWork/P01c/sideThief.png) | 방패가 없는 약탈자·궁수·방화꾼의 왼팔에도 큰 원판이 붙었다. 둥근 어깨가 팔 위에서 따로 도는 것처럼 보인다. |
+| [밤의 시인성](Builds/RoundWork/P01c/wolf8.png) | 옆으로 뛰는 늑대의 몸통과 발이 비슷한 밝기여서 흙길을 딛는 순간을 읽기 어렵다. |
+| [숲과 빛](Builds/RoundWork/P01c/shore.png) | 해변 쪽 나뭇잎은 윤곽이 두껍고 면마다 밝기가 크게 갈린다. 밑동 가까이에는 땅과 잇는 어두운 부분이 좁다. |
+| [농사 동작](Builds/RoundWork/P01c/stick4.png) | 막대로 두 번째 구멍을 낼 때 이랑 오른쪽 테두리와 자루가 겹친다. 촘촘한 이삭 사이에서 작업 폭을 읽기는 어렵다. |
+| [소리](Builds/RoundWork/P01c/signals.csv) | 청동 창의 짧은 쇳소리는 들리지만 끝부분이 급히 사라진다. 비상 종은 같은 높이로 세 번 반복돼 악기처럼 들린다. |
+| [화면 글자](Builds/RoundWork/P01c/small10.png) | 12개 표시가 모두 분리됐지만 멀리 선 적이 겹칠 때 몇몇 이름은 몸에서 한 줄 이상 떨어진다. |
+
+**선택과 합격 기준**  세 종류 모두 방패가 없어야 하는데 모습이 막을 수 있는 적으로 보이는 점을 고른다. [정면](Builds/RoundWork/P01c/frontThief.png)과 [옆면](Builds/RoundWork/P01c/sideArcher.png)에서 원판이 사라지고 가죽 소매와 손목이 이어져야 한다. [왼팔의 앞뒤 폭](Builds/RoundWork/P01c/rig.csv)이 셋 모두 55.54cm에서 30cm 이내로 줄고, 칼·활·횃불이 붙는 위치와 피해, 체력은 같아야 한다. 약탈자의 어깨띠, 궁수의 화살통, 방화꾼의 그을린 두건을 인물 옆모습으로 구분한다. 기존 몸과 관절·무기는 유지하고 옷만 Blender에서 다시 맞춘다. 한 사람의 재질은 1개, 삼각형 수는 1만 8천 아래로 둔다.
+
+- 세 종류의 방어 규칙을 그대로 두고 왼팔의 나무 원판을 가죽 보호대로 바꿨다. 게임에 쓰던 관절을 기준으로 Blender에서 양팔 소매, 두건 세 가지와 덧옷 세 가지를 만들었다. 기존 몸통과 무기에 입히며 재질을 공유한다. [첫 촬영](Builds/RoundWork/P02/pikeReady.png)에서 손목 띠 가장자리가 파묻혔다. 무리 장면에서 이름표 한 쌍이 끝에서 0.8픽셀 겹쳤다. 손목 띠를 같은 면 수로 맞추고 두건 주위에 이름표 여백을 더 둔다.
+
+- [기존 장비 비교](Evidence/round/polish/P02/old.csv)와 [새 장비 비교](Evidence/round/polish/P02/rig.csv)에서 세 명의 왼팔 폭은 55.54cm에서 24.19cm로 줄었다. 칼, 활, 횃불의 자루 중심은 원래 손 자리와 일치한다. 공격력, 체력과 인물당 재질 1개도 같았다. 전체 삼각형은 각각 11,260개, 12,796개, 12,796개다. [첫 성능 검사](Evidence/round/polish/P02/trial1.csv)는 평균 71.96, 최저 28.72FPS로 한 장이 기준에 못 미쳤다. 46.68초에 34.83밀리초가 걸렸다.
+
+**유지**  [전](Builds/RoundWork/P01c/sideArcher.png) · [후](Builds/RoundWork/P02b/sideArcher.png)  갑옷에 가려졌던 손이 보인다. [약탈자의 돌려 맨 끈](Builds/RoundWork/P02b/sideThief.png), [궁수의 화살통](Builds/RoundWork/P02b/sideArcher.png), [방화꾼의 검댕 두건](Builds/RoundWork/P02b/sideFirebrand.png)과 부싯깃 주머니로 구분한다. 42장의 110개 표시에서 이름표 겹침과 머리 가림은 0건이다. 검사용 동작 239시점과 소리 9종은 전과 일치했다. 무릎 모양과 팔꿈치 굽힘은 여전히 단순하다.
+
+[전체 104개 검사](Evidence/test_results/P02b.json) 중 104개 통과, [콘솔](Evidence/test_results/P02b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P02/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P02/frames.csv) 56.85FPS, 가장 느린 1초 71.72FPS. 전체 검사 뒤 같은 실행 파일로 잰 값이다. [프로세스 측정](Evidence/round/polish/P02/host.csv)에서 게임의 실제 메모리 사용량은 약 620~623MiB였다. 47초 전후의 긴 지연이 재현되지 않아 앞선 한 장이 느렸던 원인은 단정하지 않았다.

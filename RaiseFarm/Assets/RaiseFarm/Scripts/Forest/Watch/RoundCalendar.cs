@@ -12,6 +12,7 @@ namespace RaiseFarm.Forest
         public int eras,days,limit,warningLife,repairAmount,giftInterval,extraRaiders;
         public int[] visitors,introductions,specialDays,expectedHarvest,bossIndex,hogsByDay;
         public string[] leaders;
+        public UnityEngine.Mesh watchSleeve,knifeSleeve,bayHood,reedHood,coalHood,bayVest,reedVest,coalVest;
         public float[] vitality,groupTimes;
         public float bossSize,bossLife,warningSeconds,memberGap,stuckSeconds,fogPace,rainTorch,redShare,
             giftShare,repairShare,research,howlPace,howlRange,fireSeconds,rushPace,chargePace,torchOpening;

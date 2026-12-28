@@ -1,0 +1,8 @@
+role,body,head,arm,guard,guardDepth,handSocket,weapon,power,hp,triangles,materials
+Thief,Scout body,BayHood,KnifeCuff,WatchCuff,0.2419,0.0000,ScoutKnife,15,63,11260,1
+Archer,Scout body,ReedHood,KnifeCuff,WatchCuff,0.2419,0.0000,MulberryBow,19,98,12796,1
+Firebrand,Scout body,CoalHood,KnifeCuff,WatchCuff,0.2419,0.0000,PineTorch,15,85,12796,1
+Wolf,Wolf body,Wolf head,,,0.0000,0.0000,,13,39,6498,1
+Howler,Wolf body,Wolf head,,,0.0000,0.0000,,14,61,6498,1
+Hog,Boar body,Boar head,,,0.0000,0.0000,,34,82,6360,1
+Bear,BearHide,BearMuzzle,,,0.0000,0.0000,,35,160,5902,1
