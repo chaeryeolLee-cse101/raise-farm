@@ -492,3 +492,24 @@
 **유지**  [전](Builds/RoundWork/P15ref/yardSun.png) · [후](Builds/RoundWork/P15/yardSun.png)  [이전](Evidence/round/polish/P15/before.csv)과 [수정 후](Evidence/round/polish/P15/wood.csv)를 비교했다. 마당 오른쪽 나무는 가지가 개울로 낮게 뻗고 왼쪽 두 그루는 갈라지는 높이가 다르다. 첫 가지 높이의 범위는 22.9→61.2cm다. 한 나무에서 가지 사이의 간격이 달라지는 비율은 38.95~39.77%, 가장 짧은 간격은 9.15cm다. 위로 기우는 각도의 표준편차는 6.27→15.07도다. [개울](Builds/RoundWork/P15/creekSun.png)과 [밤](Builds/RoundWork/P15/yardDusk.png)을 포함한 [잎의 면적](Evidence/round/polish/P15/leaves.csv)은 각각 낮과 밤 합계가 [전](Evidence/round/polish/P15/old-leaves.csv)의 100.4%, 100.1%였다. 가지 중심을 단면 네 점의 평균으로 잡았을 때 잎자루가 벗어난 거리는 최대 0.57mm였다. [밑동과 벌목 위치, 삼각형 78,246개](Evidence/round/polish/P15/grove.csv)는 그대로다. 뿌리의 뾰족한 끝과 비슷한 줄기 굵기는 남아 있다.
 
 [전체 104개 검사](Evidence/test_results/P15.json) 중 104개 통과, [콘솔](Evidence/test_results/P15-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P15/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P15/frames.csv) 58.40FPS, 가장 느린 1초 71.74FPS. 두 촬영에서 무기와 농사 시각은 같았다. 손 흔들림을 포함한 자루 좌표 차이는 축별 최대 7mm이고 맞혔을 때 창 3.78cm, 도끼 약 7mm였다. 외부 측정만 끈 재검사 값이다. 앞선 지연은 재현되지 않았다.
+
+### 16번째 바퀴 · 소리 2/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P16ref/carry.png) | 물을 들고 밭길로 돌아섰을 때 손가락 사이 물의 위쪽이 햇빛에 번쩍인다. 양손이 움직여도 물 높이가 크게 기울지 않는다. |
+| [무기 타격](Builds/RoundWork/P16ref/axeCheck.png) | 늑대를 친 직후 도끼날은 눈을 비껴 돌아온다. 나무 자루와 적의 등이 잠시 붙어 보여 돌아오는 힘이 약해 보인다. |
+| [적의 모습과 움직임](Builds/RoundWork/P16ref/raider16.png) | 약탈자는 손과 발을 함께 움직이지만 방향 전환을 마치자마자 어깨와 두건이 같은 방향으로 맞춰진다. |
+| [밤의 시인성](Builds/RoundWork/P16ref/wolfLane.png) | 첫 무리가 나오기 전 입구 가까이 양옆 등불과 길이 보인다. 한쪽이 밝아지는 변화는 작아서 글과 소리에 많이 의존한다. |
+| [숲과 빛](Builds/RoundWork/P16ref/shore.png) | 낮은 가지 아래로 바다와 등불이 비친다. 밝은 모래 앞의 검은 뿌리가 톱니처럼 솟아 밑동이 두꺼워 보인다. |
+| [농사 동작](Builds/RoundWork/P16ref/stickSpray2.png) | 두 번째 구멍에서 돌과 흙이 튄다. 물을 준 옆 이랑은 밝기가 갑자기 달라져 마른 흙과 젖은 흙 사이 경계가 또렷하다. |
+| [소리](Builds/RoundWork/P16ref/Approach.wav) | 급한 방향을 알리는 두 번의 날카로운 소리 사이에 첫 울림이 남는다. 처음 소리의 거친 부분이 창의 금속 타격보다 더 크게 들린다. |
+| [화면 글자](Builds/RoundWork/P16ref/small28.png) | 작은 화면에서 등불 바로 옆 명궁 이름과 윗줄 체력은 구분되지만 왼쪽 아래의 방패 사용 안내는 밝은 풀밭 위에서 흐려진다. |
+
+**선택과 합격 기준**  적이 오는 방향을 알릴 때 높고 날카롭게 겹치는 두 소리를 고른다. [게임에서 꺼낸 파형](Builds/RoundWork/P16ref/audio.csv)의 잘린 점 4개를 0개로, 정점 0.76을 0.72 이하로, 평균값 절댓값 0.00182를 0.0001 미만으로 줄인다. [구간별 크기](Builds/RoundWork/P16ref/taps.csv)는 각 타격의 처음 45밀리초를 기준으로 본다. 98~138밀리초 구간 잔향의 실효 크기를 작은 쪽 타격의 22.3%에서 10% 아래로 낮춘다. 두 번째 실효 크기는 첫 번째의 70~125%로 하고 전체 실효 크기 0.070~0.110을 지킨다. 처음 4밀리초 안에 시작하고 길이 540밀리초, 간격 142밀리초, 같은 3초 전 예고와 좌우 방향 전환은 유지한다. 다른 신호는 바꾸지 않는다.
+
+- 전체 검사 직후 편집기 종료 도구는 저장 여부를 다시 확인하지 못했다고 응답했다. 종료 요청 직전 장면 변경은 없었고, 검사용 편집기의 종료 기록과 프로세스가 사라진 것을 확인하고 단독 실행했다. 저장하지 않은 작업을 버리는 명령은 쓰지 않았다. [첫 측정](Evidence/round/polish/P16/first-run.csv)은 71.81 / 14.56FPS로 미달이다. [47.70~47.94초](Evidence/round/polish/P16/first-frames.csv)에 세 장이 47.03~68.70밀리초 걸렸다. [게임 메모리](Evidence/round/polish/P16/first-host.csv)는 626MiB 근처였다. 원인을 단정하지 않고 외부 측정만 끄고 다시 잰다.
+
+**유지**  [전](Builds/RoundWork/P16ref/mass10.png) · [후](Builds/RoundWork/P16/mass10.png)  사진은 3초 전 경고가 뜬 같은 장면이다. [수정 전 소리](Evidence/round/polish/P16/old-approach.wav)와 [바꾼 소리](Evidence/round/polish/P16/Approach.wav)를 비교했다. 두 번째 소리 직전의 울림은 [작은 쪽 타격의 22.3%](Evidence/round/polish/P16/old-taps.csv)에서 [8.9%](Evidence/round/polish/P16/taps.csv)로 줄어들었다. 두 번째 소리는 첫 소리의 102.6%다. [이전](Evidence/round/polish/P16/before.csv)과 [이후](Evidence/round/polish/P16/audio.csv)의 잘린 점은 4→0개, 정점 0.760→0.684, 전체 실효 크기 0.099→0.082였다. 평균값 절댓값은 0.00001 아래, 시작은 0.1밀리초 안이고 길이와 간격은 그대로다. [게임 안에서](Evidence/round/polish/P16/signals.csv) 몸을 돌리자 좌우 값 0.77이 −0.77로 바뀌었다. 소리와 함께 주어진 시간은 3초다. 실제 스피커와 다른 신호가 섞인 좌우 위치감은 미확인이다.
+
+[전체 104개 검사](Evidence/test_results/P16.json) 중 104개 통과, [콘솔](Evidence/test_results/P16-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P16/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P16/frames.csv) 58.11FPS, 가장 느린 1초 71.74FPS. 단독 실행 결과다. 다른 8개 추출 음원은 파일이 같고 식사·농사·전투 조작은 바꾸지 않았다. 최근 두 바퀴에서 외부 측정 중 기준 미달이 있었고 같은 빌드의 단독 실행은 통과했다. 이후에는 프레임 측정을 게임 안에서 그대로 하고 별도의 프로세스 조회 없이 시작한다. 앞서 기록한 지연의 원인과 재발 여부는 확인되지 않았다.

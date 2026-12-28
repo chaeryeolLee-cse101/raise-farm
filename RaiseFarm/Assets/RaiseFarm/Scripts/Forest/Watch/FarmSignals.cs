@@ -104,8 +104,13 @@ namespace RaiseFarm.Forest
             }
             switch(cue){
                 case FarmCue.Approach:
-                    Tap(0,211,14,.43f,.72f,.21f,-.5f);
-                    Tap(.142f,183,10,.39f,.61f,.24f,-.54f);break;
+                    // A short wooden knock and a deeper answer. The first
+                    // resonance dies away before the second transient starts.
+                    Tap(0,228,25,.42f,.26f,.22f,-.57f);
+                    Tap(.002f,683,48,.123f,.19f,.31f,-.18f);
+                    Tap(.142f,174,15,.355f,.24f,.26f,-.43f);
+                    Tap(.145f,535,36,.13f,.14f,.39f,-.18f);
+                    break;
                 case FarmCue.Chief:
                     Tap(0,79,2.1f,.44f,.21f,.01f,-.16f);
                     Tap(.19f,118,2.4f,.24f,.16f,.03f,-.12f);break;
@@ -140,7 +145,7 @@ namespace RaiseFarm.Forest
                     Soil(.319f,.121f,22,.075f,1);
                     break;
             }
-            if(cue is FarmCue.Hoe or FarmCue.Dibble){
+            if(cue is FarmCue.Hoe or FarmCue.Dibble or FarmCue.Approach){
                 // Remove DC and scale the entire recording, preserving transients.
                 float bias=0,peak=.001f;
                 for(int i=0;i<n;i++){
@@ -148,7 +153,7 @@ namespace RaiseFarm.Forest
                     samples[i]=(samples[i]-bias)*Min(1,(n-i)/320f);
                     peak=Max(peak,Abs(samples[i]));
                 }
-                float target=cue==FarmCue.Hoe?.717f:hole==1?.538f:hole==2?.65f:.604f;
+                float target=cue==FarmCue.Approach?.684f:cue==FarmCue.Hoe?.717f:hole==1?.538f:hole==2?.65f:.604f;
                 float scale=target/peak;
                 for(int i=0;i<n;i++)samples[i]*=scale;
             }else for(int i=0;i<n;i++)samples[i]=Clamp(samples[i],-.76f,.76f);
