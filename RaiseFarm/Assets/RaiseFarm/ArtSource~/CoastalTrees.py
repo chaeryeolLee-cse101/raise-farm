@@ -39,15 +39,21 @@ class Part:
         last=len(self.v)-sides
         for k in range(1,sides-1):self.tri.append((last,last+k,last+k+1))
     def leaf(self,p,d,length,hue,lum):
-        side=up.cross(d).normalized()*length*R(.20,.32)
-        side.z=R(-.55,.55)*side.length
-        mid=p+length*d*.47+up*length*.14
-        a=self.point(p,tone(hue,lum*.60),.025)
-        self.point(mid+side,tone(hue,lum*.91),.18)
-        self.point(p+length*d,tone(hue,lum*1.18),.36)
-        self.point(mid-side,tone(hue,lum*.96),.21)
-        self.point(mid+up*(length*.068),tone(hue,lum),.16)
-        for k in range(4):self.tri.append((a+k,a+4,a+(k+1)%4))
+        # Keep the two random draws per leaf. This keeps every attachment on
+        # its original twig and the wind weight at the joint exactly zero.
+        length*=.86
+        side=up.cross(d).normalized()*length*R(.137,.184)
+        side.z=R(-.42,.42)*side.length
+        near=p+length*d*.285+up*length*.084
+        far=p+length*d*.688+up*length*.092
+        tip=p+length*d+side*.13
+        a=self.point(p,tone(hue,lum*.56),0)
+        self.point(near+side*.94,tone(hue,lum*.77),.068)
+        self.point(near-side,tone(hue,lum*.89),.078)
+        self.point(far+side*.84+up*length*.033,tone(hue,lum*.91),.19)
+        self.point(far-side*.72,tone(hue,lum*1.03),.17)
+        self.point(tip,tone(hue,lum*1.12),.235)
+        self.tri.extend(((a,a+2,a+1),(a+1,a+2,a+3),(a+3,a+2,a+4),(a+3,a+4,a+5)))
     def export(self,name,i):
         mesh=bpy.data.meshes.new(name)
         mesh.from_pydata(self.v,[],self.tri)

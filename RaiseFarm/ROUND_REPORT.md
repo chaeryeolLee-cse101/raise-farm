@@ -297,3 +297,22 @@
 **유지**  [전](Builds/RoundWork/P06ref/hoeSoil1.png) · [후](Builds/RoundWork/P06b/hoeSoil1.png)  [기존 소리 시점](Evidence/round/polish/P06/before.csv)과 같은 네 번에 [날 밑의 실제 표면](Evidence/round/polish/P06/soil.csv)을 비교했다. [막대](Builds/RoundWork/P06b/stickSoil1.png)는 10.2cm 간격 세 곳에서 각각 3.33cm, 0.15cm, 1.48cm 들어갔다. 괭이는 1.85cm 들어갔다. Blender에서 자루를 새로 깎아 움직이는 동안 길이가 바뀌지 않는다. 네 번 모두 이랑 안이다. 손잡이는 눈으로부터 최대 80.0cm다. 도구와 별개로 흙이 실제로 튀는 시점은 여전히 늦다. 검사에서 밭 중앙과 발 사이 수평 거리는 1.56m 정도다. 작업 범위 보상 등으로 멀리 있는 칸을 선택하면 팔을 늘리지 않고 닿는 쪽 땅을 가리킨다. 그때는 화면의 끝점과 일하는 칸이 어긋날 수 있다.
 
 [전체 104개 검사](Evidence/test_results/P06b.json) 중 104개 통과, [콘솔](Evidence/test_results/P06b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P06/night.csv) 평균 71.98FPS, [최저](Evidence/round/polish/P06/frames.csv) 33.75FPS, 가장 느린 1초 70.19FPS. 두 도구 동작 길이, 작물 상태가 넘어간 시점과 소리 9종은 같았다. 가장 오래 걸린 한 장은 29.63밀리초로 여유가 작다.
+
+### 7번째 바퀴 · 숲과 빛 1/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P07ref/stick1.png) | 긴 자루를 숙일 때 손목이 많이 꺾여 손등과 소매만 보인다. 괭이로 흙을 긁는 동안 지지하는 반대 손은 보이지 않는다. |
+| [무기 타격](Builds/RoundWork/P07ref/pikeHit.png) | 청동 날이 소매를 누르는 지점은 보이나 맞은 쪽 손등과 가죽이 같은 모양이라 반응이 약하다. |
+| [적의 모습과 움직임](Builds/RoundWork/P07ref/raider16.png) | 도둑의 손에 칼이 붙어 있고 크게 휘두르지만 몸 옆을 지날 때 발끝까지 같이 돈다. |
+| [밤의 시인성](Builds/RoundWork/P07ref/wolf8.png) | 옆에서 달리는 늑대는 발이 길과 구분된다. 어두워진 뒷다리에는 털과 발목의 구분이 거의 남지 않았다. |
+| [숲과 빛](Builds/RoundWork/P07ref/canopySun.png) | 가지 바로 밑에서 올려다보면 같은 모양의 큰 마름모가 겹쳐 있다. 특히 밤에는 어두운 하늘 앞에 각진 노란 판이 늘어서 있다. |
+| [농사 동작](Builds/RoundWork/P07ref/hoeSoil1.png) | 괭이날은 흙에 닿는다. 그러나 내려찍은 곳에 그 순간 튀는 흙이나 새 그늘이 없어 끝까지 문질러야 땅이 바뀐 걸 안다. |
+| [소리](Builds/RoundWork/P07ref/signals.csv) | 막대가 세 군데에 내려가는데 방향과 세기가 같은 소리가 세 번 반복된다. 두 번째 소리와 세 번째 소리 차이가 없다. |
+| [화면 글자](Builds/RoundWork/P07ref/small28.png) | 여럿이 다리 앞에 선 작은 화면에서 우두머리와 일반 궁수의 이름이 위아래로 늘어선다. 활을 든 몸과 이름 사이에 다른 이름이 들어온다. |
+
+**선택과 합격 기준**  숲에서 가장 크게 보이는 넓은 마름모 잎을 고른다. [나무 6그루의 잎 13,500장](Builds/RoundWork/P07ref/shape.csv)은 길이 평균 18.31cm, 폭과 길이의 비율이 평균 54.37%다. 폭이 절반을 넘는 잎 8,991장을 5% 아래로 줄이고 평균 비율은 28~39%로 맞춘다. 잎맥은 가까이에서만 보이고 끝이 가늘게 모여야 한다. [같은 세 장면](Builds/RoundWork/P07ref/leaves.csv)에서 잎이 가린 면적은 낮·밤 각각 전의 65~95%를 유지한다. 잎 그림자를 남기고 잎만 걷어낸 화면과 색 차이가 나는 부분을 센다. 6그루 합계 삼각형 78,246개와 줄기·도끼가 닿는 높이는 늘리거나 바꾸지 않는다.
+
+**유지**  [전](Builds/RoundWork/P07ref/canopySun.png) · [후](Builds/RoundWork/P07/canopySun.png)  [이전](Evidence/round/polish/P07/old-shape.csv)과 [현재 잎](Evidence/round/polish/P07/shape.csv)을 비교했다. 평균 길이 15.75cm, 폭은 길이의 31.97%이고 절반보다 넓은 잎은 0장이다. 잎 13,500장 모두 기존 가지의 시작점과 0.1mm 이내에서 맞았다. 가까운 마디에 가는 잎맥이 보이고 바람이 불어도 잎자루가 들리지 않는다. [낮과 밤](Evidence/round/polish/P07/leaves.csv)에 가려진 면적은 [이전](Evidence/round/polish/P07/old-leaves.csv)의 76.9%, 76.4%로 각각 줄었다. [밤](Builds/RoundWork/P07/canopyDusk.png)의 노란 기운을 줄였다. [벌목 위치와 삼각형 수](Evidence/round/polish/P07/grove.csv)는 같고 줄기와 굵은 가지의 비슷한 배치는 남아 있다.
+
+[전체 104개 검사](Evidence/test_results/P07.json) 중 104개 통과, [콘솔](Evidence/test_results/P07-console.json) 오류 0개, 경고 1개. [적 12명](Evidence/round/polish/P07/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P07/frames.csv) 57.41FPS, 가장 느린 1초 71.72FPS. 편집기 경고는 12시 1분(UTC)에 연결 안내 파일을 교체하지 못한 기록이다. 빌드와 실행 파일의 오류는 없었다. 같은 편집기에서 상태를 두 번 읽어 정상 대기를 확인했다.

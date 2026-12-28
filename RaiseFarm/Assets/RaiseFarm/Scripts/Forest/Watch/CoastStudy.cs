@@ -105,6 +105,74 @@ namespace RaiseFarm.Forest
             }
         }
 
+        static void LeafShape(Mesh mesh,int id,StringBuilder details)
+        {
+            Vector3[] pts=mesh.vertices;
+            // Both versions have four triangles per leaf. Read their actual contours.
+            int count=(int)mesh.GetIndexCount(0)/12;
+            int stride=pts.Length/count;
+            if(count<20 || (stride!=5 && stride!=6) || stride*count!=pts.Length)
+                throw new InvalidOperationException("Check foliage topology "+mesh.name);
+            double total=0,ratio=0;
+            int wide=0,longer=0;
+            for(int n=0;n<pts.Length;n+=stride){
+                float length=Vector3.Distance(pts[n],pts[n+(stride==5?2:5)]);
+                float width=stride==5?Vector3.Distance(pts[n+1],pts[n+3]):
+                    Mathf.Max(Vector3.Distance(pts[n+1],pts[n+2]),Vector3.Distance(pts[n+3],pts[n+4]));
+                ratio+=width/length;total+=length;
+                if(width>length*.5f)wide++;
+                if(length>.2f)longer++;
+            }
+            details.AppendLine(FormattableString.Invariant($"{id},{count},{stride},{total/count:F5},{ratio/count:F4},{wide},{longer}"));
+        }
+
+        // Three angles of the original six fellable trees, from the yard and the stream.
+        public IEnumerator InspectGrove(string folder)
+        {
+            if(!AtTitle || HasContinue || string.IsNullOrEmpty(FarmArchive.Session))throw new InvalidOperationException("Empty test slot required");
+            Directory.CreateDirectory(folder);
+            var bot=gameObject.AddComponent<FarmPilot>();bot.Connect("Idle",516);bot.ScenarioSeed=516;
+            var lens=gameObject.AddComponent<RoundCamera>();
+            var s=State;
+            float old=Time.captureDeltaTime;int step=OnDemandRendering.renderFrameInterval;
+            Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
+            var shapes=new StringBuilder("tree,count,stride,length,ratio,wide,longer\n");
+            var log=new StringBuilder("tree,wood,foliage,width,height,roots,hinge,standing,trunkVertices,leafVertices,triangles\n");
+            try{
+                NewFarm();Lesson=5;
+                for(int i=0;i<10;i++)yield return null;
+                for(int i=0;i<6;i++){
+                    var tree=J.grove[i];
+                    var wood=tree.bole.Find("Windfall "+i).GetComponent<MeshFilter>().sharedMesh;
+                    var crown=tree.crown.Find("Olive sprays "+i).GetComponent<MeshFilter>().sharedMesh;
+                    LeafShape(crown,i,shapes);
+                    log.AppendLine(FormattableString.Invariant($"{i},{wood.name},{crown.name},{crown.bounds.size.x:F3},{crown.bounds.size.y:F3},{tree.transform.position.y:F3},{tree.Hinge.y:F3},{tree.standing.enabled},{wood.vertexCount},{crown.vertexCount},{(wood.GetIndexCount(0)+crown.GetIndexCount(0))/3}"));
+                }
+                foreach(bool night in new[]{false,true}){
+                    if(night){s.Tick(data.daySeconds);InputAndTime(.01f,FarmPilot.Keys,false);dusk=1;Lighting(0);}
+                    void Watch(Vector3 foot,Vector3 focus){
+                        J.Player.Body.enabled=false;transform.position=foot+Vector3.up*.035f;J.Player.Body.enabled=true;
+                        J.Player.Face(focus-Eye.position);
+                    }
+                    string hour=night?"Dusk":"Sun";
+                    Watch(new(-.28f,0,-3.08f),new(.01f,2.31f,2.08f));
+                    for(int i=0;i<8;i++)yield return null;
+                    lens.Queue(this,folder+"/yard"+hour);yield return null;
+                    Watch(new(-2.91f,0,-.47f),new(-1.26f,3.17f,1.13f));
+                    for(int i=0;i<8;i++)yield return null;
+                    lens.Queue(this,folder+"/canopy"+hour);yield return null;
+                    Watch(new(3.28f,0,2.16f),new(-.51f,2.07f,.53f));
+                    for(int i=0;i<8;i++)yield return null;
+                    lens.Queue(this,folder+"/creek"+hour);yield return null;
+                }
+                RequireRound(lens.Error==null,lens.Error);
+            }finally{
+                bot.Disconnect();OnDemandRendering.renderFrameInterval=step;Time.captureDeltaTime=old;
+                File.WriteAllText(folder+"/shape.csv",shapes.ToString());
+                File.WriteAllText(folder+"/grove.csv",log.ToString());
+            }
+        }
+
         // A short inspection of each existing rig in the same stretch of road.
         // Stop its approach for one pose, like a stagger, to see both front and side.
         public IEnumerator InspectClothes(string folder)

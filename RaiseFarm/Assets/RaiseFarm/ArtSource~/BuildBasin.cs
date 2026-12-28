@@ -409,6 +409,9 @@ class Basin {
             var v=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
             g.V(v,new Color32(r.ReadByte(),r.ReadByte(),r.ReadByte(),255),r.ReadSingle());
             g.shading.Add(new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle()));
+            if(part.StartsWith("Sprays") && vertices*2==triangles*3)
+                g.cloth.Add((n%6) switch {0=>new Vector2(0,0),1=>new Vector2(1,.285f),2=>new Vector2(-1,.285f),
+                    3=>new Vector2(1,.688f),4=>new Vector2(-1,.688f),_=>new Vector2(0,1)});
         }
         for(int n=0;n<triangles*3;n++)g.index.Add(r.ReadInt32());
         return g;

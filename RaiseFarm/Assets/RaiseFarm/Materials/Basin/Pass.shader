@@ -141,6 +141,20 @@ Shader "RaiseFarm/Highland pass"
                 base*=.62+.58*saturate(dot(sunDir,n));
                 base=lerp(base,fog,smoothstep(15,78,d)*.79);
                 return half4(base*lerp(1,.076,dark)+fog*dark*.14,1);
+            }else if(_Surface==5){
+                // A fine midrib and a slight fold on the sunny side, fading
+                // before the vein can flicker at sub-pixel widths.
+                half across=abs(i.cloth.x);
+                half along=i.cloth.y;
+                half vein=1-smoothstep(.012,.065,across);
+                half edge=1-smoothstep(.47,.91,across);
+                half close=1-smoothstep(1.3,4.1,d);
+                half mid=vein*close*saturate((1-along)*3);
+                half wrap=saturate(1-dot(n,sunDir))*.15;
+                base*=lerp(half3(.88,.904,.84),half3(1.06,1.1,.95),edge);
+                base*=1+mid*.36+wrap*.37;
+                base+=half3(.048,.047,.018)*mid;
+                base*=lerp(half3(1,1,1),half3(.57,.78,1.12),dark);
             }
             half lighting=saturate(dot(n,sunDir));
             if(_Surface>=2)lighting=.34+.59*abs(dot(n,sunDir));

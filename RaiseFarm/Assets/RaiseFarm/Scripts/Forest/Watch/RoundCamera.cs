@@ -119,6 +119,45 @@ namespace RaiseFarm.Forest
         // Same instant, three views. First draw the real frame. A false colour
         // identifies visible body pixels, then the uncovered ground is measured.
         // The comparison cannot include pixels hidden by plants, hands or the HUD.
+        static void LeafCoverage(FarmWatch w,string path,Texture2D photo,System.Action draw)
+        {
+            string name=Path.GetFileName(path);
+            if(name is not ("yardSun" or "canopySun" or "creekSun" or "yardDusk" or "canopyDusk" or "creekDusk"))return;
+            var visible=photo.GetPixels32();
+            var list=new System.Collections.Generic.List<(Renderer part,ShadowCastingMode old)>();
+            try{
+                for(int i=0;i<6;i++){
+                    var r=w.J.grove[i].crown.Find("Olive sprays "+i).GetComponent<MeshRenderer>();
+                    list.Add((r,r.shadowCastingMode));
+                    r.shadowCastingMode=ShadowCastingMode.ShadowsOnly;
+                }
+                draw();
+                var sky=photo.GetPixels32();
+                int count=0,dark=0,high=0,edges=0;
+                bool previous=false;
+                double value=0,second=0;
+                for(int i=0;i<sky.Length;i++){
+                    var c=visible[i];var b=sky[i];
+                    bool covered=Math.Abs(c.r-b.r)+Math.Abs(c.g-b.g)+Math.Abs(c.b-b.b)>12;
+                    if(covered!=previous && i%photo.width!=0)edges++;
+                    previous=covered;
+                    if(!covered)continue;
+                    count++;
+                    int y=(54*c.r+183*c.g+19*c.b+128)>>8;
+                    if(y<36)dark++;
+                    if(y>180)high++;
+                    value+=y;second+=y*y;
+                }
+                if(count<500)throw new InvalidOperationException("No crown "+name);
+                var mean=value/count;
+                string file=Path.Combine(Path.GetDirectoryName(path),"leaves.csv");
+                if(!File.Exists(file))File.WriteAllText(file,"shot,area,changes,luma,spread,deep,high\n");
+                File.AppendAllText(file,FormattableString.Invariant($"{name},{count},{edges},{mean:F3},{Math.Sqrt(second/count-mean*mean):F3},{dark},{high}\n"));
+            }finally{
+                foreach(var item in list)item.part.shadowCastingMode=item.old;
+            }
+        }
+
         static void NightContrast(FarmWatch w,string path,Texture2D photo,System.Action draw)
         {
             string name=Path.GetFileName(path);
@@ -243,6 +282,7 @@ namespace RaiseFarm.Forest
                 File.WriteAllBytes(path+".png",pic.EncodeToPNG());
                 File.WriteAllText(path+".txt",report.ToString());
                 NightContrast(watch,path,pic,Draw);
+                LeafCoverage(watch,path,pic,Draw);
                 return report.ToString();
             }finally{
                 ui.renderMode=oldMode;ui.worldCamera=oldCamera;ui.planeDistance=oldPlane;
