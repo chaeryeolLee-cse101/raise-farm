@@ -58,6 +58,8 @@ namespace RaiseFarm.Forest
         public static IEnumerator PadFight(FarmWatch w)
         {
             var bot=FarmPilot.Active;bot.ConnectPad();
+            // The charge is measured in game seconds. Keep the 160-frame limit reproducible in batch mode.
+            Time.captureDeltaTime=1f/60;
             var s=w.State;s.farm.Stored=32;
             yield return TapPad(GamepadButton.LeftShoulder,GamepadButton.DpadLeft);
             yield return TapPad(GamepadButton.LeftShoulder,GamepadButton.DpadRight);

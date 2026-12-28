@@ -77,9 +77,10 @@ namespace RaiseFarm.Forest
 #else
                 if(ReleaseMeter.Running)return Path.Combine(Directory.GetParent(Application.dataPath).FullName,"Audit",ReleaseMeter.Id,"farm.json");
 #endif
-                return Path.Combine(Directory.GetParent(Application.dataPath).FullName,"Saves","farm.json");
+                return Path.Combine(Application.persistentDataPath,"Saves","farm.json");
             }
         }
+        public static string SlotPath(WatchPlan p)=>p.Five?Path.Combine(Path.GetDirectoryName(MainFile),"five-seasons.json"):MainFile;
         // Checksum detects torn files, including ones that still parse as JSON.
         static string Sum(string data)
         {
@@ -113,7 +114,7 @@ namespace RaiseFarm.Forest
         public static FarmSlot Read(WatchPlan p,out string hint)
         {
             hint="";
-            var path=p.Five?Path.Combine(Path.GetDirectoryName(MainFile),"five-seasons.json"):MainFile;
+            var path=SlotPath(p);
             var slot=Decode(path,p);
             if(slot!=null)return slot;
             slot=Decode(path+".bak",p);
@@ -124,7 +125,7 @@ namespace RaiseFarm.Forest
         public static bool Write(FarmSlot slot,WatchPlan p)
         {
             if(!slot.current.Valid(p) || !slot.dawn.Valid(p))return false;
-            var path=p.Five?Path.Combine(Path.GetDirectoryName(MainFile),"five-seasons.json"):MainFile;
+            var path=SlotPath(p);
             try{
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 var body=JsonUtility.ToJson(slot);

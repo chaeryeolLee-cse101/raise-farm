@@ -43,6 +43,8 @@ namespace RaiseFarm.Forest
             for(int i=0;i<16;i++)yield return null;
             Check(w.Help && ScreenCopy().Contains("U  닫기"),"new button and help hint");
             yield return Tap(UnityEngine.InputSystem.Key.U);
+            // Give the old and new bindings the same fixed step at any editor speed.
+            Time.captureDeltaTime=1f/60;
             Vector3 start=w.transform.position;
             bot.TestKey=UnityEngine.InputSystem.Key.W;for(int i=0;i<9;i++)yield return null;
             var forward=w.transform.forward;

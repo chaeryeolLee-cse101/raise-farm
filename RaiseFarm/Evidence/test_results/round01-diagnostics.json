@@ -1,0 +1,23 @@
+{
+  "entries": [],
+  "cursor": 70,
+  "session": "ebf057cfbb5c4022a2585d0dc288c183",
+  "returned": 0,
+  "dropped": false,
+  "reset": false,
+  "counts": {
+    "error": 0,
+    "warn": 0,
+    "log": 70
+  },
+  "groundTruth": {
+    "sampledUtc": "2026-12-28T06:44:25.685001Z",
+    "ageMs": 181,
+    "compilationFailed": false,
+    "compiling": false,
+    "consoleErrors": 1,
+    "consoleWarnings": 1,
+    "consoleLogs": 29,
+    "seeded": true
+  }
+}

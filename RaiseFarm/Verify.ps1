@@ -34,6 +34,9 @@ $job=Read-Unity test run --mode all --async-tests true --timeout 2100
 $id=$job.operation.id
 if(!$id){throw 'Unity did not start tests'}
 $until=[DateTime]::UtcNow.AddSeconds(2160)
+# Entering PlayMode unloads the Pipeline listener. Let the test runner create
+# its new domain before asking for the command list (CLI 1.4, Unity 6000.3).
+Start-Sleep -Seconds 12
 do {
     Start-Sleep -Seconds 3
     Wait-Ready
