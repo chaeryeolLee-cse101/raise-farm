@@ -105,6 +105,35 @@ namespace RaiseFarm.Forest
             }
         }
 
+        public IEnumerator InspectSpacing(string folder)
+        {
+            if(!AtTitle || HasContinue || string.IsNullOrEmpty(FarmArchive.Session))throw new InvalidOperationException("Use an empty test slot");
+            Directory.CreateDirectory(folder);
+            var pilot=gameObject.AddComponent<FarmPilot>();pilot.Connect("Idle",516);pilot.ScenarioSeed=516;
+            var lens=gameObject.AddComponent<RoundCamera>();
+            float before=Time.captureDeltaTime;int step=OnDemandRendering.renderFrameInterval;
+            Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
+            try{
+                var crowd=BeginCrowd();MoveObserver();
+                for(int i=0;i<crowd.Length;i++)ResetLane(crowd[i],i,1);
+                for(int i=0;i<75;i++){
+                    if(i==10 || i==28 || i==62){
+                        RequireRound(LiveVisitors==12,"crowd incomplete");
+                        lens.Queue(this,folder+"/mass"+i);
+                        lens.Queue(this,folder+"/small"+i,1280);
+                    }
+                    yield return null;
+                }
+                J.Player.Face(Vector3.left);
+                for(int i=0;i<6;i++)yield return null;
+                lens.Queue(this,folder+"/rear");
+                yield return null;
+                RequireRound(lens.Error==null,lens.Error);
+            }finally{
+                pilot.Disconnect();OnDemandRendering.renderFrameInterval=step;Time.captureDeltaTime=before;
+            }
+        }
+
         // Controlled scenes for repeated art reviews. This is separate from the input-only survival runs.
         public IEnumerator InspectStudy(string folder)
         {

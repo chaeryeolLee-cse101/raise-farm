@@ -1,0 +1,773 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="101" result="Passed" total="101" passed="101" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-28 10:38:03Z" end-time="2026-12-28 10:41:17Z" duration="194.2152189">
+  <test-suite type="TestSuite" id="1107" name="RaiseFarm" fullname="RaiseFarm" runstate="Runnable" testcasecount="101" result="Passed" start-time="2026-12-28 10:38:03Z" end-time="2026-12-28 10:41:17Z" duration="194.215219" total="101" passed="101" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1103" name="RaiseFarm.PlayTests.dll" fullname="C:/UnityProjects/raise-farm/RaiseFarm/Library/ScriptAssemblies/RaiseFarm.PlayTests.dll" runstate="Runnable" testcasecount="101" result="Passed" start-time="2026-12-28 10:38:03Z" end-time="2026-12-28 10:41:17Z" duration="194.191878" total="101" passed="101" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="10828" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="LiveFarm" fullname="LiveFarm" classname="LiveFarm" runstate="Runnable" testcasecount="101" result="Passed" start-time="2026-12-28 10:38:03Z" end-time="2026-12-28 10:41:17Z" duration="194.189157" total="101" passed="101" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1030" name="AppendCultivarAtRuntime" fullname="LiveFarm.AppendCultivarAtRuntime" methodname="AppendCultivarAtRuntime" classname="LiveFarm" runstate="Runnable" seed="382610407" result="Passed" start-time="2026-12-28 10:38:03Z" end-time="2026-12-28 10:38:06Z" duration="2.965699" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1016" name="BranchBeforeBenchAndBronzeChoiceAtDusk" fullname="LiveFarm.BranchBeforeBenchAndBronzeChoiceAtDusk" methodname="BranchBeforeBenchAndBronzeChoiceAtDusk" classname="LiveFarm" runstate="Runnable" seed="481673045" result="Passed" start-time="2026-12-28 10:38:06Z" end-time="2026-12-28 10:38:08Z" duration="2.030886" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1085" name="CoastalSlotUsesPlayerFolderAndReloadsFromDisk" fullname="LiveFarm.CoastalSlotUsesPlayerFolderAndReloadsFromDisk" methodname="CoastalSlotUsesPlayerFolderAndReloadsFromDisk" classname="LiveFarm" runstate="Runnable" seed="1898534204" result="Passed" start-time="2026-12-28 10:38:08Z" end-time="2026-12-28 10:38:10Z" duration="2.441539" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1009" name="CorruptionFallsBackAndWarns" fullname="LiveFarm.CorruptionFallsBackAndWarns" methodname="CorruptionFallsBackAndWarns" classname="LiveFarm" runstate="Runnable" seed="1857251715" result="Passed" start-time="2026-12-28 10:38:10Z" end-time="2026-12-28 10:38:12Z" duration="1.892687" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1102" name="CraftedWeaponsSurviveAdvancementAndReload" fullname="LiveFarm.CraftedWeaponsSurviveAdvancementAndReload" methodname="CraftedWeaponsSurviveAdvancementAndReload" classname="LiveFarm" runstate="Runnable" seed="1707593987" result="Passed" start-time="2026-12-28 10:38:12Z" end-time="2026-12-28 10:38:15Z" duration="3.424842" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1011" name="DawnAdvanceQuitAndNightRollback" fullname="LiveFarm.DawnAdvanceQuitAndNightRollback" methodname="DawnAdvanceQuitAndNightRollback" classname="LiveFarm" runstate="Runnable" seed="1961197096" result="Passed" start-time="2026-12-28 10:38:15Z" end-time="2026-12-28 10:38:18Z" duration="2.452998" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1101" name="DistinctGrainExactPaymentLevelsAndChoices" fullname="LiveFarm.DistinctGrainExactPaymentLevelsAndChoices" methodname="DistinctGrainExactPaymentLevelsAndChoices" classname="LiveFarm" runstate="Runnable" seed="1481016487" result="Passed" start-time="2026-12-28 10:38:18Z" end-time="2026-12-28 10:38:20Z" duration="1.853223" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1049" name="DodgeParryShovePauseAndFeedback" fullname="LiveFarm.DodgeParryShovePauseAndFeedback" methodname="DodgeParryShovePauseAndFeedback" classname="LiveFarm" runstate="Runnable" seed="1707745137" result="Passed" start-time="2026-12-28 10:38:20Z" end-time="2026-12-28 10:38:21Z" duration="1.169847" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1095" name="DrizzleOnlyWatersCoveredBedsAndRestores" fullname="LiveFarm.DrizzleOnlyWatersCoveredBedsAndRestores" methodname="DrizzleOnlyWatersCoveredBedsAndRestores" classname="LiveFarm" runstate="Runnable" seed="1902944981" result="Passed" start-time="2026-12-28 10:38:21Z" end-time="2026-12-28 10:38:23Z" duration="1.918810" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1046" name="EachAgeCropPlantedAndReapedInOneCampaign" fullname="LiveFarm.EachAgeCropPlantedAndReapedInOneCampaign" methodname="EachAgeCropPlantedAndReapedInOneCampaign" classname="LiveFarm" runstate="Runnable" seed="794793219" result="Passed" start-time="2026-12-28 10:38:23Z" end-time="2026-12-28 10:38:23Z" duration="0.011999" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1021" name="EndlessRecordAndEscalation" fullname="LiveFarm.EndlessRecordAndEscalation" methodname="EndlessRecordAndEscalation" classname="LiveFarm" runstate="Runnable" seed="660249879" result="Passed" start-time="2026-12-28 10:38:23Z" end-time="2026-12-28 10:38:26Z" duration="2.900788" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1098" name="EscapeStopsClockAndShowsControls" fullname="LiveFarm.EscapeStopsClockAndShowsControls" methodname="EscapeStopsClockAndShowsControls" classname="LiveFarm" runstate="Runnable" seed="1046538861" result="Passed" start-time="2026-12-28 10:38:26Z" end-time="2026-12-28 10:38:27Z" duration="1.140125" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1087" name="EventPlaybackAndChangingScore" fullname="LiveFarm.EventPlaybackAndChangingScore" methodname="EventPlaybackAndChangingScore" classname="LiveFarm" runstate="Runnable" seed="652707034" result="Passed" start-time="2026-12-28 10:38:27Z" end-time="2026-12-28 10:38:30Z" duration="2.790311" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1029" name="EveryEraNeedsPlayerInput" fullname="LiveFarm.EveryEraNeedsPlayerInput" methodname="EveryEraNeedsPlayerInput" classname="LiveFarm" runstate="Runnable" seed="560517560" result="Passed" start-time="2026-12-28 10:38:30Z" end-time="2026-12-28 10:38:39Z" duration="9.694703" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1026" name="EveryEraUsesDistinctLiveAssets" fullname="LiveFarm.EveryEraUsesDistinctLiveAssets" methodname="EveryEraUsesDistinctLiveAssets" classname="LiveFarm" runstate="Runnable" seed="441799240" result="Passed" start-time="2026-12-28 10:38:39Z" end-time="2026-12-28 10:38:41Z" duration="1.797321" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1022" name="EveryReferenceAndShaderSurvivesAllAges" fullname="LiveFarm.EveryReferenceAndShaderSurvivesAllAges" methodname="EveryReferenceAndShaderSurvivesAllAges" classname="LiveFarm" runstate="Runnable" seed="2092233579" result="Passed" start-time="2026-12-28 10:38:41Z" end-time="2026-12-28 10:38:43Z" duration="1.722715" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[components=4256 references=30677 materials=1161 eras=7 missing=0 broken=0
+]]></output>
+        </test-case>
+        <test-case id="1025" name="EvolutionStopsTimeIsSkippableAndListsUnlocks" fullname="LiveFarm.EvolutionStopsTimeIsSkippableAndListsUnlocks" methodname="EvolutionStopsTimeIsSkippableAndListsUnlocks" classname="LiveFarm" runstate="Runnable" seed="940163100" result="Passed" start-time="2026-12-28 10:38:43Z" end-time="2026-12-28 10:38:48Z" duration="4.911339" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1051" name="FarmPaysForPalisadeAndSnare" fullname="LiveFarm.FarmPaysForPalisadeAndSnare" methodname="FarmPaysForPalisadeAndSnare" classname="LiveFarm" runstate="Runnable" seed="623927493" result="Passed" start-time="2026-12-28 10:38:48Z" end-time="2026-12-28 10:38:49Z" duration="0.902192" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1017" name="FirstDayFromHarvestToSpearKillUsingOnlyDevices" fullname="LiveFarm.FirstDayFromHarvestToSpearKillUsingOnlyDevices" methodname="FirstDayFromHarvestToSpearKillUsingOnlyDevices" classname="LiveFarm" runstate="Runnable" seed="748508984" result="Passed" start-time="2026-12-28 10:38:49Z" end-time="2026-12-28 10:38:53Z" duration="3.810436" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1035" name="FiveBoltsSluiceMoatAndRam" fullname="LiveFarm.FiveBoltsSluiceMoatAndRam" methodname="FiveBoltsSluiceMoatAndRam" classname="LiveFarm" runstate="Runnable" seed="325983385" result="Passed" start-time="2026-12-28 10:38:53Z" end-time="2026-12-28 10:38:54Z" duration="1.321821" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1033" name="FiveBronzeBellGrainAndShield" fullname="LiveFarm.FiveBronzeBellGrainAndShield" methodname="FiveBronzeBellGrainAndShield" classname="LiveFarm" runstate="Runnable" seed="1286477980" result="Passed" start-time="2026-12-28 10:38:54Z" end-time="2026-12-28 10:38:55Z" duration="1.376107" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1034" name="FiveIronPloughAndGuardBreak" fullname="LiveFarm.FiveIronPloughAndGuardBreak" methodname="FiveIronPloughAndGuardBreak" classname="LiveFarm" runstate="Runnable" seed="1951355901" result="Passed" start-time="2026-12-28 10:38:55Z" end-time="2026-12-28 10:38:56Z" duration="1.233104" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1036" name="FivePowderDrillReloadAndBlast" fullname="LiveFarm.FivePowderDrillReloadAndBlast" methodname="FivePowderDrillReloadAndBlast" classname="LiveFarm" runstate="Runnable" seed="1525362098" result="Passed" start-time="2026-12-28 10:38:56Z" end-time="2026-12-28 10:38:58Z" duration="1.303725" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1032" name="FiveStoneFirePitAndSpear" fullname="LiveFarm.FiveStoneFirePitAndSpear" methodname="FiveStoneFirePitAndSpear" classname="LiveFarm" runstate="Runnable" seed="372267847" result="Passed" start-time="2026-12-28 10:38:58Z" end-time="2026-12-28 10:38:59Z" duration="1.279149" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1047" name="FoughtWithTimedAndHeldGuardInOneCampaign" fullname="LiveFarm.FoughtWithTimedAndHeldGuardInOneCampaign" methodname="FoughtWithTimedAndHeldGuardInOneCampaign" classname="LiveFarm" runstate="Runnable" seed="681086410" result="Passed" start-time="2026-12-28 10:38:59Z" end-time="2026-12-28 10:38:59Z" duration="0.009174" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1015" name="FourHiddenApproachesReachTheGranaryBeforeAndAfterClearing" fullname="LiveFarm.FourHiddenApproachesReachTheGranaryBeforeAndAfterClearing" methodname="FourHiddenApproachesReachTheGranaryBeforeAndAfterClearing" classname="LiveFarm" runstate="Runnable" seed="1807855121" result="Passed" start-time="2026-12-28 10:38:59Z" end-time="2026-12-28 10:39:00Z" duration="1.267078" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1002" name="FullSceneArchiveEra0" fullname="LiveFarm.FullSceneArchiveEra0" methodname="FullSceneArchiveEra0" classname="LiveFarm" runstate="Runnable" seed="1790231833" result="Passed" start-time="2026-12-28 10:39:00Z" end-time="2026-12-28 10:39:02Z" duration="1.914995" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1003" name="FullSceneArchiveEra1" fullname="LiveFarm.FullSceneArchiveEra1" methodname="FullSceneArchiveEra1" classname="LiveFarm" runstate="Runnable" seed="2146723846" result="Passed" start-time="2026-12-28 10:39:02Z" end-time="2026-12-28 10:39:04Z" duration="2.025025" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1004" name="FullSceneArchiveEra2" fullname="LiveFarm.FullSceneArchiveEra2" methodname="FullSceneArchiveEra2" classname="LiveFarm" runstate="Runnable" seed="1681779545" result="Passed" start-time="2026-12-28 10:39:04Z" end-time="2026-12-28 10:39:06Z" duration="2.000085" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1005" name="FullSceneArchiveEra3" fullname="LiveFarm.FullSceneArchiveEra3" methodname="FullSceneArchiveEra3" classname="LiveFarm" runstate="Runnable" seed="1111971103" result="Passed" start-time="2026-12-28 10:39:06Z" end-time="2026-12-28 10:39:09Z" duration="2.259368" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1006" name="FullSceneArchiveEra4" fullname="LiveFarm.FullSceneArchiveEra4" methodname="FullSceneArchiveEra4" classname="LiveFarm" runstate="Runnable" seed="1087487382" result="Passed" start-time="2026-12-28 10:39:09Z" end-time="2026-12-28 10:39:11Z" duration="2.207236" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1007" name="FullSceneArchiveEra5" fullname="LiveFarm.FullSceneArchiveEra5" methodname="FullSceneArchiveEra5" classname="LiveFarm" runstate="Runnable" seed="1175605280" result="Passed" start-time="2026-12-28 10:39:11Z" end-time="2026-12-28 10:39:13Z" duration="2.360271" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1008" name="FullSceneArchiveEra6" fullname="LiveFarm.FullSceneArchiveEra6" methodname="FullSceneArchiveEra6" classname="LiveFarm" runstate="Runnable" seed="228454438" result="Passed" start-time="2026-12-28 10:39:13Z" end-time="2026-12-28 10:39:16Z" duration="2.418839" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1031" name="HarvestPerDayAndPerInputRise" fullname="LiveFarm.HarvestPerDayAndPerInputRise" methodname="HarvestPerDayAndPerInputRise" classname="LiveFarm" runstate="Runnable" seed="663536824" result="Passed" start-time="2026-12-28 10:39:16Z" end-time="2026-12-28 10:39:16Z" duration="0.832104" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1100" name="LeaveToTitleSaves" fullname="LiveFarm.LeaveToTitleSaves" methodname="LeaveToTitleSaves" classname="LiveFarm" runstate="Runnable" seed="1674060337" result="Passed" start-time="2026-12-28 10:39:16Z" end-time="2026-12-28 10:39:18Z" duration="1.840814" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1039" name="LedgerKeepsThreeTotalsAcrossDaysAndReload" fullname="LiveFarm.LedgerKeepsThreeTotalsAcrossDaysAndReload" methodname="LedgerKeepsThreeTotalsAcrossDaysAndReload" classname="LiveFarm" runstate="Runnable" seed="551095018" result="Passed" start-time="2026-12-28 10:39:18Z" end-time="2026-12-28 10:39:21Z" duration="3.001170" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1096" name="LessonsFollowWorkOnlyThenRetire" fullname="LiveFarm.LessonsFollowWorkOnlyThenRetire" methodname="LessonsFollowWorkOnlyThenRetire" classname="LiveFarm" runstate="Runnable" seed="1156408471" result="Passed" start-time="2026-12-28 10:39:21Z" end-time="2026-12-28 10:39:24Z" duration="2.325093" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1050" name="MatchedRaidsAndEnemyResponses" fullname="LiveFarm.MatchedRaidsAndEnemyResponses" methodname="MatchedRaidsAndEnemyResponses" classname="LiveFarm" runstate="Runnable" seed="712213645" result="Passed" start-time="2026-12-28 10:39:24Z" end-time="2026-12-28 10:39:24Z" duration="0.953377" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1089" name="MeleeGripTravelAndRecovery" fullname="LiveFarm.MeleeGripTravelAndRecovery" methodname="MeleeGripTravelAndRecovery" classname="LiveFarm" runstate="Runnable" seed="1435555306" result="Passed" start-time="2026-12-28 10:39:24Z" end-time="2026-12-28 10:39:26Z" duration="1.717473" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1012" name="NewGameRequiresConfirmation" fullname="LiveFarm.NewGameRequiresConfirmation" methodname="NewGameRequiresConfirmation" classname="LiveFarm" runstate="Runnable" seed="851593638" result="Passed" start-time="2026-12-28 10:39:26Z" end-time="2026-12-28 10:39:28Z" duration="1.917492" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1037" name="NineBlenderSetsAndNewClearingsEveryAge" fullname="LiveFarm.NineBlenderSetsAndNewClearingsEveryAge" methodname="NineBlenderSetsAndNewClearingsEveryAge" classname="LiveFarm" runstate="Runnable" seed="636724437" result="Passed" start-time="2026-12-28 10:39:28Z" end-time="2026-12-28 10:39:30Z" duration="1.743036" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1043" name="NoBindPoseTurnSnapsOrMissingHitAndFall" fullname="LiveFarm.NoBindPoseTurnSnapsOrMissingHitAndFall" methodname="NoBindPoseTurnSnapsOrMissingHitAndFall" classname="LiveFarm" runstate="Runnable" seed="2009048940" result="Passed" start-time="2026-12-28 10:39:30Z" end-time="2026-12-28 10:39:31Z" duration="1.098090" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1071" name="NoBranchDominatesBoth" fullname="LiveFarm.NoBranchDominatesBoth" methodname="NoBranchDominatesBoth" classname="LiveFarm" runstate="Runnable" seed="1530511699" result="Passed" start-time="2026-12-28 10:39:31Z" end-time="2026-12-28 10:39:32Z" duration="0.875404" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1099" name="OptionsAffectSceneAndPersist" fullname="LiveFarm.OptionsAffectSceneAndPersist" methodname="OptionsAffectSceneAndPersist" classname="LiveFarm" runstate="Runnable" seed="809619966" result="Passed" start-time="2026-12-28 10:39:32Z" end-time="2026-12-28 10:39:34Z" duration="1.987249" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1045" name="PadBuildsFightsAndChooses" fullname="LiveFarm.PadBuildsFightsAndChooses" methodname="PadBuildsFightsAndChooses" classname="LiveFarm" runstate="Runnable" seed="582919124" result="Passed" start-time="2026-12-28 10:39:34Z" end-time="2026-12-28 10:39:35Z" duration="1.150525" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1044" name="PadStartsNavigatesFarmsAndLooks" fullname="LiveFarm.PadStartsNavigatesFarmsAndLooks" methodname="PadStartsNavigatesFarmsAndLooks" classname="LiveFarm" runstate="Runnable" seed="1216595977" result="Passed" start-time="2026-12-28 10:39:35Z" end-time="2026-12-28 10:39:36Z" duration="1.241284" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1038" name="PanoramasCoverAllSevenAges" fullname="LiveFarm.PanoramasCoverAllSevenAges" methodname="PanoramasCoverAllSevenAges" classname="LiveFarm" runstate="Runnable" seed="571381705" result="Passed" start-time="2026-12-28 10:39:36Z" end-time="2026-12-28 10:39:36Z" duration="0.112782" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1019" name="PilotOnlyUsesTemporaryFocusSettingsAndRestores" fullname="LiveFarm.PilotOnlyUsesTemporaryFocusSettingsAndRestores" methodname="PilotOnlyUsesTemporaryFocusSettingsAndRestores" classname="LiveFarm" runstate="Runnable" seed="302817771" result="Passed" start-time="2026-12-28 10:39:36Z" end-time="2026-12-28 10:39:37Z" duration="0.895016" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1048" name="PlayedAllEighteenCuesAndBothThemesInOneCampaign" fullname="LiveFarm.PlayedAllEighteenCuesAndBothThemesInOneCampaign" methodname="PlayedAllEighteenCuesAndBothThemesInOneCampaign" classname="LiveFarm" runstate="Runnable" seed="185542670" result="Passed" start-time="2026-12-28 10:39:37Z" end-time="2026-12-28 10:39:37Z" duration="0.005703" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1010" name="ReadLegacyAndInterruptedWrite" fullname="LiveFarm.ReadLegacyAndInterruptedWrite" methodname="ReadLegacyAndInterruptedWrite" classname="LiveFarm" runstate="Runnable" seed="732250724" result="Passed" start-time="2026-12-28 10:39:37Z" end-time="2026-12-28 10:39:38Z" duration="0.855774" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1040" name="RealFarmLoadsWatchAndSharesField" fullname="LiveFarm.RealFarmLoadsWatchAndSharesField" methodname="RealFarmLoadsWatchAndSharesField" classname="LiveFarm" runstate="Runnable" seed="250160099" result="Passed" start-time="2026-12-28 10:39:38Z" end-time="2026-12-28 10:39:39Z" duration="0.848236" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1018" name="RebindThroughPausePersistsAndOnlyNewKeyWorks" fullname="LiveFarm.RebindThroughPausePersistsAndOnlyNewKeyWorks" methodname="RebindThroughPausePersistsAndOnlyNewKeyWorks" classname="LiveFarm" runstate="Runnable" seed="1528590590" result="Passed" start-time="2026-12-28 10:39:39Z" end-time="2026-12-28 10:39:41Z" duration="2.310061" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1090" name="ReplayCannotReplaceAnotherSave" fullname="LiveFarm.ReplayCannotReplaceAnotherSave" methodname="ReplayCannotReplaceAnotherSave" classname="LiveFarm" runstate="Runnable" seed="303081329" result="Passed" start-time="2026-12-28 10:39:41Z" end-time="2026-12-28 10:39:43Z" duration="1.705827" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1052" name="Reward00ChangesAnAction" fullname="LiveFarm.Reward00ChangesAnAction" methodname="Reward00ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="595879520" result="Passed" start-time="2026-12-28 10:39:43Z" end-time="2026-12-28 10:39:44Z" duration="0.994195" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 0: 6 -> 8
+]]></output>
+        </test-case>
+        <test-case id="1053" name="Reward01ChangesAnAction" fullname="LiveFarm.Reward01ChangesAnAction" methodname="Reward01ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="668575319" result="Passed" start-time="2026-12-28 10:39:44Z" end-time="2026-12-28 10:39:45Z" duration="0.856470" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 1: 0 -> 1
+]]></output>
+        </test-case>
+        <test-case id="1054" name="Reward02ChangesAnAction" fullname="LiveFarm.Reward02ChangesAnAction" methodname="Reward02ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="183568064" result="Passed" start-time="2026-12-28 10:39:45Z" end-time="2026-12-28 10:39:46Z" duration="1.010504" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 2: 15 -> 20
+]]></output>
+        </test-case>
+        <test-case id="1055" name="Reward03ChangesAnAction" fullname="LiveFarm.Reward03ChangesAnAction" methodname="Reward03ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="35397581" result="Passed" start-time="2026-12-28 10:39:46Z" end-time="2026-12-28 10:39:47Z" duration="0.879715" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 3: 286 -> 416
+]]></output>
+        </test-case>
+        <test-case id="1056" name="Reward04ChangesAnAction" fullname="LiveFarm.Reward04ChangesAnAction" methodname="Reward04ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="862011349" result="Passed" start-time="2026-12-28 10:39:47Z" end-time="2026-12-28 10:39:48Z" duration="0.877535" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 4: 5 -> 10
+]]></output>
+        </test-case>
+        <test-case id="1057" name="Reward05ChangesAnAction" fullname="LiveFarm.Reward05ChangesAnAction" methodname="Reward05ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="792472888" result="Passed" start-time="2026-12-28 10:39:48Z" end-time="2026-12-28 10:39:48Z" duration="0.862994" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 5: 21 -> 26
+]]></output>
+        </test-case>
+        <test-case id="1058" name="Reward06ChangesAnAction" fullname="LiveFarm.Reward06ChangesAnAction" methodname="Reward06ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="777188325" result="Passed" start-time="2026-12-28 10:39:48Z" end-time="2026-12-28 10:39:49Z" duration="0.857009" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 6: 24 -> 31
+]]></output>
+        </test-case>
+        <test-case id="1059" name="Reward07ChangesAnAction" fullname="LiveFarm.Reward07ChangesAnAction" methodname="Reward07ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="2026063941" result="Passed" start-time="2026-12-28 10:39:49Z" end-time="2026-12-28 10:39:50Z" duration="1.112694" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 7: 0 -> 1
+]]></output>
+        </test-case>
+        <test-case id="1060" name="Reward08ChangesAnAction" fullname="LiveFarm.Reward08ChangesAnAction" methodname="Reward08ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="1389809841" result="Passed" start-time="2026-12-28 10:39:50Z" end-time="2026-12-28 10:39:52Z" duration="1.223700" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 8: 0 -> 12
+]]></output>
+        </test-case>
+        <test-case id="1061" name="Reward09ChangesAnAction" fullname="LiveFarm.Reward09ChangesAnAction" methodname="Reward09ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="386672823" result="Passed" start-time="2026-12-28 10:39:52Z" end-time="2026-12-28 10:39:53Z" duration="1.170092" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 9: 0 -> 4
+]]></output>
+        </test-case>
+        <test-case id="1062" name="Reward10ChangesAnAction" fullname="LiveFarm.Reward10ChangesAnAction" methodname="Reward10ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="284414453" result="Passed" start-time="2026-12-28 10:39:53Z" end-time="2026-12-28 10:39:54Z" duration="1.126567" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 10: 17 -> 59
+]]></output>
+        </test-case>
+        <test-case id="1063" name="Reward11ChangesAnAction" fullname="LiveFarm.Reward11ChangesAnAction" methodname="Reward11ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="171819799" result="Passed" start-time="2026-12-28 10:39:54Z" end-time="2026-12-28 10:39:55Z" duration="1.118443" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 11: 86 -> 89
+]]></output>
+        </test-case>
+        <test-case id="1064" name="Reward12ChangesAnAction" fullname="LiveFarm.Reward12ChangesAnAction" methodname="Reward12ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="1682471608" result="Passed" start-time="2026-12-28 10:39:55Z" end-time="2026-12-28 10:39:56Z" duration="0.916666" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 12: 48 -> 84
+]]></output>
+        </test-case>
+        <test-case id="1065" name="Reward13ChangesAnAction" fullname="LiveFarm.Reward13ChangesAnAction" methodname="Reward13ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="1543289962" result="Passed" start-time="2026-12-28 10:39:56Z" end-time="2026-12-28 10:39:57Z" duration="0.950381" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 13: 1 -> 2
+]]></output>
+        </test-case>
+        <test-case id="1066" name="Reward14ChangesAnAction" fullname="LiveFarm.Reward14ChangesAnAction" methodname="Reward14ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="1369800077" result="Passed" start-time="2026-12-28 10:39:57Z" end-time="2026-12-28 10:39:58Z" duration="0.946637" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 14: 0 -> 48
+]]></output>
+        </test-case>
+        <test-case id="1067" name="Reward15ChangesAnAction" fullname="LiveFarm.Reward15ChangesAnAction" methodname="Reward15ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="1316207754" result="Passed" start-time="2026-12-28 10:39:58Z" end-time="2026-12-28 10:39:59Z" duration="1.010177" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 15: 3 -> 27
+]]></output>
+        </test-case>
+        <test-case id="1068" name="Reward16ChangesAnAction" fullname="LiveFarm.Reward16ChangesAnAction" methodname="Reward16ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="523025839" result="Passed" start-time="2026-12-28 10:39:59Z" end-time="2026-12-28 10:40:00Z" duration="0.899880" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 16: 86 -> 88
+]]></output>
+        </test-case>
+        <test-case id="1069" name="Reward17ChangesAnAction" fullname="LiveFarm.Reward17ChangesAnAction" methodname="Reward17ChangesAnAction" classname="LiveFarm" runstate="Runnable" seed="2015786527" result="Passed" start-time="2026-12-28 10:40:00Z" end-time="2026-12-28 10:40:01Z" duration="1.120064" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[gift 17: 0 -> 24
+]]></output>
+        </test-case>
+        <test-case id="1081" name="RoundBoarsRushEmptyFieldsOnceAndPitStopsLeaders" fullname="LiveFarm.RoundBoarsRushEmptyFieldsOnceAndPitStopsLeaders" methodname="RoundBoarsRushEmptyFieldsOnceAndPitStopsLeaders" classname="LiveFarm" runstate="Runnable" seed="442031098" result="Passed" start-time="2026-12-28 10:40:01Z" end-time="2026-12-28 10:40:03Z" duration="1.854747" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1080" name="RoundBronzeFirstDayWithoutStoredMillet" fullname="LiveFarm.RoundBronzeFirstDayWithoutStoredMillet" methodname="RoundBronzeFirstDayWithoutStoredMillet" classname="LiveFarm" runstate="Runnable" seed="1732916058" result="Passed" start-time="2026-12-28 10:40:03Z" end-time="2026-12-28 10:40:06Z" duration="3.062908" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1079" name="RoundBronzePikeBeatsBothMaxedAxesInAllFiftyMatchups" fullname="LiveFarm.RoundBronzePikeBeatsBothMaxedAxesInAllFiftyMatchups" methodname="RoundBronzePikeBeatsBothMaxedAxesInAllFiftyMatchups" classname="LiveFarm" runstate="Runnable" seed="1015979342" result="Passed" start-time="2026-12-28 10:40:06Z" end-time="2026-12-28 10:40:07Z" duration="1.079535" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1074" name="RoundCalendarCoversOneHundredFarmsAndEighteenDays" fullname="LiveFarm.RoundCalendarCoversOneHundredFarmsAndEighteenDays" methodname="RoundCalendarCoversOneHundredFarmsAndEighteenDays" classname="LiveFarm" runstate="Runnable" seed="1962931677" result="Passed" start-time="2026-12-28 10:40:07Z" end-time="2026-12-28 10:40:08Z" duration="1.252717" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1083" name="RoundEnterFromLossStartsFreshWithProfileOnly" fullname="LiveFarm.RoundEnterFromLossStartsFreshWithProfileOnly" methodname="RoundEnterFromLossStartsFreshWithProfileOnly" classname="LiveFarm" runstate="Runnable" seed="2006231041" result="Passed" start-time="2026-12-28 10:40:08Z" end-time="2026-12-28 10:40:10Z" duration="2.328842" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1078" name="RoundGiftsEveryThirdMorningThenTerminalGate" fullname="LiveFarm.RoundGiftsEveryThirdMorningThenTerminalGate" methodname="RoundGiftsEveryThirdMorningThenTerminalGate" classname="LiveFarm" runstate="Runnable" seed="665448478" result="Passed" start-time="2026-12-28 10:40:10Z" end-time="2026-12-28 10:40:12Z" duration="1.824422" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1073" name="RoundHowlsFireRainRushAndLeader" fullname="LiveFarm.RoundHowlsFireRainRushAndLeader" methodname="RoundHowlsFireRainRushAndLeader" classname="LiveFarm" runstate="Runnable" seed="103415775" result="Passed" start-time="2026-12-28 10:40:12Z" end-time="2026-12-28 10:40:14Z" duration="1.295944" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1077" name="RoundNightQuitAndBothDefeatsInvalidateEvenTheBackup" fullname="LiveFarm.RoundNightQuitAndBothDefeatsInvalidateEvenTheBackup" methodname="RoundNightQuitAndBothDefeatsInvalidateEvenTheBackup" classname="LiveFarm" runstate="Runnable" seed="2088336401" result="Passed" start-time="2026-12-28 10:40:14Z" end-time="2026-12-28 10:40:18Z" duration="4.740183" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1084" name="RoundResearchRedMoonAndExhaustedGifts" fullname="LiveFarm.RoundResearchRedMoonAndExhaustedGifts" methodname="RoundResearchRedMoonAndExhaustedGifts" classname="LiveFarm" runstate="Runnable" seed="563056237" result="Passed" start-time="2026-12-28 10:40:18Z" end-time="2026-12-28 10:40:19Z" duration="1.130413" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1072" name="RoundSignalsPlayAtNightContactsWarningVictoryAndNewRecord" fullname="LiveFarm.RoundSignalsPlayAtNightContactsWarningVictoryAndNewRecord" methodname="RoundSignalsPlayAtNightContactsWarningVictoryAndNewRecord" classname="LiveFarm" runstate="Runnable" seed="310447823" result="Passed" start-time="2026-12-28 10:40:19Z" end-time="2026-12-28 10:40:21Z" duration="2.042821" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1075" name="RoundStorageSurvivesSixWriteInterruptions" fullname="LiveFarm.RoundStorageSurvivesSixWriteInterruptions" methodname="RoundStorageSurvivesSixWriteInterruptions" classname="LiveFarm" runstate="Runnable" seed="1682663432" result="Passed" start-time="2026-12-28 10:40:21Z" end-time="2026-12-28 10:40:23Z" duration="1.349540" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1076" name="RoundSuddenStopKeepsDuskAndIdenticalEnemies" fullname="LiveFarm.RoundSuddenStopKeepsDuskAndIdenticalEnemies" methodname="RoundSuddenStopKeepsDuskAndIdenticalEnemies" classname="LiveFarm" runstate="Runnable" seed="1064074980" result="Passed" start-time="2026-12-28 10:40:23Z" end-time="2026-12-28 10:40:25Z" duration="2.327000" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1082" name="RoundTorchNeedsLineOfSightAndExposesBearsBriefly" fullname="LiveFarm.RoundTorchNeedsLineOfSightAndExposesBearsBriefly" methodname="RoundTorchNeedsLineOfSightAndExposesBearsBriefly" classname="LiveFarm" runstate="Runnable" seed="853706781" result="Passed" start-time="2026-12-28 10:40:25Z" end-time="2026-12-28 10:40:26Z" duration="1.266546" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1086" name="SameInputBotReplaysAndMatchesNormalSpeed" fullname="LiveFarm.SameInputBotReplaysAndMatchesNormalSpeed" methodname="SameInputBotReplaysAndMatchesNormalSpeed" classname="LiveFarm" runstate="Runnable" seed="568832293" result="Passed" start-time="2026-12-28 10:40:26Z" end-time="2026-12-28 10:40:43Z" duration="16.226354" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[replay 0 units=10 presses=7 score=42 elapsed=11.989
+replay 1 units=10 presses=7 score=42 elapsed=0.212
+replay 2 units=10 presses=7 score=42 elapsed=0.210
+replay 3 units=0 presses=0 score=0 elapsed=0.179
+]]></output>
+        </test-case>
+        <test-case id="1028" name="SeasonalFarmActionsAndHints" fullname="LiveFarm.SeasonalFarmActionsAndHints" methodname="SeasonalFarmActionsAndHints" classname="LiveFarm" runstate="Runnable" seed="196347081" result="Passed" start-time="2026-12-28 10:40:43Z" end-time="2026-12-28 10:40:51Z" duration="8.433933" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1097" name="SkipFirstDaySurvivesRestart" fullname="LiveFarm.SkipFirstDaySurvivesRestart" methodname="SkipFirstDaySurvivesRestart" classname="LiveFarm" runstate="Runnable" seed="1583608462" result="Passed" start-time="2026-12-28 10:40:51Z" end-time="2026-12-28 10:40:53Z" duration="1.748505" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1094" name="TailwindAddsGrainWithoutFreePoints" fullname="LiveFarm.TailwindAddsGrainWithoutFreePoints" methodname="TailwindAddsGrainWithoutFreePoints" classname="LiveFarm" runstate="Runnable" seed="662248218" result="Passed" start-time="2026-12-28 10:40:53Z" end-time="2026-12-28 10:40:54Z" duration="0.839070" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1023" name="ThirtyDaysBothWithAndWithoutTenReloads" fullname="LiveFarm.ThirtyDaysBothWithAndWithoutTenReloads" methodname="ThirtyDaysBothWithAndWithoutTenReloads" classname="LiveFarm" runstate="Runnable" seed="1652629679" result="Passed" start-time="2026-12-28 10:40:54Z" end-time="2026-12-28 10:40:55Z" duration="0.838455" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1013" name="ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent" fullname="LiveFarm.ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent" methodname="ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent" classname="LiveFarm" runstate="Runnable" seed="1049030646" result="Passed" start-time="2026-12-28 10:40:55Z" end-time="2026-12-28 10:40:55Z" duration="0.897408" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1027" name="ThreeMiddayViewsChangeByAtLeastAQuarter" fullname="LiveFarm.ThreeMiddayViewsChangeByAtLeastAQuarter" methodname="ThreeMiddayViewsChangeByAtLeastAQuarter" classname="LiveFarm" runstate="Runnable" seed="1469441733" result="Passed" start-time="2026-12-28 10:40:55Z" end-time="2026-12-28 10:40:56Z" duration="0.885106" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1070" name="ThreeOptionsSaveAndRepeat" fullname="LiveFarm.ThreeOptionsSaveAndRepeat" methodname="ThreeOptionsSaveAndRepeat" classname="LiveFarm" runstate="Runnable" seed="52647469" result="Passed" start-time="2026-12-28 10:40:56Z" end-time="2026-12-28 10:40:59Z" duration="2.759229" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1014" name="ThrownSpearFallsClearOfTheBeachRocks" fullname="LiveFarm.ThrownSpearFallsClearOfTheBeachRocks" methodname="ThrownSpearFallsClearOfTheBeachRocks" classname="LiveFarm" runstate="Runnable" seed="1523384983" result="Passed" start-time="2026-12-28 10:40:59Z" end-time="2026-12-28 10:41:01Z" duration="1.759447" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1042" name="TravelMatchesPlantedFeetAtWalkFlankAndRun" fullname="LiveFarm.TravelMatchesPlantedFeetAtWalkFlankAndRun" methodname="TravelMatchesPlantedFeetAtWalkFlankAndRun" classname="LiveFarm" runstate="Runnable" seed="1288511697" result="Passed" start-time="2026-12-28 10:41:01Z" end-time="2026-12-28 10:41:02Z" duration="1.159245" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1020" name="TrueCampaignFromTitleToLastRaid" fullname="LiveFarm.TrueCampaignFromTitleToLastRaid" methodname="TrueCampaignFromTitleToLastRaid" classname="LiveFarm" runstate="Runnable" seed="465040737" result="Passed" start-time="2026-12-28 10:41:02Z" end-time="2026-12-28 10:41:07Z" duration="4.834581" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Full input campaign 걸린 시간   2일      ·      총 수확   661알      ·      지켜낸 밤   2회 stage 3 inputs 149
+]]></output>
+        </test-case>
+        <test-case id="1041" name="TwentyAchievementsHaveDistinctRulesNotifyAndPersist" fullname="LiveFarm.TwentyAchievementsHaveDistinctRulesNotifyAndPersist" methodname="TwentyAchievementsHaveDistinctRulesNotifyAndPersist" classname="LiveFarm" runstate="Runnable" seed="1721825821" result="Passed" start-time="2026-12-28 10:41:07Z" end-time="2026-12-28 10:41:11Z" duration="3.803081" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1088" name="WalkingAndDuskRespectManualEquipment" fullname="LiveFarm.WalkingAndDuskRespectManualEquipment" methodname="WalkingAndDuskRespectManualEquipment" classname="LiveFarm" runstate="Runnable" seed="1140421807" result="Passed" start-time="2026-12-28 10:41:11Z" end-time="2026-12-28 10:41:13Z" duration="1.965701" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1093" name="WeaponContactsAt120Hz" fullname="LiveFarm.WeaponContactsAt120Hz" methodname="WeaponContactsAt120Hz" classname="LiveFarm" runstate="Runnable" seed="709156872" result="Passed" start-time="2026-12-28 10:41:13Z" end-time="2026-12-28 10:41:14Z" duration="1.178235" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1091" name="WeaponContactsAt30Hz" fullname="LiveFarm.WeaponContactsAt30Hz" methodname="WeaponContactsAt30Hz" classname="LiveFarm" runstate="Runnable" seed="2112422343" result="Passed" start-time="2026-12-28 10:41:14Z" end-time="2026-12-28 10:41:15Z" duration="1.046430" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1092" name="WeaponContactsAt60Hz" fullname="LiveFarm.WeaponContactsAt60Hz" methodname="WeaponContactsAt60Hz" classname="LiveFarm" runstate="Runnable" seed="61668128" result="Passed" start-time="2026-12-28 10:41:15Z" end-time="2026-12-28 10:41:16Z" duration="1.043396" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1024" name="WindowsReleaseRunsTwoMinutesAtFullHD" fullname="LiveFarm.WindowsReleaseRunsTwoMinutesAtFullHD" methodname="WindowsReleaseRunsTwoMinutesAtFullHD" classname="LiveFarm" runstate="Runnable" seed="150694792" result="Passed" start-time="2026-12-28 10:41:16Z" end-time="2026-12-28 10:41:17Z" duration="1.011233" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:\UnityProjects\raise-farm\RaiseFarm\Evidence\test_results\P01-PlayMode.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

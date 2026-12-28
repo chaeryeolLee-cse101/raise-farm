@@ -26,6 +26,44 @@ namespace RaiseFarm.Forest
             }
             shots.Clear();
         }
+        // Pixel bounds from the rendered HUD, not the unscaled editor Game view.
+        static void MeasureLabels(FarmWatch w,Canvas ui,Camera cam,StringBuilder log)
+        {
+            if(!w.State.Round || !w.State.Dark)return;
+            var marks=new System.Collections.Generic.List<Rect>();
+            var heads=new System.Collections.Generic.List<Rect>();
+            int alive=0,pairs=0,blocked=0,off=0;
+            int width=cam.pixelWidth,height=cam.pixelHeight;
+            foreach(var e in w.Enemies){
+                if(!e || e.Dead || !e.gameObject.activeInHierarchy)continue;
+                alive++;
+                var draw=e.head.GetComponent<MeshRenderer>();
+                Vector3 mid=draw?draw.bounds.center:e.head.position;
+                var v=cam.WorldToScreenPoint(mid);
+                if(v.z<.02f)continue;
+                Vector3 r=draw?draw.bounds.extents:Vector3.one*.16f;
+                float half=Mathf.Max(r.x,r.z)*.8f;
+                var hi=cam.WorldToScreenPoint(mid+cam.transform.up*(r.y*.86f)+cam.transform.right*half);
+                var box=Rect.MinMaxRect(2*v.x-hi.x,2*v.y-hi.y,hi.x,hi.y);
+                heads.Add(box);
+                log.AppendLine($"head {e.role.title} {box} {r:F3}");
+            }
+            Vector3[] corners=new Vector3[4];
+            foreach(var label in ui.GetComponentsInChildren<Text>()){
+                if(label.transform.parent.name!="Raid bearing")continue;
+                var rect=(RectTransform)label.transform.parent;
+                rect.GetWorldCorners(corners);
+                var a=cam.WorldToScreenPoint(corners[0]);var b=cam.WorldToScreenPoint(corners[2]);
+                var bounds=Rect.MinMaxRect(a.x,a.y,b.x,b.y);
+                if(a.x<-.1f || b.x>width+.1f || a.y<-.1f || b.y>height+.1f)off++;
+                foreach(var old in marks)if(old.Overlaps(bounds))pairs++;
+                foreach(var head in heads)if(head.Overlaps(bounds))blocked++;
+                marks.Add(bounds);
+                log.AppendLine($"tag {label.text} {bounds} glyphs {label.preferredWidth:F1}/{label.rectTransform.rect.width:F1}");
+            }
+            log.AppendLine($"labels={marks.Count} living={alive} overlap={pairs} face={blocked} edge={off}");
+        }
+
         public static string Snap(FarmWatch watch,string path,int width=1920)
         {
             var cam=watch.J.Player.Eye;
@@ -53,6 +91,7 @@ namespace RaiseFarm.Forest
                     if(t.preferredWidth>size.x+1 || t.preferredHeight>size.y+1 || size.x<=0 || size.y<=0)
                         report.AppendLine("CLIPPED "+t.name);
                 }
+                MeasureLabels(watch,ui,cam,report);
                 var icon=ui.GetComponentInChildren<BenchIcon>();
                 if(watch.Hammering && watch.J.liveHands){
                     float gap=watch.J.liveHands.ContactGap(watch.mallet,.033f);

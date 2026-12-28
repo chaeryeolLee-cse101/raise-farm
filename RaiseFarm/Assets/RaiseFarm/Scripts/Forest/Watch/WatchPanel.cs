@@ -208,7 +208,8 @@ namespace RaiseFarm.Forest
                 goal.rectTransform.anchorMin=goal.rectTransform.anchorMax=new Vector2(side?(left?.045f:.955f):v.x,side?.5f:Clamp(v.y,.19f,.72f));
             }
             int n=0,atLeft=0,atRight=0;
-            if(!quiet && s.Dark)foreach(var e in w.Enemies)
+            if(!quiet && s.Dark && s.Round)n=ArrangeBearings(cam,w);
+            else if(!quiet && s.Dark)foreach(var e in w.Enemies)
             {
                 if(!e.gameObject.activeSelf || e.Dead || n==enemyMarks.Length)continue;
                 var p=cam.WorldToViewportPoint(e.Aim+Vector3.up*(e.Beast?.53f:.93f));
@@ -217,16 +218,100 @@ namespace RaiseFarm.Forest
                 var ui=enemyMarks[n];ui.gameObject.SetActive(true);
                 ui.rectTransform.anchorMin=ui.rectTransform.anchorMax=new Vector2(off?(left?.044f:.956f):p.x,off?.31f+.043f*(left?atLeft++:atRight++):Clamp(p.y,.18f,.79f));
                 enemyText[n].text=(off?(left?"◀ ":"▶ "):"")+(e.role!=null?e.role.Badge(e.wind>0,e.retreat):e.wind>0?"위험":e.retreat?"도주":e.Shielded?"방패":RoundToInt(100*e.Fraction)+"%");
-                if(s.Round){
-                    string warning=e.retreat?"도주":e.fire>0?"밭 공격":e.wind>0?"위험":e.leader?w.LeaderName:e.role.line==RaidRole.Howler?"울음 늑대":e.role.title;
-                    enemyText[n].text=(off?(left?"◀ ":"▶ "):"")+warning;
-                    enemyText[n].fontSize=warning.Length>5?15:17;
-                }
                 enemyText[n].color=e.wind>0?Color.white:Cinder;
                 ui.color=e.wind>0 || e.fire>0?new Color(.71f,.16f,.044f,.95f):new Color(.092f,.04f,.026f,.79f);
                 n++;
             }
             for(;n<enemyMarks.Length;n++)enemyMarks[n].gameObject.SetActive(false);
+        }
+        // Keep every warning, including off-screen attackers. Reserve projected faces before
+        // placing any text, so a later visitor can't have its eyes covered by an earlier tag.
+        readonly Rect[] faces=new Rect[12],plates=new Rect[12];
+        readonly Raider[] onField=new Raider[12];
+        readonly string[] localTag=new string[12];
+        readonly int[] bearingSide=new int[12];
+        readonly float[] bearingWidth=new float[12];
+        int ArrangeBearings(Camera cam,FarmWatch w)
+        {
+            int count=0;
+            var size=((RectTransform)root).rect.size;
+            float sx=Max(1,size.x),sy=Max(1,size.y);
+            var eye=cam.transform;
+            foreach(var e in w.Enemies){
+                if(!e || !e.gameObject.activeInHierarchy || e.Dead)continue;
+                if(count==onField.Length)break;
+                int n=count++;
+                onField[n]=e;
+                var mesh=e.head.GetComponent<MeshRenderer>();
+                var head=mesh?mesh.bounds:new Bounds(e.head.position,Vector3.one*.34f);
+                var c=cam.WorldToViewportPoint(head.center);
+                var ext=head.extents;
+                var hi=cam.WorldToViewportPoint(head.center+eye.right*Max(ext.x,ext.z)+eye.up*ext.y);
+                float dx=Abs(hi.x-c.x)*sx+6,dy=Abs(hi.y-c.y)*sy+6;
+                faces[n]=c.z<=.04f?new Rect(-200,-200,0,0):new Rect(c.x*sx-dx,c.y*sy-dy,dx*2,dy*2);
+            }
+
+            int atLeft=0,atRight=0;
+            for(int n=0;n<count;n++){
+                var e=onField[n];
+                var p=cam.WorldToViewportPoint(e.Aim);
+                bool off=p.z<.04f || p.x<.04f || p.x>.96f;
+                bool left=Vector3.Dot(eye.right,e.Aim-eye.position)<0;
+                var tag=enemyMarks[n];var copy=enemyText[n];tag.gameObject.SetActive(true);
+                string warning=e.retreat?"도주":e.fire>0?"밭 공격":e.wind>0?"위험":e.leader?w.LeaderName:e.role.line==RaidRole.Howler?"울음 늑대":e.role.title;
+                int side=off?(left?-1:1):0;
+                if(localTag[n]!=warning || bearingSide[n]!=side){
+                    localTag[n]=warning;bearingSide[n]=side;
+                    copy.fontSize=warning.Length>5?16:18;
+                    copy.text=off?(left?"◀ ":"▶ ")+warning:warning;
+                    bearingWidth[n]=Max(62,Ceil(copy.preferredWidth)+24);
+                    tag.rectTransform.sizeDelta=copy.rectTransform.sizeDelta=new Vector2(bearingWidth[n],32);
+                }
+                copy.color=e.wind>0?Color.white:Cinder;
+                tag.color=e.wind>0 || e.fire>0?new Color(.68f,.122f,.044f,.96f):new Color(.076f,.039f,.026f,.87f);
+                float width=bearingWidth[n];
+                var face=faces[n];
+                float x=off?(left?27+width*.5f:sx-27-width*.5f):face.center.x;
+                float y=off?.30f*sy+41*(left?atLeft++:atRight++):face.yMax+22;
+                var r=FindLabel(n,count,x,y,width,sx,sy);
+                plates[n]=r;
+                tag.rectTransform.anchorMin=tag.rectTransform.anchorMax=new Vector2(r.center.x/sx,r.center.y/sy);
+            }
+            return count;
+        }
+        Rect FindLabel(int n,int count,float x,float y,float width,float sx,float sy)
+        {
+            // Try the nearest spot above the head first, then the flanks for a close enemy.
+            const float height=32,step=40;
+            float left=width*.5f+16,right=sx-left,bottom=.19f*sy,top=sy-244;
+            y=Clamp(y,bottom,top);
+            x=Clamp(x,left,right);
+            Rect box=default;
+            bool Free(float atX,float atY){
+                if(atY<bottom || atY>top)return false;
+                box=new Rect(Clamp(atX,left,right)-width*.5f,atY-height*.5f,width,height);
+                Rect space=new Rect(box.x-4,box.y-3,width+8,height+6);
+                for(int j=0;j<count;j++)if(space.Overlaps(faces[j]))return false;
+                for(int j=0;j<n;j++)if(space.Overlaps(plates[j]))return false;
+                if(space.Overlaps(new Rect(sx*.5f-21,sy*.5f-21,42,42)))return false;
+                return true;
+            }
+            if(Free(x,y))return box;
+            var head=faces[n];
+            float dx=Max(width+9,head.width*.5f+width*.5f+10);
+            for(int k=0;k<=5;k++){
+                float up=y+k*step;
+                if(k>0 && Free(x,up))return box;
+                if(Free(x-dx,up) || Free(x+dx,up))return box;
+            }
+            for(int k=1;k<=6;k++){
+                float down=y-k*step;
+                if(Free(x-dx,down) || Free(x+dx,down) || Free(x,down))return box;
+            }
+            for(float h=top;h>=bottom;h-=step)
+                for(float d=0;d<=sx;d+=width+10)
+                    if(Free(x-d,h) || Free(x+d,h))return box;
+            return box;
         }
     }
 }
