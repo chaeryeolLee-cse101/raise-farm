@@ -62,7 +62,7 @@ class Part:
         for v,c in zip(colours.data,self.rgb):v.color_srgb=(*[x/255 for x in c],1)
         obj=bpy.data.objects.new(name,mesh)
         bpy.context.collection.objects.link(obj)
-        obj.location=(3.55*(i%3),4*(i//3),.65)
+        obj.location=(3.55*(i%3),4*(i//3),0 if name.startswith('Flare') else .65)
         for poly in mesh.polygons:poly.use_smooth=True
         with (dest/(name+'.bin')).open('wb') as f:
             f.write(struct.pack('<ii',len(self.v),len(self.tri)))
@@ -70,6 +70,56 @@ class Part:
                 p=v.co;n=v.normal
                 f.write(struct.pack('<fffBBBffff',p.x,p.z,p.y,*self.rgb[k],self.wind[k],n.x,n.z,n.y))
             for a,b,c in self.tri:f.write(struct.pack('<iii',a,c,b))
+
+def flare(index):
+    """Build a broad root collar as one bark surface. The upper ring fits
+    the original axe cut at 43.4 cm. A separate seed preserves every bough."""
+    rand=random.Random(14291+index*151)
+    n=48
+    tree=Part()
+    count=(6,5,7,6,7,5)[index]
+    phase=index*2.399+.43
+    roots=[]
+    for k in range(count):
+        angle=phase+(k+rand.uniform(-.14,.14))*math.tau/count
+        reach=rand.uniform(.268,.323) if k==0 else rand.uniform(.158,.292)
+        width=rand.uniform(.158,.211)
+        roots.append((angle,reach,width,rand.uniform(-.245,.245)))
+    # Below-ground shelf, toe, arch, shoulder, stem and cut.
+    rings=[(-.069,.398,1.17,1),(.026,.388,1.04,.94),(.098,.374,.696,.71),
+           (.198,.361,.323,.37),(.323,.348,.098,.12),(.434,.34,0,0)]
+    for j,(top,base,weight,sweep) in enumerate(rings):
+        for k in range(n):
+            a=k*math.tau/n
+            swell=.007*math.cos(3*a+phase)+.005*math.sin(8*a+2*phase)
+            for az,length,width,turn in roots:
+                d=a-az-turn*sweep
+                # Broad at the shoulder, curving into a narrower toe.
+                falloff=width*(1.34-.34*sweep)
+                swell+=length*math.exp((math.cos(d)-1)/(falloff*falloff))
+            if index==0:
+                # Ground beside the binding on the first tree is packed down.
+                # Turn the flare into the soil before it reaches the coiled rope.
+                bearing=math.atan2(-.2191,-.76)
+                swell*=1-.955*math.exp((math.cos(a-bearing)-1)/.145)
+            y=top
+            if 0<j<len(rings)-1:
+                y+=.009*math.sin(4*a+phase)*math.sin(math.pi*j/(len(rings)-1))
+            tree.point(radial(a)*(base+weight*swell)+up*y,
+                       tone(0x78604b,.87+.10*math.sin(9*a+phase)+.13*min(1,2*swell)))
+            if j:
+                x=(j-1)*n+k
+                b=(j-1)*n+(k+1)%n
+                tree.tri.extend(((x,b,x+n),(x+n,b,b+n)))
+    # Separate cap normals. The buried end may be concave between two roots.
+    for start,direction in ((0,-1),((len(rings)-1)*n,1)):
+        middle=tree.point(up*tree.v[start].z,tone(0x78604b,1))
+        edge=len(tree.v)
+        for k in range(n):
+            tree.point(tree.v[start+k],tree.rgb[start+k])
+        for k in range(n):
+            tree.tri.append((middle,edge+k,edge+(k+direction)%n))
+    return tree
 
 for i in range(6):
     random.seed(4251+i*87)
@@ -131,4 +181,5 @@ for i in range(6):
                     leaves.leaf(anchor,delta.normalized(),R(.138,.228),hue,lum)
     bark.export('Bole'+str(i),i)
     leaves.export('Sprays'+str(i),i)
+    flare(i).export('Flare'+str(i),i)
 bpy.ops.wm.save_as_mainfile(filepath=str(dest/'CoastalTrees.blend'))

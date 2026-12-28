@@ -649,3 +649,24 @@
 **유지**  [전](Builds/RoundWork/P22ref/cup15.png) · [후](Builds/RoundWork/P22b/cup15.png)  [개울부터 밭까지 전](Evidence/round/polish/P22/before.csv)과 [후](Evidence/round/polish/P22/pour.csv)를 비교했다. 양손이 기울기 시작하면 손 안의 물이 줄어들면서 [손 앞에서 흘러나오고](Builds/RoundWork/P22b/pour.png) 흙 가까이에서 흩어진다. 손을 내린 뒤에 남은 물도 밭으로 떨어진다. [두 시대의 세 속도](Evidence/round/polish/P22/water-rates.csv) 모두 총 22방울이다. [이전 1회](Evidence/round/polish/P22/old-rates.csv)에서 12~22회로 나눴다. 처음은 누른 뒤 0.217~0.233초, 마지막은 0.592~0.600초다. 모두 물 표면 앞끝에서 1.21cm 안에 생겨 아래로 움직인다. 화면에서 사라지기 직전 밭 중심과의 가로 거리는 최대 22.85cm, 높이는 17.95cm 이하다. 흙이 젖는 시점은 30·60·120프레임에서 각각 21·42·85번째 그대로다. [청동 콩밭](Builds/RoundWork/P22b/beanPour.png)은 햇빛이 강해 물방울이 덜 선명하다. 물이 밭 흙 전체에 퍼지는 순간은 여전히 한 번에 바뀐다.
 
 [전체 104개 검사](Evidence/test_results/P22b.json) 중 104개 통과, [콘솔](Evidence/test_results/P22b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P22/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P22/frames.csv) 58.01FPS, 가장 느린 1초 71.68FPS. 여섯 번 모두 57%를 넘겨 손을 떼면 다시 3회분, 마치면 2회분과 빈손이었다. 나머지 작업 시간, 흙 위치·속도 314건과 소리는 같다. 붓는 동안 이동용 작은 물방울을 줄여 흙 조각이 저장되는 순번은 한 칸씩 달라졌다. 같은 96개를 돌려 쓴다.
+
+### 23번째 바퀴 · 숲과 빛 3/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P23ref/hoe2.png) | 괭이 자루는 두 손에 걸려 있고 끝까지 끈이 보인다. 앞손이 멀리 나가면서 팔꿈치 쪽 소매는 길게 한 방향으로 이어진다. |
+| [무기 타격](Builds/RoundWork/P23ref/pikeHit.png) | 청동 창날이 약탈자 팔에서 멎을 때 칼날의 비친 빛과 창끝이 구분된다. 몸을 뒤로 돌리는 자세는 피격 전과 비슷하다. |
+| [적의 모습과 움직임](Builds/RoundWork/P23ref/raider13.png) | 옆길로 들어선 약탈자는 얼굴을 먼저 돌린다. 다리와 달리 양 팔은 뛰기 시작할 때 같은 높이로 벌어진다. |
+| [밤의 시인성](Builds/RoundWork/P23ref/wolf8.png) | 늑대 옆면과 다리는 나뉜다. 밤에 헛간 근처 나무 밑은 바닥보다 훨씬 어두워 작은 뿌리들이 발보다 먼저 눈에 걸린다. |
+| [숲과 빛](Builds/RoundWork/P23ref/rootsSun.png) | 마당 나무들의 뿌리는 다 같은 방위에 동일한 모양으로 놓여 있다. 원뿔의 뾰족한 끝 여럿이 땅으로 급히 들어가며 앞줄에서는 밧줄과 겹치는 곳도 있다. |
+| [농사 동작](Builds/RoundWork/P23ref/cup15.png) | 물방울이 손 앞과 흙 사이를 잇는다. 물이 날아오는 동안에는 살구색 흙이 남고 닿을 때 밭 전체가 동시에 갈색으로 변한다. |
+| [소리](Builds/RoundWork/P23ref/Bronze.wav) | 두 번의 방향 신호 뒤에는 높은 금속성 타격 소리가 두드러진다. 가죽 옷이나 나무 자루에 힘이 전달되는 소리는 첫 순간에 몰려 있다. |
+| [화면 글자](Builds/RoundWork/P23ref/small28.png) | 작은 화면에서 짐승이 가까이 오면 이름이 머리에서 옆으로 떨어져 있다. 화면 윗줄과 아래 도움 글의 배경은 땅과 등불을 가린다. |
+
+**선택과 합격 기준**  같은 모양의 날카로운 뿌리를 고른다. [여섯 그루 단면](Builds/RoundWork/P23ref/section.csv)을 지면에서 4·12·27cm 위 높이마다 한 바퀴 360방향에서 잰다. 4cm 높이에서 반지름 45.5cm를 넘는 봉우리는 나무마다 15개다. 1도 옆과 반지름이 3cm 넘게 다른 곳은 매번 63개, 가장 큰 차이는 41.44cm다. 이 봉우리는 각각 4~9개, 차이가 큰 곳 10개 이하, 최대 차이 5cm 이내로 줄인다. 단면에서 가장 긴 반지름은 62~79cm, 면적은 0.60~0.88㎡로 둔다. 여섯 단면 모두 모양이 달라야 한다. 밑동 하나에 삼각형 608개를 넘기지 않는다. 기존 벌목 위치와 통행, 가지와 잎 수를 유지한다. 이전 장면들과 공유하는 밑동은 그대로 두고 이 장면 여섯 그루의 연결만 편집기에서 바꾼다.
+
+- [첫 밑동](Builds/RoundWork/P23/rootsSun.png)은 단면 기준을 통과했지만 사진 오른쪽 뿌리가 밧줄 가장자리에 닿아 보였다. 실제 밧줄을 감싸는 원의 반지름은 최대 31.64cm다. 밑동의 묻힌 부분까지 평면에 내려 본 가장 가까운 모서리는 원 중심에서 18.04cm라 서로 겹칠 가능성이 남는다. 밧줄 위치를 옮기지 않고 그 방향 뿌리만 더 일찍 땅속으로 들어가도록 한다. 두 나무 모두 원 밖 2cm 이상 여유를 두고 기존 조건도 지킨다. 편집기가 장면 재생 후 저장 표시를 다시 켜서 상태를 확인한 뒤 편집기로 저장했다. 재생 직전 보관본과 내용이 일치했다.
+
+**유지**  [전](Builds/RoundWork/P23ref/rootsSun.png) · [후](Builds/RoundWork/P23b/rootsSun.png)  Blender에서 만들고 편집기에서 해안 장면의 밑동 여섯 개만 연결했다. [낮](Builds/RoundWork/P23b/stemsSun.png)과 [밤](Builds/RoundWork/P23b/rootsDusk.png) 모두 뿌리가 밧줄을 가로지르지 않는다. [밧줄을 감싸는 원](Evidence/round/polish/P23/rope.txt)과 양쪽 뿌리의 여유는 5.38cm와 14.47cm다. 지상 4cm [이전 단면](Evidence/round/polish/P23/before.csv)과 [새 단면](Evidence/round/polish/P23/section.csv)에서 봉우리는 15→5~9개, 1도 차이로 반지름이 3cm 넘게 바뀌는 곳은 나무당 63→0곳이다. 최대 차이는 41.44→2.27cm 이하다. 가장 긴 반지름은 65.6~69.2cm, 단면적은 0.708~0.859㎡다. 두 그루씩 15쌍의 같은 방향 반지름 차이는 가장 닮은 쌍도 평균 5.93cm다. 밑동 삼각형은 한 그루에 608→576개다. 밑동 위 도끼 자국과 만나는 곳에는 밝기가 다른 가는 띠가 남아 있다.
+
+[전체 104개 검사](Evidence/test_results/P23b.json) 중 104개 통과, [콘솔](Evidence/test_results/P23b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P23/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P23/frames.csv) 58.88FPS, 가장 느린 1초 71.70FPS. [벌목 위치와 잎 수](Evidence/round/polish/P23/grove.csv)는 같았고 충돌 폭도 유지했다. 줄기·가지와 잎은 Blender에서 다시 내보낸 파일 12개가 모두 같은 내용이라 기존 것을 유지했다. 잎은 13,500장이다. 숲 소품 115개 검사에서 누락은 없었다. 전후 79장씩 찍었고 동작 239시점과 소리 9종이 같았다.

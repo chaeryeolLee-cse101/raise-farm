@@ -184,6 +184,45 @@ namespace RaiseFarm.Forest
         }
 
         // Three angles of the original six fellable trees, from the yard and the stream.
+        // Radial section of the displayed mesh above the ground, independent
+        // of vertex order. The same metric works for both separated roots
+        // and a single continuous bark surface.
+        static void RootSection(ForestTree tree,int index,StringBuilder log)
+        {
+            var flare=tree.transform.Find("Root flare");
+            var mesh=flare.GetComponent<MeshFilter>().sharedMesh;
+            var points=mesh.vertices;
+            for(int v=0;v<points.Length;v++)points[v]=flare.TransformPoint(points[v])-tree.transform.position;
+            var ids=mesh.triangles;
+            foreach(float height in new[]{.04f,.12f,.27f}){
+                var radius=new float[360];
+                int hits=0;Vector2 first=default;
+                void Edge(Vector3 from,Vector3 to){
+                    if((from.y<=height)==(to.y<=height))return;
+                    var cut=Vector3.LerpUnclamped(from,to,(height-from.y)/(to.y-from.y));
+                    Vector2 p=new(cut.x,cut.z);
+                    if(hits++==0){first=p;return;}
+                    var ab=p-first;
+                    static float Cross(Vector2 a,Vector2 b)=>a.x*b.y-a.y*b.x;
+                    for(int i=0;i<360;i++){
+                        float a=i*Mathf.Deg2Rad;
+                        Vector2 ray=new(Mathf.Cos(a),Mathf.Sin(a));
+                        float det=Cross(ray,ab);
+                        if(Mathf.Abs(det)<1e-8f)continue;
+                        float u=Cross(first,ray)/det;
+                        if(u<-.0001f || u>1.0001f)continue;
+                        radius[i]=Mathf.Max(radius[i],Cross(first,ab)/det);
+                    }
+                }
+                for(int i=0;i<ids.Length;i+=3){
+                    var a=points[ids[i]];var b=points[ids[i+1]];var c=points[ids[i+2]];
+                    hits=0;Edge(a,b);Edge(b,c);Edge(c,a);
+                }
+                for(int i=0;i<360;i++)
+                    log.AppendLine(FormattableString.Invariant($"{index},{height:F2},{i},{radius[i]:F6},{ids.Length/3},{tree.transform.position.y:F5},{tree.Hinge.y:F5},{tree.standing.bounds.size.x:F5}"));
+            }
+        }
+
         public IEnumerator InspectGrove(string folder)
         {
             if(!AtTitle || HasContinue || string.IsNullOrEmpty(FarmArchive.Session))throw new InvalidOperationException("Empty test slot required");
@@ -193,6 +232,7 @@ namespace RaiseFarm.Forest
             var s=State;
             float old=Time.captureDeltaTime;int step=OnDemandRendering.renderFrameInterval;
             Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
+            var sections=new StringBuilder("tree,height,angle,radius,triangles,baseY,hinge,width\n");
             var shapes=new StringBuilder("tree,count,stride,length,ratio,wide,longer\n");
             var log=new StringBuilder("tree,wood,foliage,width,height,roots,hinge,standing,trunkVertices,leafVertices,triangles\n");
             try{
@@ -202,6 +242,7 @@ namespace RaiseFarm.Forest
                     var tree=J.grove[i];
                     var wood=tree.bole.Find("Windfall "+i).GetComponent<MeshFilter>().sharedMesh;
                     var crown=tree.crown.Find("Olive sprays "+i).GetComponent<MeshFilter>().sharedMesh;
+                    RootSection(tree,i,sections);
                     LeafShape(crown,i,shapes);
                     log.AppendLine(FormattableString.Invariant($"{i},{wood.name},{crown.name},{crown.bounds.size.x:F3},{crown.bounds.size.y:F3},{tree.transform.position.y:F3},{tree.Hinge.y:F3},{tree.standing.enabled},{wood.vertexCount},{crown.vertexCount},{(wood.GetIndexCount(0)+crown.GetIndexCount(0))/3}"));
                 }
@@ -221,10 +262,18 @@ namespace RaiseFarm.Forest
                     Watch(new(3.28f,0,2.16f),new(-.51f,2.07f,.53f));
                     for(int i=0;i<8;i++)yield return null;
                     lens.Queue(this,folder+"/creek"+hour);yield return null;
+                    var close=J.grove[1].transform.position;
+                    Watch(close+new Vector3(-.21f,0,-1.76f),close+Vector3.up*.32f);
+                    for(int i=0;i<10;i++)yield return null;
+                    lens.Queue(this,folder+"/roots"+hour);yield return null;
+                    Watch(new(-.48f,0,-.97f),new(.12f,.29f,1.73f));
+                    for(int i=0;i<10;i++)yield return null;
+                    lens.Queue(this,folder+"/stems"+hour);yield return null;
                 }
                 RequireRound(lens.Error==null,lens.Error);
             }finally{
                 bot.Disconnect();OnDemandRendering.renderFrameInterval=step;Time.captureDeltaTime=old;
+                File.WriteAllText(folder+"/section.csv",sections.ToString());
                 File.WriteAllText(folder+"/shape.csv",shapes.ToString());
                 File.WriteAllText(folder+"/grove.csv",log.ToString());
             }

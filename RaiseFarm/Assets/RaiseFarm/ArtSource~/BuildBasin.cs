@@ -34,15 +34,19 @@ class PassMesh {
     public void Tri(Vector3 a,Vector3 b,Vector3 c,Color32 col){
         int n=pos.Count;V(a,col);V(b,col);V(c,col);index.Add(n);index.Add(n+1);index.Add(n+2);
     }
-    public Mesh Save(string name){
-        string path="Assets/RaiseFarm/Models/Basin/"+name+".asset";
-        var m=AssetDatabase.LoadAssetAtPath<Mesh>(path);
-        bool fresh=!m;
-        if(fresh)m=new Mesh{name=name};else m.Clear();
+    public void Write(Mesh m){
+        m.Clear();
         m.indexFormat=pos.Count>65535?IndexFormat.UInt32:IndexFormat.UInt16;
         m.SetVertices(pos);m.SetColors(tint);m.SetUVs(0,uv);m.SetTriangles(index,0);
         if(shading.Count>0){m.SetNormals(shading);m.SetUVs(1,cloth);}else m.RecalculateNormals();
         m.RecalculateBounds();
+    }
+    public Mesh Save(string name){
+        string path="Assets/RaiseFarm/Models/Basin/"+name+".asset";
+        var m=AssetDatabase.LoadMainAssetAtPath(path) as Mesh;
+        bool fresh=!m;
+        if(fresh)m=new Mesh{name=name};
+        Write(m);
         if(fresh)AssetDatabase.CreateAsset(m,path);else EditorUtility.SetDirty(m);
         return m;
     }
@@ -416,6 +420,34 @@ class Basin {
         for(int n=0;n<triangles*3;n++)g.index.Add(r.ReadInt32());
         return g;
     }
+    // Keep a tree's stationary roots together with its other bark mesh
+    // in the asset file. Never change the elm prefab used by older scenes.
+    public void GroundTrees(Journey j){
+        for(int i=0;i<6;i++){
+            var tree=j.grove[i];
+            var root=tree.transform.Find("Root flare").GetComponent<MeshFilter>();
+            var stem=tree.bole.Find("Windfall "+i).GetComponent<MeshFilter>().sharedMesh;
+            string file=AssetDatabase.GetAssetPath(stem);
+            if(file!="Assets/RaiseFarm/Models/Basin/Windfall "+i+".asset")
+                throw new InvalidOperationException("Unexpected coastal tree "+i);
+            var collar=TreePart("Flare"+i);
+            if(collar.index.Count>3*608 || collar.pos.Count<100 ||
+                Abs(collar.pos.Max(v=>v.y)-.434f)>.0001f || collar.pos.Min(v=>v.y)>-.04f)
+                throw new InvalidDataException("Check root dimensions "+i);
+            string label="Coastal roots "+i;
+            var m=AssetDatabase.LoadAllAssetsAtPath(file).OfType<Mesh>().SingleOrDefault(p=>p.name==label);
+            if(!m){
+                m=new Mesh{name=label};
+                AssetDatabase.AddObjectToAsset(m,stem);
+            }
+            collar.Write(m);EditorUtility.SetDirty(m);
+            if(root.sharedMesh==m)continue;
+            Undo.RecordObject(root,"Fit coastal roots");
+            root.sharedMesh=m;
+            if(PrefabUtility.IsPartOfPrefabInstance(root))PrefabUtility.RecordPrefabInstancePropertyModifications(root);
+            EditorUtility.SetDirty(root);
+        }
+    }
     void Orchard(Journey j){
         // The existing notch, hinge, falling animation and plot unlock are owned by AxeLesson.
         for(int i=0;i<6;i++){
@@ -434,6 +466,7 @@ class Basin {
             leaves.localPosition=down*1.2f/.7f;leaves.localScale=one/.7f;
             foreach(var t in new[]{tree.crown,tree.bole})PrefabUtility.RecordPrefabInstancePropertyModifications(t);
         }
+        GroundTrees(j);
         j.grove[6].gameObject.SetActive(false);
     }
     public string Run(){
