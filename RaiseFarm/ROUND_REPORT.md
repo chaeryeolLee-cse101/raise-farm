@@ -670,3 +670,26 @@
 **유지**  [전](Builds/RoundWork/P23ref/rootsSun.png) · [후](Builds/RoundWork/P23b/rootsSun.png)  Blender에서 만들고 편집기에서 해안 장면의 밑동 여섯 개만 연결했다. [낮](Builds/RoundWork/P23b/stemsSun.png)과 [밤](Builds/RoundWork/P23b/rootsDusk.png) 모두 뿌리가 밧줄을 가로지르지 않는다. [밧줄을 감싸는 원](Evidence/round/polish/P23/rope.txt)과 양쪽 뿌리의 여유는 5.38cm와 14.47cm다. 지상 4cm [이전 단면](Evidence/round/polish/P23/before.csv)과 [새 단면](Evidence/round/polish/P23/section.csv)에서 봉우리는 15→5~9개, 1도 차이로 반지름이 3cm 넘게 바뀌는 곳은 나무당 63→0곳이다. 최대 차이는 41.44→2.27cm 이하다. 가장 긴 반지름은 65.6~69.2cm, 단면적은 0.708~0.859㎡다. 두 그루씩 15쌍의 같은 방향 반지름 차이는 가장 닮은 쌍도 평균 5.93cm다. 밑동 삼각형은 한 그루에 608→576개다. 밑동 위 도끼 자국과 만나는 곳에는 밝기가 다른 가는 띠가 남아 있다.
 
 [전체 104개 검사](Evidence/test_results/P23b.json) 중 104개 통과, [콘솔](Evidence/test_results/P23b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P23/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P23/frames.csv) 58.88FPS, 가장 느린 1초 71.70FPS. [벌목 위치와 잎 수](Evidence/round/polish/P23/grove.csv)는 같았고 충돌 폭도 유지했다. 줄기·가지와 잎은 Blender에서 다시 내보낸 파일 12개가 모두 같은 내용이라 기존 것을 유지했다. 잎은 13,500장이다. 숲 소품 115개 검사에서 누락은 없었다. 전후 79장씩 찍었고 동작 239시점과 소리 9종이 같았다.
+
+### 24번째 바퀴 · 소리 3/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P24ref/hoe2.png) | 청동 괭이를 들어 올린 두 손의 간격은 넓고 끈이 사이에 남는다. 긴 앞팔의 소매 끝은 빛과 그늘의 경계에서 팔꿈치까지 곧게 뻗는다. |
+| [무기 타격](Builds/RoundWork/P24ref/pikeHit.png) | 찌른 뒤 소매에서 청동 창날이 빠지고 검이 옆으로 지나간다. 빠질 때 날 끝과 적 팔에서 반사되는 빛이 비슷해 짧은 순간 가려진다. |
+| [적의 모습과 움직임](Builds/RoundWork/P24ref/raider13.png) | 약탈자가 횃불 앞에서 먼저 얼굴을 돌리고 발을 옮긴다. 검 쪽 어깨와 빈손 쪽 어깨가 거의 같은 높이로 남는다. |
+| [밤의 시인성](Builds/RoundWork/P24ref/wolf8.png) | 흙길을 가로지르는 늑대의 귀와 꼬리, 앞발은 보인다. 등불에서 먼 쪽 다리와 배의 그림자가 같은 색이라 무릎을 구별하기 어렵다. |
+| [숲과 빛](Builds/RoundWork/P24ref/orchard.png) | 넓게 갈라진 가지와 밑동의 방향은 다르다. 낮에 밑에서 보면 줄기 옆의 밝은 부분은 뿌리까지 거의 같은 폭으로 내려온다. |
+| [농사 동작](Builds/RoundWork/P24ref/cup15.png) | 두 손 사이에서 물이 내려와 밭에 떨어진다. 그 아래 연한 흙 전체가 한 번에 젖고 사방으로 퍼지는 경계는 보이지 않는다. |
+| [소리](Builds/RoundWork/P24ref/Bronze.wav) | 날이 옷에 닿고 다시 나오는 약 0.3초 동안 높은 쇳소리가 남는다. 같은 밤의 나무 경보와 비교해도 묵직한 첫 타격과 옷을 스치는 소리가 구분되지 않는다. |
+| [화면 글자](Builds/RoundWork/P24ref/small28.png) | 작은 화면에서 우두머리의 체력과 무리 예고가 위아래로 보인다. 앞뒤에 선 두 약탈자의 표시가 가깝고 오른쪽 등불 하나는 이름표에 가린다. |
+
+**선택과 합격 기준**  옷에 닿은 창이 종처럼 울리는 점을 고른다. 영상에서 무기가 닿고 빠지는 시점을 참고했다. 소리를 비교할 때는 재질에 따른 차이를 설명한 [Sons of the Forest 제작진의 갑옷 타격 안내](https://store.steampowered.com/news/posts/?appids=1326470&enddate=1684351768&feed=steam_community_announcements)와 [Medieval Dynasty 제작진의 재질별 타격·마찰음 안내](https://store.steampowered.com/news/posts/?appids=1129580&enddate=1742829654&feed=steam_community_announcements)도 함께 봤다. 두 작품의 음원과 파형은 쓰지 않았다. 아래 크기와 시간은 이 게임의 청동 창에만 해당한다. [처음과 나중의 소리 에너지](Builds/RoundWork/P24ref/impact.csv)를 따로 본다. 첫 90밀리초에는 60~330Hz의 비중을 24.41%에서 35~65%로 올리고 650~3,100Hz는 18~48%로 남긴다. 150~360밀리초 구간에서는 좁은 685~825Hz 울림의 비중을 70.53%에서 25% 아래로 낮추고 마찰이 남도록 [그 구간의 실효 크기](Builds/RoundWork/P24ref/audio.csv)를 0.0174에서 0.025~0.055로 높인다. 에너지 90%가 지나가는 시간을 87.9에서 120~245밀리초 사이로 늘린다. 시작은 4밀리초 이내, 정점은 0.72 이하, 전체 실효 크기는 0.055~0.105, 평균값 절댓값은 0.0001 미만에 잘린 점은 없어야 한다. 초당 32,000개씩 15,359개인 길이, [490번째 시점의 명중](Builds/RoundWork/P24ref/blade.csv)과 피해, 다른 효과음 여덟 개는 유지한다.
+
+- [첫 조정](Builds/RoundWork/P24/impact.csv)에서 높은 울림은 4.63%로 줄었다. 처음 저음이 65.17%로 상한을 넘었고, [에너지 90% 시점](Builds/RoundWork/P24/audio.csv)이 88.88밀리초에 그쳤다. [창을 다시 당기는 모습](Builds/RoundWork/P24/pikePull.png)에 맞춰 자루의 첫 울림을 낮추고 마찰이 늦게 일어나도록 바꾼다.
+
+- [첫 성능 검사](Evidence/round/polish/P24/first-run.csv)는 평균 71.86FPS, 최저 18.51FPS로 미달이다. [52.98초와 53.09초](Evidence/round/polish/P24/first-frames.csv)의 두 장이 각각 54.02밀리초, 37.67밀리초 걸렸다. 검사용 편집기를 닫은 상태다. 같은 실행 파일을 쓰고 외부에서 CPU와 메모리 사용량을 추가로 기록한다.
+
+**유지**  [전](Builds/RoundWork/P24ref/pikeHit.png) · [후](Builds/RoundWork/P24b/pikeHit.png)  같은 순간의 [기존 소리](Evidence/round/polish/P24/before.wav)와 [바꾼 소리](Evidence/round/polish/P24/Bronze.wav)를 비교했다. [처음](Evidence/round/polish/P24/old-impact.csv)에 비해 [지금](Evidence/round/polish/P24/impact.csv)은 첫 90밀리초 저음이 24.41→57.65%이고 650~3,100Hz는 27.01%다. [창이 팔에서 빠질 때](Builds/RoundWork/P24b/pikeCheck.png)부터 [손으로 다시 당길 때](Builds/RoundWork/P24b/pikePull.png)까지 짧은 마찰음이 이어진다. 150~360밀리초 구간의 좁은 울림은 70.53→5.57%, 실효 크기는 0.0174→0.0428이다. [변경 전](Evidence/round/polish/P24/before.csv)과 [후](Evidence/round/polish/P24/audio.csv) 에너지 90% 시점은 87.9→197.4밀리초다. 시작 1.16밀리초, 정점 0.706, 전체 실효 크기 0.0748, 평균값 절댓값 0.00001 아래, 잘린 점은 없다. 길이는 같고 [다른 여덟 소리](Evidence/round/polish/P24/hashes.csv)는 각각 한 바이트도 다르지 않다. 한 가지 타격음을 모든 청동 창 명중에 쓰기 때문에 상대의 옷과 털까지 구분하지는 못한다.
+
+[전체 104개 검사](Evidence/test_results/P24b.json) 중 104개 통과, [콘솔](Evidence/test_results/P24b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P24/night.csv) 평균 71.93FPS, [최저](Evidence/round/polish/P24/frames.csv) 30.58FPS, 가장 느린 1초 68.40FPS. [기존](Evidence/round/polish/P24/old-blade.csv)과 [변경 뒤](Evidence/round/polish/P24/blade.csv) 모두 490번째 시점에 약탈자 체력이 63에서 0으로 줄었다. 창이 닿은 깊이는 약 3.8cm다. 두 번에 걸쳐 69장씩 찍었다. 양쪽 모두 100개 이름표에 겹침이나 머리 가림·잘림이 없다. 239시점에서 농사·전투 시간과 체력은 같고 손 흔들림을 포함한 좌표는 축마다 최대 3.1mm, 손가락과 자루의 거리 값은 최대 19.1mm 달랐다. 게임이 만든 단독 효과음을 비교했으며 실제 스피커에서의 혼합음은 확인하지 못했다. [두 번째 실행](Evidence/round/polish/P24/host.csv)에서 18~74초의 실제 메모리 사용량은 약 622~625MiB였다. 가장 오래 걸린 한 장이 32.70밀리초로 최저 기준에 가깝다. 첫 지연이 다시 나타날지는 모른다.

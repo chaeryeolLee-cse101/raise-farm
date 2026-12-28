@@ -86,7 +86,7 @@ namespace RaiseFarm.Forest
             }
             // Scatter grains over a short stroke. Each is a small filtered
             // impact with its own arrival time, colour and decay.
-            void Soil(float at,float span,int count,float gain,float softness){
+            void Grains(float at,float span,int count,float gain,float softness){
                 for(int clod=0;clod<count;clod++){
                     float f=(float)rand.NextDouble();
                     float decay=Lerp(52,208,(float)rand.NextDouble());
@@ -123,29 +123,34 @@ namespace RaiseFarm.Forest
                 case FarmCue.Record:
                     Tap(0,831,5,.245f,.03f,.82f);Tap(.166f,1320,4.7f,.22f,.04f,.65f);break;
                 case FarmCue.Bronze:
-                    Tap(.003f,744,11,.35f,.3f,.93f,-.08f);
-                    Tap(.007f,1493,17,.235f,.45f,.81f);
-                    Tap(.014f,147,18,.3f,.47f,.41f,-.6f);break;
+                    // The shaft and a short metallic attack arrive together.
+                    // The sleeve drags along the blade as the hands pull back.
+                    Tap(.001f,135,21,.343f,.30f,.08f,-1.24f);
+                    Tap(.002f,817,21,.226f,.25f,.76f,-.38f);
+                    Tap(.005f,1538,32,.10f,.30f,.87f);
+                    Tap(.011f,223,15,.13f,.35f,.14f,-.87f);
+                    Grains(.101f,.199f,172,.171f,.65f);
+                    break;
                 case FarmCue.Dibble:
                     float timber=hole==0?149:hole==1?127:164;
                     Tap(.001f,timber,33,.26f,.42f,.08f,-1.45f);
                     Tap(.004f,timber*2.31f,47,.135f,.57f,.16f,-2.1f);
-                    Soil(.001f,.029f,22,.12f,.71f);
-                    Soil(.043f,.11f,28,.092f,.95f);
-                    Soil(.129f,.083f,8,.061f,1);
+                    Grains(.001f,.029f,22,.12f,.71f);
+                    Grains(.043f,.11f,28,.092f,.95f);
+                    Grains(.129f,.083f,8,.061f,1);
                     break;
                 case FarmCue.Hoe:
                     Tap(.001f,102,19,.314f,.36f,.12f,-1.18f);
                     Tap(.004f,657,23,.18f,.19f,.78f,-.24f);
                     Tap(.007f,1132,29,.093f,.14f,.68f,-.078f);
-                    Soil(.002f,.034f,23,.131f,.67f);
+                    Grains(.002f,.034f,23,.131f,.67f);
                     // The bronze edge keeps dragging after the initial bite.
-                    Soil(.063f,.28f,187,.123f,1.23f);
-                    Soil(.185f,.188f,51,.09f,.74f);
-                    Soil(.319f,.121f,22,.075f,1);
+                    Grains(.063f,.28f,187,.123f,1.23f);
+                    Grains(.185f,.188f,51,.09f,.74f);
+                    Grains(.319f,.121f,22,.075f,1);
                     break;
             }
-            if(cue is FarmCue.Hoe or FarmCue.Dibble or FarmCue.Approach){
+            if(cue is FarmCue.Hoe or FarmCue.Dibble or FarmCue.Approach or FarmCue.Bronze){
                 // Remove DC and scale the entire recording, preserving transients.
                 float bias=0,peak=.001f;
                 for(int i=0;i<n;i++){
@@ -153,7 +158,9 @@ namespace RaiseFarm.Forest
                     samples[i]=(samples[i]-bias)*Min(1,(n-i)/320f);
                     peak=Max(peak,Abs(samples[i]));
                 }
-                float target=cue==FarmCue.Approach?.684f:cue==FarmCue.Hoe?.717f:hole==1?.538f:hole==2?.65f:.604f;
+                float target=cue switch {
+                    FarmCue.Bronze=>.706f,FarmCue.Approach=>.684f,FarmCue.Hoe=>.717f,
+                    _=>hole==1?.538f:hole==2?.65f:.604f};
                 float scale=target/peak;
                 for(int i=0;i<n;i++)samples[i]*=scale;
             }else for(int i=0;i<n;i++)samples[i]=Clamp(samples[i],-.76f,.76f);
