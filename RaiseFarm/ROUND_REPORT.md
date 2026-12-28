@@ -1,6 +1,8 @@
 # 해안 농장 · 열여덟 밤 결과와 플레이 안내
 
-[Windows 게임 실행](Builds/RoundSurvival/Windows/RaiseFarm.exe)  ·  [게임 폴더](Builds/RoundSurvival/Windows)  ·  [조작과 비용](docs/GAME_DESIGN.md)  ·  [24번의 비교 결과](Evidence/round/polish/rounds.csv)
+**조작 수정판**은 이 PC의 `Builds/FieldContact/Windows/RaiseFarm.exe`에서 실행합니다. 기존 게임을 저장하고 닫은 뒤 이어하기를 고르세요. [벌목과 수확 조작법, 전후 사진, 검증 결과](docs/FIELD_CONTACT.md)에서 확인할 수 있습니다. 전체 114개 검사를 통과했습니다. 최종 야간 측정은 평균 71.55FPS, 순간 최저 10.80FPS였습니다. 순간 최저 30FPS 기준은 충족하지 못했습니다. 아래의 5단계 및 24회 비교 기록은 수정 전 배포본 기준입니다.
+
+[이전 Windows 실행 파일](Builds/RoundSurvival/Windows/RaiseFarm.exe)  ·  [게임 폴더](Builds/RoundSurvival/Windows)  ·  [조작과 비용](docs/GAME_DESIGN.md)  ·  [24번의 비교 결과](Evidence/round/polish/rounds.csv)
 
 **돌과 나무 9일, 청동 9일까지 플레이할 수 있습니다.** 1단계 저장과 백업, 2단계 작물과 무기, 3단계 제작대, 5단계 동작·소리·실행 파일은 기준을 통과했습니다. **4단계는 난이도 목표가 남아 미완성입니다.** 횃불과 강화한 도끼를 매번 준비하는 자동 입력에 첫 여덟 밤이 특히 쉽습니다. 세 차례 조정 뒤 멈췄습니다. 여덟 항목을 세 번씩 다듬었고 쇠 시대로 넘어가는 진행은 열지 않았습니다.
 

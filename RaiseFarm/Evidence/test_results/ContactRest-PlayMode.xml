@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-28 18:17:47Z" end-time="2026-12-28 18:17:53Z" duration="6.3025988">
+  <test-suite type="TestSuite" id="1117" name="RaiseFarm" fullname="RaiseFarm" runstate="Runnable" testcasecount="111" result="Failed" site="Child" start-time="2026-12-28 18:17:47Z" end-time="2026-12-28 18:17:53Z" duration="6.302599" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1113" name="RaiseFarm.PlayTests.dll" fullname="C:/UnityProjects/raise-farm/RaiseFarm/Library/ScriptAssemblies/RaiseFarm.PlayTests.dll" runstate="Runnable" testcasecount="111" result="Failed" site="Child" start-time="2026-12-28 18:17:47Z" end-time="2026-12-28 18:17:53Z" duration="6.291019" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="11236" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1001" name="LiveFarm" fullname="LiveFarm" classname="LiveFarm" runstate="Runnable" testcasecount="111" result="Failed" site="Child" start-time="2026-12-28 18:17:47Z" end-time="2026-12-28 18:17:53Z" duration="6.288738" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1103" name="WeaponContactsAt120Hz" fullname="LiveFarm.WeaponContactsAt120Hz" methodname="WeaponContactsAt120Hz" classname="LiveFarm" runstate="Runnable" seed="233816418" result="Passed" start-time="2026-12-28 18:17:47Z" end-time="2026-12-28 18:17:50Z" duration="3.464469" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1101" name="WeaponContactsAt30Hz" fullname="LiveFarm.WeaponContactsAt30Hz" methodname="WeaponContactsAt30Hz" classname="LiveFarm" runstate="Runnable" seed="457167496" result="Failed" label="Error" start-time="2026-12-28 18:17:50Z" end-time="2026-12-28 18:17:52Z" duration="1.526940" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.
+  ----> System.InvalidOperationException : spear rest at 30 Hz: nose -0.002320515, butt 0.003410948, lowest -0.002320515, pitch sine 0.007790081]]></message>
+            <stack-trace><![CDATA[  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x00083] in <d094af3c90ff46d29f9f86b62f6117c3>:0 
+  at System.Reflection.MethodBase.Invoke (System.Object obj, System.Object[] parameters) [0x00000] in <d094af3c90ff46d29f9f86b62f6117c3>:0 
+  at LiveFarm.Call (System.Object o, System.String op, System.Object[] args) [0x00000] in C:\UnityProjects\raise-farm\RaiseFarm\Assets\RaiseFarm\Tests\Play\SharedInputs.cs:10 
+  at LiveFarm+<WeaponCase>d__112.MoveNext () [0x0005f] in C:\UnityProjects\raise-farm\RaiseFarm\Assets\RaiseFarm\Tests\Play\WeaponMotionCases.cs:13 
+  at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@bd7f943e9647\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44 
+--InvalidOperationException
+  at RaiseFarm.Forest.FarmWatch.CheckWeaponContact (System.Int32 hz) [0x00433] in C:\UnityProjects\raise-farm\RaiseFarm\Assets\RaiseFarm\Scripts\Forest\Watch\WeaponMotionInspection.cs:235 
+  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)
+  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <d094af3c90ff46d29f9f86b62f6117c3>:0 ]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1102" name="WeaponContactsAt60Hz" fullname="LiveFarm.WeaponContactsAt60Hz" methodname="WeaponContactsAt60Hz" classname="LiveFarm" runstate="Runnable" seed="1399322058" result="Failed" label="Error" start-time="2026-12-28 18:17:52Z" end-time="2026-12-28 18:17:53Z" duration="1.278554" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.
+  ----> System.InvalidOperationException : spear rest at 60 Hz: nose -0.002362864, butt 0.003409339, lowest -0.002362864, pitch sine 0.007790007]]></message>
+            <stack-trace><![CDATA[  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x00083] in <d094af3c90ff46d29f9f86b62f6117c3>:0 
+  at System.Reflection.MethodBase.Invoke (System.Object obj, System.Object[] parameters) [0x00000] in <d094af3c90ff46d29f9f86b62f6117c3>:0 
+  at LiveFarm.Call (System.Object o, System.String op, System.Object[] args) [0x00000] in C:\UnityProjects\raise-farm\RaiseFarm\Assets\RaiseFarm\Tests\Play\SharedInputs.cs:10 
+  at LiveFarm+<WeaponCase>d__112.MoveNext () [0x0005f] in C:\UnityProjects\raise-farm\RaiseFarm\Assets\RaiseFarm\Tests\Play\WeaponMotionCases.cs:13 
+  at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@bd7f943e9647\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44 
+--InvalidOperationException
+  at RaiseFarm.Forest.FarmWatch.CheckWeaponContact (System.Int32 hz) [0x00433] in C:\UnityProjects\raise-farm\RaiseFarm\Assets\RaiseFarm\Scripts\Forest\Watch\WeaponMotionInspection.cs:235 
+  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)
+  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <d094af3c90ff46d29f9f86b62f6117c3>:0 ]]></stack-trace>
+          </failure>
+          <output><![CDATA[Saving results to: C:\UnityProjects\raise-farm\RaiseFarm\Evidence\test_results\ContactRest-PlayMode.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
