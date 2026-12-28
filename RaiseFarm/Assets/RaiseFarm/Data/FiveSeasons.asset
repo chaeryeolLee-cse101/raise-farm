@@ -1091,7 +1091,7 @@ MonoBehaviour:
     power: 20
     life: 39
     raid: 5
-    digSeconds: 1.74
+    digSeconds: 1.08
     interval: 0.77
     reach: 2.36
     speed: 1.64
@@ -1370,7 +1370,7 @@ MonoBehaviour:
     harvest: 1
     sickle: {fileID: 4300000, guid: ebc69f45876d5c94ba10cef23e5c5d11, type: 2}
     seeder: {fileID: 0}
-    digLabel: "\uAD6C\uBA4D \uB6AB\uAE30"
+    digLabel: "\uCC0D\uACE0 \uBC00\uAE30"
     reapLabel: "\uB3CC\uCE7C\uB85C \uBCA0\uAE30"
     reapSeconds: 0.84
   - lesson: "\uCCAD\uB3D9 \uAD2D\uC774\uB85C \uCC0D\uACE0 \uC2EC\uC73C\uBA74 \uD759\uB3C4
@@ -1854,12 +1854,12 @@ MonoBehaviour:
     points: 21
     goods: 5
     seconds: 20
-    plant: {fileID: 4807515186354186960, guid: da07b402e41816d4685bb74b03240770, type: 2}
+    plant: {fileID: 4300000, guid: b79f4a203980b6b479e6b215ec006628, type: 2}
   - name: "\uCF69"
     points: 26
     goods: 9
     seconds: 22
-    plant: {fileID: 5361940549091654393, guid: da07b402e41816d4685bb74b03240770, type: 2}
+    plant: {fileID: 4300000, guid: eb1bd4e2abd52e048a756dbafbf304e0, type: 2}
   - name: "\uBC00"
     points: 32
     goods: 12

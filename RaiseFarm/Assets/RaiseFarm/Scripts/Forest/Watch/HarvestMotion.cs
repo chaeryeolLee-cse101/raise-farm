@@ -50,7 +50,7 @@ namespace RaiseFarm.Forest
                 label="왼쪽 길게   "+(a.last?a.digLabel:State.Age.implement+"   ·   "+a.digLabel);
             }else if(harvest){
                 seconds=a.reapSeconds;
-                label="왼쪽 길게   "+a.reapLabel+"   ·   "+NameOf(J.Row)+"  +"+State.PointsFor(J.Row)+(State.Round?"알":"점");
+                label="왼쪽 길게   "+a.reapLabel+"   ·   "+NameOf(J.Row)+"  +"+(State.Round?State.NextYield(J.Row):State.PointsFor(J.Row))+(State.Round?"알":"점");
             }else{
                 seconds=1.31f;
                 label="왼쪽 길게   말 파종기   ·   "+data.crops[State.Seeds].name+" 여러 줄 심기";
@@ -121,8 +121,8 @@ namespace RaiseFarm.Forest
         {
             if(J.Row<0 || progress<=0)return;
             bool stick=CurrentStroke==Stroke.Dibble;
-            float catchUp=stick?Ease(progress,.03f,.21f):Ease(progress,.325f,.542f);
-            float finish=stick?Ease(progress,.82f,1):Ease(progress,.78f,1);
+            float catchUp=stick?Ease(progress,.008f,.153f):Ease(progress,.325f,.542f);
+            float finish=stick?Ease(progress,.904f,1):Ease(progress,.78f,1);
             float weight=catchUp*(1-finish);
             if(weight<=0)return;
             var center=J.beds[J.Row].transform.position;
@@ -131,15 +131,22 @@ namespace RaiseFarm.Forest
             along=distance>.01f?along/distance:transform.forward;
             var right=Vector3.Cross(Vector3.up,along);
 
-            float lane=Ease(progress,.31f,.45f)+Ease(progress,.56f,.70f)-1;
+            // Each stroke spends a short interval at the bottom before the
+            // palm levers the point forward. Change lane only on the upstroke.
+            float lane=Ease(progress,.388f,.445f)+Ease(progress,.638f,.695f)-1;
             float draw=stick?0:Ease(progress,.59f,.8f);
-            float depth=stick?.333f:.30f+.14f*draw;
-            float height;
+            float push=0,height,depth;
             if(stick){
-                float beat=Repeat(progress-.27f+.125f,.25f)-.125f;
-                height=.264f*Ease(Mathf.Abs(beat),.018f,.11f);
-            }else height=.12f*Ease(progress,.68f,.82f);
-            var point=center-along*Min(depth,distance)+right*(stick?.102f*lane:0)+Vector3.up*((stick?.0005f:.012f)+height);
+                float beat=Repeat(progress-.27f,.25f);
+                push=Ease(beat,.049f,.114f)*(1-Ease(beat,.14f,.195f));
+                height=.292f*Ease(beat,.11f,.17f)*(1-Ease(beat,.174f,.249f));
+                if(progress<.19f)height=Lerp(.245f,.292f,Ease(progress,.04f,.166f));
+                depth=.364f-.144f*push;
+            }else{
+                height=.12f*Ease(progress,.68f,.82f);
+                depth=.30f+.14f*draw;
+            }
+            var point=center-along*Min(depth,distance)+right*(stick?.124f*lane:0)+Vector3.up*((stick?.0005f:.012f)+height);
             // Local coordinates of the working edge, relative to the bound grip.
             var end=stick?new Vector3(-.019f,1.26f,.064f):new Vector3(0,1.215f,.293f);
             var reach=point-Eye.position;
@@ -151,6 +158,7 @@ namespace RaiseFarm.Forest
                 point=Eye.position+Vector3.up*reach.y+Vector3.ClampMagnitude(Vector3.ProjectOnPlane(reach,Vector3.up),flat);
             }
             Vector3 aim=Eye.TransformPoint(.188f,-.179f+height*.17f,.689f-.115f*draw);
+            if(stick)aim+=along*(.104f*push)-Vector3.up*(.072f*push)+right*(.051f*lane);
             var dir=(point-aim).normalized;
             var grip=point-dir*end.magnitude;
             grip=Eye.position+Vector3.ClampMagnitude(grip-Eye.position,.82f);
@@ -161,18 +169,25 @@ namespace RaiseFarm.Forest
             var root=grip-turn*cultivator.localPosition;
             J.hoe.SetPositionAndRotation(Vector3.Lerp(J.hoe.position,root,weight),
                 Quaternion.Slerp(J.hoe.rotation,turn,weight));
+            if(stick)J.DibbleTrace(point,right,1-Ease(height,0,.068f),push);
             if(hit>=0){
                 var touch=cultivator.TransformPoint(end);
                 touch=center+Vector3.ClampMagnitude(Vector3.ProjectOnPlane(touch-center,Vector3.up),.52f);
                 // Start down at the soil lip and vary the scatter across the edge.
-                J.FieldDust(touch+Vector3.up*.047f,-along,right,stick?.026f:.119f,hit);
+                J.FieldDust(touch+Vector3.up*.047f,hit>=5?along:-along,right,stick?.026f:.119f,hit);
             }
         }
         internal void FieldPose(float dt,float progress,TaskId task)
         {
+            RestoreFieldSample();
             cultivator.gameObject.SetActive(true);
             J.dibble.gameObject.SetActive(false);
             J.hoe.gameObject.SetActive(true);
+            if(State.Round && task==TaskId.Reap && J.Row>=0 && CurrentStroke is Stroke.Flint or Stroke.Sweep){
+                Reap(progress);
+                lastStroke=0;
+                return;
+            }
             int hit=-1;
             if(State.Round && task==TaskId.Dig && progress>lastStroke){
                 bool Reached(float contact)=>lastStroke<contact && progress>=contact;
@@ -181,6 +196,9 @@ namespace RaiseFarm.Forest
                     else if(Reached(.52f))hit=1;
                     else if(Reached(.77f))hit=2;
                     if(hit>=0)PlaySignal(FarmCue.Dibble,hole:hit);
+                    else if(Reached(.348f))hit=5;
+                    else if(Reached(.598f))hit=6;
+                    else if(Reached(.848f))hit=7;
                 }else if(CurrentStroke==Stroke.Chop){
                     if(Reached(.55f)){hit=3;PlaySignal(FarmCue.Hoe);}
                     else if(Reached(.68f))hit=4;

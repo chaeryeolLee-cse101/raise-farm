@@ -35,13 +35,22 @@ namespace RaiseFarm.Forest
                 default:return 1;
             }
         }
+        // Newly cleared plots occupy save slots in the order the player chose.
+        // Work and animate the same physical row even when those slots are apart.
+        bool InStroke(int row,int other,int span)
+        {
+            if(span==1)return row==other;
+            if(State.Round)return J.PlotId(row)/span==J.PlotId(other)/span;
+            return row/span==other/span;
+        }
         // Only matching beds are touched. Ripe plants survive a nearby pass
         // of the plough and a later seed choice never converts planted crops.
         internal int WorkBeds(int row,TaskId action)
         {
             var s=State;int span=Span(action);
-            int first=row/span*span,changed=0;
-            for(int i=first;i<Mathf.Min(first+span,s.farm.Land);i++){
+            int changed=0;
+            for(int i=0;i<s.farm.Land;i++){
+                if(!InStroke(row,i,span))continue;
                 var f=s.farm.rows[i];
                 switch(action){
                     case TaskId.Dig when f.Phase==Phase.Ground:

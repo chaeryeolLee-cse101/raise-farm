@@ -124,16 +124,17 @@ namespace RaiseFarm.Forest
                 journey.dibble.gameObject.activeInHierarchy?journey.dibble:null;
             if(five && watch.Hammering){tool=watch.mallet;bare=false;paired=cup=false;}
             bool adze=five && watch.State.Round && tool==journey.hoe && watch.CurrentStroke==Stroke.Chop;
+            bool reaping=five && watch.GatheringStems && tool==journey.hoe;
             var cargo=journey.axe.Grip.Held;
             bool log=cargo && cargo.Type==Kind.Log;
             bool twig=cargo && cargo.Type==Kind.Branch;
             bool carrying=log || twig;
-            if(five && tool && !weapon && !carrying && !journey.axe.Busy && tool.TryGetComponent<MeshFilter>(out var held))
+            if(five && tool && !weapon && !carrying && (!journey.axe.Busy || watch.State.Round) && tool.TryGetComponent<MeshFilter>(out var held))
             {
-                if(watch.State.Round && tool==journey.hoe && watch.CurrentStroke is Stroke.Dibble or Stroke.Chop){
+                if(watch.State.Round && tool==journey.hoe && (reaping || watch.CurrentStroke is Stroke.Dibble or Stroke.Chop)){
                     var graspPoint=watch.cultivator.localPosition;
                     watch.ClearTool(tool,watch.farmTool.sharedMesh,graspPoint,graspPoint);
-                }else watch.ClearTool(tool,held.sharedMesh,Vector3.zero);
+                }else watch.ClearTool(tool,held.sharedMesh,tool==axe?AxeLesson.Handle:Vector3.zero);
             }
             grasp=MoveTowards(grasp,carrying?1:0,Time.deltaTime*(carrying?3.6f:4.35f));
             if(carrying)wasLog=log;
@@ -143,7 +144,7 @@ namespace RaiseFarm.Forest
             if(rightCuff)rightCuff.gameObject.SetActive(skin.enabled);
             bool guide=weapon && five && watch.FrontGrip && watch.OpenSupport<1;
             bool point=weapon && five && watch.FrontGrip && watch.GuideHand>0;
-            if(leftCuff)leftCuff.gameObject.SetActive(point || guide || paired || adze || cup || log || (releasing && wasLog));
+            if(leftCuff)leftCuff.gameObject.SetActive(point || guide || paired || adze || reaping || cup || log || (releasing && wasLog));
             if(!skin.enabled)return;
             properties.SetVector(GripCenter,Vector4.zero);
             if(carrying)
@@ -181,7 +182,8 @@ namespace RaiseFarm.Forest
             }
             else
             {
-                if(guide)left.Wrap(eye,watch.HandSocket+weapon.up*watch.SupportDistance,weapon.up,.021f,
+                if(reaping)left.Wrap(eye,watch.SheafGrip,Vector3.up,.028f,open:watch.OpenPalm);
+                else if(guide)left.Wrap(eye,watch.HandSocket+weapon.up*watch.SupportDistance,weapon.up,.021f,
                     shaft:weapon,roll:108,open:watch.LoosenSupport,follow:watch.OpenSupport,spear:true);
                 else if(point)left.Sight(eye,watch.GuideHand);
                 else left.Park(eye);
@@ -200,9 +202,12 @@ namespace RaiseFarm.Forest
                 else if(weapon)right.Wrap(eye,weapon.position,weapon.up,.019f);
                 else if(five && watch.Hammering)right.Wrap(eye,tool.position,tool.up,.0324f,shaft:tool,roll:-11,mallet:true);
                 else if(tool==axe)
-                    right.Wrap(eye,tool.TransformPoint(-.018f,.133f,.0056f),tool.up,.014f);
+                    right.Wrap(eye,tool.TransformPoint(AxeLesson.Handle),tool.up,.036f*tool.lossyScale.x);
                 else if(tool==journey.hoe){
-                    if(adze){
+                    if(reaping){
+                        var shaft=watch.cultivator;
+                        right.Wrap(eye,shaft.position,shaft.up,.020f,shaft:shaft,roll:-52);
+                    }else if(adze){
                         // The rear hand holds the flared butt. Guide the blade
                         // at the binding and bring the hands together on impact.
                         float t=journey.Task==TaskId.Dig?journey.Progress:0;
@@ -376,7 +381,7 @@ namespace RaiseFarm.Forest
                 // A spear can pass directly along the forearm. Its authored
                 // roll remains well-defined even with zero projected length.
                 if(shaft)forward=shaft.TransformDirection(Quaternion.Euler(0,roll,0)*Vector3.forward);
-                bool support=shaft && side<0;
+                bool support=side<0;
                 var palm=Quaternion.LookRotation(forward,Vector3.Cross(support?-axis:axis,forward));
                 // Bring the supporting palm up to the wood. The rear hand
                 // keeps its deeper socket for the overarm release.

@@ -7,7 +7,7 @@ using static UnityEngine.Mathf;
 namespace RaiseFarm.Forest
 {
     [DefaultExecutionOrder(45)]
-    public sealed class AxeLesson : MonoBehaviour
+    public sealed partial class AxeLesson : MonoBehaviour
     {
         public StoneTool tool;
         public ForestTree tree;
@@ -21,7 +21,7 @@ namespace RaiseFarm.Forest
         public float Away => Vector3.Distance(transform.position,tree.transform.position);
         public bool Aimed {get;private set;}
         public bool TooLarge {get;private set;}
-        public bool InReach => Away<=tool.reach;
+        public bool InReach => FreeCut?Aimed:Away<=tool.reach;
         public bool Busy => swing>=0 || (State.Fell && !State.Open);
         public float Elapsed => Time.time-lastProgress;
         public float HintUntil {get;private set;}
@@ -85,6 +85,11 @@ namespace RaiseFarm.Forest
             if(playing && FarmInput.Pressed(Key.H)) HintUntil=Time.time+6;
             if(playing && FarmPilot.Keys.f1Key.wasPressedThisFrame) Hints=!Hints;
             float dt=Time.deltaTime;
+            if(FreeCut){
+                // WatchFrame handles the axe after mode changes and menu checks.
+                fx.Tick(dt,fire,tree,0);
+                return;
+            }
             if(!State.Fell && (!journey || journey.Chopping && !journey.Reaching && journey.Equipped==Implement.Axe))
             {
                 Aim(eye);
@@ -134,6 +139,7 @@ namespace RaiseFarm.Forest
         }
         public bool TrySwing()
         {
+            if(FreeCut)return DrawBack();
             if(journey && (!journey.Chopping || journey.Equipped!=Implement.Axe))return false;
             if(State.Fell || Busy || !Aimed || !InReach || Grip.Held || tree.diameter>tool.maxDiameter) return false;
             swing=0;hit=false;
@@ -235,6 +241,7 @@ namespace RaiseFarm.Forest
             if(journey && journey.BookOpen)return;
             var eye=Player.Eye.transform;
             if(journey && journey.watch && journey.watch.AtBench)return;
+            if(FreeCut){FreePose();return;}
             float elapsed=Time.time-impact;
             if(State.Open && elapsed<.65f)
             {

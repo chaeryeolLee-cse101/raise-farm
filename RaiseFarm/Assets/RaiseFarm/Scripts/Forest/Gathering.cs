@@ -95,8 +95,8 @@ namespace RaiseFarm.Forest
         // local to a stroke, so it doesn't draw from the global gameplay RNG.
         public void Disturb(Vector3 surface,Vector3 pull,Vector3 across,float halfWidth,int beat)
         {
-            bool hoe=beat>=3;
-            bool scrape=beat==4;
+            bool hoe=beat is 3 or 4;
+            bool scrape=beat==4 || beat>=5;
             int count=scrape?4:hoe?10:5;
             for(int i=0;i<count;i++){
                 float phi=2.399963f*i+beat*1.65f;
@@ -105,12 +105,24 @@ namespace RaiseFarm.Forest
                 Vector3 origin=surface+across*(x*halfWidth)+pull*(z*.015f);
                 float up=scrape?.84f+speed*.53f:hoe?1.28f+speed*.68f:.94f+speed*.63f;
                 Vector3 kick=pull*(hoe?.65f+.32f*z:.42f*z)+across*(x*(hoe?.67f:.47f));
+                if(beat>=5)kick=pull*(.72f+.228f*z)+across*(.32f*x);
                 float size=(hoe?.014f:.009f)+speed*(hoe?.012f:.009f);
                 ref var clod=ref pool[head];
                 Emit(origin,kick+Vector3.up*up,pebble,size);
                 clod.shape.localScale=new Vector3(1+.27f*z,.57f+.26f*x,.68f+.22f*z)*size;
                 clod.shape.localRotation=Quaternion.Euler(54*z,61*phi,67*x);
                 clod.spin=(across*(hoe?620:370)+pull*(230*x))*(.75f+speed*.5f);
+            }
+        }
+        public void Chaff(Vector3 point,Vector3 across,Vector3 along)
+        {
+            for(int i=0;i<12;i++){
+                float v=Sin(i*2.39996f),u=Cos(i*2.39996f);
+                ref var husk=ref pool[head];
+                Emit(point+across*(v*.069f)+Vector3.up*(.046f+.018f*u),
+                    Vector3.up*(.74f+.45f*u)+across*(-.37f+.41f*v)+along*(.36f*u),grain,.011f);
+                husk.shape.localScale=Vector3.Scale(husk.shape.localScale,new Vector3(.54f,.68f,1.51f));
+                husk.spin=(across*(540*v)+along*(420*u));
             }
         }
         public void Soil(Vector3 point,int n)

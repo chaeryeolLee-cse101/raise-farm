@@ -196,7 +196,7 @@ namespace RaiseFarm.Forest
             var cam=game.Player.Eye;
             int bed=learning && !w.Armed && !w.Axing && !w.Warning?w.GuideBed:-1;
             bool guide=!quiet && !focus && game.Hints && (bed>=0 || w.Axing || (!w.Armed && (j.Row<0 || j.Refill)) || s.Dark);
-            if(station || atGranary || s.AtGate)guide=false;
+            if(station || atGranary || s.AtGate || s.Round && w.Axing && !s.Dark)guide=false;
             goal.gameObject.SetActive(guide);
             if(guide)
             {

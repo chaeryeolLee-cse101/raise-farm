@@ -65,7 +65,7 @@ namespace RaiseFarm.Forest
     {
         public string BuildHint=>State.AgeIndex==3 && State.wall[Side]>0?SideName+"   Z 망루 화살 "+State.bolts[Side]+" / 4  (1알)    X 해자 "+State.BuildCost(true)+"알":SideName+"   Z "+State.Craft.sites[0]+" "+State.BuildCost(false)+"알    X "+State.Craft.sites[1]+" "+State.BuildCost(true)+"알";
         public string FiveHelp=>"<color=#FFD394><b>"+State.Age.name+" 시대     ·     H 닫기</b></color>\n"+
-            "1 밭    왼쪽 길게 작업     Q 씨앗     2 개간\n"+Tip+"\n"+
+            (State.Round?"1 밭일   Q 씨앗   2 벌목 도끼   줄기를 겨누고 왼쪽\n":"1 밭    왼쪽 길게 작업     Q 씨앗     2 개간\n")+Tip+"\n"+
             (State.Round?"9일마다 우두머리    ·    아침 G로 발전    ·    저장고 E 수리\n":State.Final?"수수 수확 → 대포와 둔덕 준비 → 밤에 저장고 지키기\n":"수확 점수 채우기 → 밤의 예고 → 아침 G 발전\n")+
             SlotNames+"   ·   같은 키로 이전 무기\n"+
             "왼쪽 공격   오른쪽 방어   Ctrl 피하기   F 식사\n"+DefenceTip+"\n"+

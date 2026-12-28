@@ -128,16 +128,20 @@ for i in range(6):
     az=i*2.4+.33
     bend=radial(az)*R(.15,.34)
     breeze=Vector((-.23,.07,0))
+    # Leave headroom for circling the bole, even at the top of a jump.
+    # Extend the clear stem below the first fork. Move the limbs, twigs
+    # and their attached leaves together, keeping the old growth pattern.
+    first=(.215,.358,.249,.303,.417,.259)[i]
+    clearance=(1.56,.92,1.41,1.19,1.06,1.28)[i]
     def trunk(u):
-        return up*h*u+bend*(u+.34*math.sin(7*u))+breeze*u*u
+        return up*(h*u+clearance*min(u/first,1))+bend*(u+.34*math.sin(7*u))+breeze*u*u
     # The trunk overlaps the axe notch at 0.85 metres above ground.
-    stem=[Vector((0,0,.168)),Vector((0,0,.24)),trunk(.19),trunk(.29),trunk(.43),trunk(.57),trunk(.71),trunk(.85),trunk(.98)]
-    bark.branch(stem,[.316,.301,.24,.189,.147,.108,.08,.052,.012],16)
+    stem=[Vector((0,0,.168)),Vector((0,0,.24)),trunk(.08),trunk(.128),trunk(.19),trunk(.29),trunk(.43),trunk(.57),trunk(.71),trunk(.85),trunk(.98)]
+    bark.branch(stem,[.316,.301,.288,.266,.24,.189,.147,.108,.08,.052,.012],16)
     # Uneven tiers of older side limbs and steeper leaders. Each tree has a
     # different clear bole, but the entire stem below the forks stays registered
     # to the same felling hinge. Keep leaf placement on its own random stream.
     growth=random.Random(3463+329*i)
-    first=(.215,.358,.249,.303,.417,.259)[i]
     crown_top=(.847,.922,.787,.851,.878,.895)[i]
     weight=[.72,1.52,.63,1.27,.56,1.53,1.18,.59]
     growth.shuffle(weight)

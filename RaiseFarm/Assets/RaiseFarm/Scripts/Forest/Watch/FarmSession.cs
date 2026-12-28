@@ -9,6 +9,7 @@ namespace RaiseFarm.Forest
         internal void RestoreClearing(FarmRecord r)
         {
             WaterLeft=r.water;Wood=r.wood;
+            if(watch.State.Round)RestoreGrove(r);
             if(Wood>0){stack.gameObject.SetActive(true);stack.localScale=new Vector3(1,Mathf.Clamp(Wood/12f,.35f,1),1);}
             for(int i=0;i<r.land-3;i++){
                 var t=grove[i];
@@ -91,6 +92,7 @@ namespace RaiseFarm.Forest
                 collected=new bool[J.sites.Length]
             };
             foreach(var piece in J.Timber)if(piece && piece.Type==Kind.Log)r.wood++;
+            if(s.Round)J.RecordGrove(r);
             J.Book.Remember(r);
             for(int i=0;i<J.sites.Length;i++)r.collected[i]=J.sites[i].prop && !J.sites[i].prop.gameObject.activeSelf;
             for(int i=0;i<9;i++)
@@ -171,6 +173,8 @@ namespace RaiseFarm.Forest
                     J.Player.Body.enabled=false;
                     transform.position=p;J.Player.Face(r.looking);
                     J.Player.Body.enabled=true;
+                    foreach(var log in J.Timber)
+                        if(log && J.Player.Body.bounds.Intersects(log.Shape.bounds))J.axe.Grip.PreventOverlap(log);
                 }
                 Mode=r.mode;J.WaterInHands=r.hasWater;FieldToolDrawn=r.fieldTool;
                 if(r.night){

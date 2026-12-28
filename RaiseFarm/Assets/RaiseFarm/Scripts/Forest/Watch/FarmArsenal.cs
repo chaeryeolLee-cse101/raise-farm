@@ -150,6 +150,16 @@ namespace RaiseFarm.Forest
             weapon.gameObject.SetActive(!J.axe.Grip.Held && !(isSpear && SpearLanded));
             float reach=isSpear && strike>=0 && thrusting?JabReach:g.range*(OnTower && ranged?1.6f:1);
             Mark=Closest(reach,ranged);
+            ForestTree trunk=null;
+            float depth=0;
+            if(State.Round && kind==ActionKind.Axe){
+                trunk=J.axe.SightTrunk(reach,out var wood);
+                if(trunk)depth=wood.distance;
+                if(trunk && Mark){
+                    if(Vector3.Distance(Eye.position,Mark.Aim)<wood.distance)trunk=null;
+                    else Mark=null;
+                }
+            }
             BeginTiming(Mark);AimCharge(use,guard,dt);
             bool shield=kind==ActionKind.Shield;
             Blocking=guard && !use && strike<0 && !(shield && shieldBroken) && !(isSpear && SpearLanded);
@@ -183,13 +193,22 @@ namespace RaiseFarm.Forest
                 linked=true;
             if(!use || !moving && Time.time>shotAt+.1f)linked=false;
             linkWeight=linked?(moving?Ease(t,.6f,.876f):1):MoveTowards(linkWeight,0,dt*5);
+            if(!moving || !delivered){
+                woodContact=trunk && moving;
+                movingBark=woodContact?trunk:null;
+                trunkDepth=depth;
+            }
             PoseWeapon(kind,t,moving,dt);
 
             if(moving){
                 if(!delivered && t>=impact){
                     delivered=true;
                     if(arrow)CastArrow(g,Mark);
-                    if(throwing)ThrowSpear(g,Mark);
+                    if(woodContact){
+                        connected=true;
+                        Emit(Chirp.Block);
+                        Notice("전투 도끼는 나무를 벨 수 없어요.    2  벌목 도끼",1.85f);
+                    }else if(throwing)ThrowSpear(g,Mark);
                     else if(kind==ActionKind.Keg)Detonate();
                     else if(kind==ActionKind.Torch){
                         foreach(var e in pack)SweepFire(e);
@@ -221,6 +240,10 @@ namespace RaiseFarm.Forest
             };
             Info=Blocking?"방어 중":winding?"모아치기 "+RoundToInt(Charge*100)+"%":ToolName+"   "+action+"    3 · 4 · 5 교체";
         }
+        bool woodContact;
+        ForestTree movingBark;
+        float trunkDepth,woodSwing;
+        static readonly Vector3 HatchetEdge=new(0,.298f,.168f);
         Vector3 axeTravel;
         Quaternion axeRoll=Quaternion.identity;
         void CheckEdge(float t)
@@ -228,7 +251,7 @@ namespace RaiseFarm.Forest
             // Approaching quadrupeds expose the ridge of the muzzle. Bring the
             // wrist forward and turn the haft towards it, without changing the hit.
             var basis=weapon.parent;
-            var bladePoint=new Vector3(0,.298f,.168f);
+            var bladePoint=HatchetEdge;
             if(!delivered){
                 axeTravel=Vector3.zero;axeRoll=Quaternion.identity;
                 if(t<=.24f || !Sighted || !Mark.Beast || Mark.role?.line==RaidRole.Bear)return;
@@ -296,6 +319,7 @@ namespace RaiseFarm.Forest
                     // blend back into the recovery without replaying the cut.
                     var stop=WeaponMotion.Sample(kind,WeaponMotion.Contact+.036f,thrusting,reverseCut);
                     float resistance=kind is ActionKind.Shield or ActionKind.StoneSpear or ActionKind.Lance or ActionKind.BronzePike?.73f:.26f;
+                    if(woodContact && kind==ActionKind.Axe)resistance=.96f;
                     float brake=resistance*Ease(t,.454f,.555f)*(1-Ease(t,.59f,.81f));
                     p=Vector3.Lerp(p,stop.position,brake);
                     turn=Quaternion.Slerp(turn,stop.rotation,brake);
@@ -349,7 +373,19 @@ namespace RaiseFarm.Forest
             if(kind==ActionKind.StoneSpear)p+=turn*Vector3.up*SpearGrip;
             weapon.SetLocalPositionAndRotation(p+J.Player.Sway*.72f,turn);
             choke=0;
-            if(State.Round && moving && kind==ActionKind.Axe)CheckEdge(t);
+            if(State.Round && moving && kind==ActionKind.Axe){
+                if(woodContact){
+                    float stop=Ease(t,.244f,WeaponMotion.Contact)*(1-Ease(t,.55f,.777f));
+                    float give=Sin(PI*Ease(t,WeaponMotion.Contact,.59f));
+                    woodSwing=t;
+                    var edge=HatchetEdge;
+                    float close=1-Ease(trunkDepth,.30f,.70f);
+                    var contact=Vector3.forward*(Min(trunkDepth,1.06f)-.046f*give);
+                    var bite=Quaternion.Euler(41-20*close,-32-35*close,6);
+                    weapon.localRotation=Quaternion.Slerp(weapon.localRotation,bite,stop);
+                    weapon.localPosition=Vector3.Lerp(weapon.localPosition,contact-bite*edge,stop);
+                }else CheckEdge(t);
+            }
             if(State.Round && kind==ActionKind.BronzePike && dt>0)FitPike(t,dt);
             else withdrawal=0;
             if(!spent)ClearTool(weapon,HandArm.shape,Vector3.up*(kind==ActionKind.StoneSpear?-SpearGrip:choke));

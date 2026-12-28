@@ -88,7 +88,7 @@ namespace RaiseFarm.Forest
                 displacement+=shift*Min(dt,dodgeLeft)*4.75f;
                 dodgeLeft=Max(0,dodgeLeft-dt);
             }
-            if(displacement.sqrMagnitude>.000001f)J.Player.Body.Move(displacement);
+            if(displacement.sqrMagnitude>.000001f)J.Player.Move(displacement);
             Freeze=Max(0,Freeze-dt);
             Kick=MoveTowards(Kick,0,dt*5.25f);
         }

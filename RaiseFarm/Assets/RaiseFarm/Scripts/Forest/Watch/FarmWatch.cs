@@ -23,7 +23,7 @@ namespace RaiseFarm.Forest
         public bool Armed=>Mode==2;
         public bool FieldToolDrawn {get;private set;}
         public bool Shooting=>Armed && weapon.gameObject.activeSelf;
-        public bool Axing=>Mode==1 && J.Rules.Land<9;
+        public bool Axing=>Mode==1 && (State.Round || J.Rules.Land<9);
         public bool Alert=>!State.Dark && State.Remaining<data.duskSeconds;
         public bool Help {get;private set;}
         public bool Automatic=>State.AgeIndex>=data.automationAge;
@@ -72,12 +72,23 @@ namespace RaiseFarm.Forest
             Away=false;
         }
 
+        Shoreline shore;
+        void FixedUpdate()
+        {
+            if(shore==null)return;
+            foreach(var log in J.Timber)if(log && log.Type==Kind.Log)shore.FloatTimber(log);
+        }
+
         internal void Begin(Journey journey)
         {
             J=journey;
             // Walker's Awake sets a solid clear even when the authored scene has a sky.
             if(raidEntrances?.Length==4 && RenderSettings.skybox)J.Player.Eye.clearFlags=CameraClearFlags.Skybox;
             State=new WatchRules(data,J.Rules);
+            if(State.Round && raidEntrances?.Length==4){
+                shore=new Shoreline(raidEntrances[0].parent.parent,J.Player.transform);
+                J.Player.LimitTravel=shore.Limit;
+            }
             sun=RenderSettings.sun;
             sunAngle=sun.transform.rotation;sunColor=sun.color;intensity=sun.intensity;
             Shader.SetGlobalVector(Hearth,depot.position);
@@ -140,9 +151,9 @@ namespace RaiseFarm.Forest
         }
         public void Modes(int mode)
         {
-            if(State.Dark && mode!=2)return;
+            if(State.Dark && mode!=2 && !(State.Round && mode==1))return;
             if(J.axe.Busy || J.Reaching || J.axe.Grip.Held || J.Player.Guided)return;
-            if(mode==1 && J.Rules.Land>=9){Notice("아홉 칸이 모두 열렸어요.");return;}
+            if(!State.Round && mode==1 && J.Rules.Land>=9){Notice("아홉 칸이 모두 열렸어요.");return;}
             if(Mode==2 && mode!=2){ReleaseChain();trail.enabled=false;strike=-1;Blocking=false;Mark=null;}
             if(mode!=0)FieldToolDrawn=false;
             Mode=mode;
@@ -162,6 +173,7 @@ namespace RaiseFarm.Forest
                     if(State.Heal()){meals=Time.time+2;Notice("식사  ·  체력 회복",1.6f);}
                     else Notice(State.Health==data.playerLife?"체력이 가득 찼어요.":"먹을 낟알이 모자라요.");
                 }
+                if(State.Dark && State.Round && FarmInput.Pressed(Key.Digit2))Modes(1);
                 if(!State.Dark)
                 {
                     if(FarmInput.Pressed(Key.Z))Place(false);

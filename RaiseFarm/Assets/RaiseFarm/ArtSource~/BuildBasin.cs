@@ -76,9 +76,12 @@ class Basin {
         ren.shadowCastingMode=cast?ShadowCastingMode.On:ShadowCastingMode.Off;
         ren.lightProbeUsage=LightProbeUsage.Off;ren.reflectionProbeUsage=ReflectionProbeUsage.Off;return t;
     }
-    void Barrier(Transform par,string name,Vector3 position,float yaw,float span,float depth){
+    void Barrier(Transform par,string name,Vector3 position,float yaw,float span,float depth,bool solid=true){
         var box=Part<BoxCollider>(Node(name,par,position,yaw));
-        box.center=up*2;box.size=new Vector3(span,6,depth);
+        box.center=up*2;box.size=new Vector3(span,6,depth);box.enabled=solid;
+        // Offshore markers are for queries only. Depth limits the walker,
+        // while timber can drift through the surf without hitting a box.
+        if(name.StartsWith("Surf "))box.isTrigger=solid;
     }
     void Prepare(){
         if(!AssetDatabase.IsValidFolder("Assets/RaiseFarm/Models/Basin"))
@@ -145,13 +148,15 @@ class Basin {
             }
         }
         Draw(g,"Eastern sea",root,ocean,false);
+        // The outer five surf sections cross walkable rock. Keep the older
+        // box objects for editing, but use the water depth at both headlands.
         for(int i=-17;i<=17;i++){
             float a=Shore(i-.5f),b=Shore(i+.5f);
             Barrier(root,"Surf "+i,new Vector3((a+b)*.5f+.86f,0,i),90+Atan(b-a)*Rad2Deg,
-                Sqrt(1+(b-a)*(b-a))+.52f,.49f);
+                Sqrt(1+(b-a)*(b-a))+.52f,.49f,i<=12);
         }
-        Barrier(root,"Northern beach limit",new Vector3(15,0,10.66f+outset),0,13,1);
-        Barrier(root,"Southern beach limit",new Vector3(18,0,-10.66f-outset),0,19,1);
+        Barrier(root,"Northern beach limit",new Vector3(15,0,10.66f+outset),0,13,1,false);
+        Barrier(root,"Southern beach limit",new Vector3(18,0,-10.66f-outset),0,19,1,false);
     }
     float Height(Vector3 at){
         Vector3 p=at+center;
@@ -246,7 +251,7 @@ class Basin {
                 float transition=side==0?4-k:k-5;
                 height*=Min(1,.28f+.26f*transition);
             }
-            Barrier(sector,"Spur "+k,normal*((r+.35f)*rimScale)-forward*outset,yaw,2.31f*rimScale,3.8f*rimScale);
+            Barrier(sector,"Spur "+k,normal*((r+.35f)*rimScale)-forward*outset,yaw,2.31f*rimScale,3.8f*rimScale,side>=2);
             int layers=rng.Next(3,6);
             float y=-.5f;
             for(int a=0;a<layers;a++){
@@ -280,7 +285,7 @@ class Basin {
     void Gate(Transform sector,int side){
         var ravine=new PassMesh();
         void Bluff(string label,float x,float z,float width,float depth,float h){
-            Barrier(sector,label,new Vector3(x,0,z),0,width,depth);
+            Barrier(sector,label,new Vector3(x,0,z),0,width,depth,side!=1);
             for(int i=0;i<4;i++){
                 float a=i*h*.25f;
                 Rock(ravine,new Vector3(x,a-.54f,z),R(-3,3),width*.545f,depth*.535f,h*.25f+.85f,i%2==0?0x958572:0xb7a08a,R(.89f,1.08f));
@@ -290,7 +295,7 @@ class Basin {
             foreach(string old in new[]{"Left ridge","Beyond bend"}){
                 var wall=sector.Find(old);if(wall)wall.gameObject.SetActive(false);
             }
-            Barrier(sector,"Right ridge",new Vector3(4.12f,0,12.76f),0,3.8f,4.05f);
+            Barrier(sector,"Right ridge",new Vector3(4.12f,0,12.76f),0,3.8f,4.05f,false);
             // A staggered line of weathered rocks screens arrivals but leaves the open water clear.
             Rock(ravine,new Vector3(4.32f,-.49f,12.81f),21,2.14f,2.16f,2.23f,0xb6aa94);
             Rock(ravine,new Vector3(3.64f,-.32f,12.76f),-18,1.47f,1.83f,2.13f,0xa09888);
@@ -449,7 +454,8 @@ class Basin {
         }
     }
     void Orchard(Journey j){
-        // The existing notch, hinge, falling animation and plot unlock are owned by AxeLesson.
+        // Keep the authored walking capsule separate from the precise
+        // bark sight tests. Decorative leaves have no collision response.
         for(int i=0;i<6;i++){
             var tree=j.grove[i];
             foreach(var m in tree.bole.GetComponentsInChildren<MeshRenderer>(true))
@@ -467,6 +473,17 @@ class Basin {
             foreach(var t in new[]{tree.crown,tree.bole})PrefabUtility.RecordPrefabInstancePropertyModifications(t);
         }
         GroundTrees(j);
+        foreach(var tree in j.grove.Take(6)){
+            foreach(var r in tree.GetComponentsInChildren<MeshRenderer>()){
+                if(!r.enabled || r.sharedMaterial.name!="Elm")continue;
+                r.gameObject.layer=LayerMask.NameToLayer("Ignore Raycast");
+                var query=Part<MeshCollider>(r.transform);
+                query.sharedMesh=r.GetComponent<MeshFilter>().sharedMesh;
+                query.excludeLayers=-1;
+                query.layerOverridePriority=1;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(r.gameObject);
+            }
+        }
         j.grove[6].gameObject.SetActive(false);
     }
     public string Run(){

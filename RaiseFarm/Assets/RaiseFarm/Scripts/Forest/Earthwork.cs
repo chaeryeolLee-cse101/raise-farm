@@ -20,6 +20,12 @@ namespace RaiseFarm.Forest
 
         // Work time is owned by the plan. The beats only drive the visible and
         // audible response, never the row's gameplay state.
+        internal void DibbleTrace(Vector3 p,Vector3 right,float pressure,float push)
+        {
+            p-=right*.041f;
+            Shader.SetGlobalVector(FingerMark,new Vector4(p.x,p.y,p.z,pressure));
+            Shader.SetGlobalVector(FingerStroke,new Vector4(right.x,right.z,push,pressure*push));
+        }
         void Earthwork(float dt)
         {
             bool digging=working && Task==TaskId.Dig && Equipped==Implement.Hand &&
@@ -49,7 +55,8 @@ namespace RaiseFarm.Forest
                 gathering.ReleaseSoil(Player.transform.right*.15f);
                 if(Reaching || Equipped!=Implement.Hand || axe.Grip.Held)contactWeight=0;
                 if(contactWeight>0)contactPoint+=Vector3.up*(dt*.38f);
-                Shader.SetGlobalVector(FingerMark,Vector4.zero);
+                if(!watch || !watch.State.Round || !working || Task!=TaskId.Dig || watch.CurrentStroke!=Stroke.Dibble || Progress<=0)
+                    Shader.SetGlobalVector(FingerMark,Vector4.zero);
                 dirt=MoveTowards(dirt,0,dt*(WaterLeft>0?3:.32f));
                 return;
             }

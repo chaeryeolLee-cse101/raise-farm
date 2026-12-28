@@ -32,9 +32,11 @@ Shader "RaiseFarm/Woodland"
         CBUFFER_START(UnityPerMaterial)
         float _Kind, _Wind;
         float4 _RaidDye;
+        float4 _BarkCuts[4];
+        float4 _Sheaf, _SheafMotion;
         CBUFFER_END
         float4 _ForestGap;
-        float _ClearedLand;
+        float _ClearedLand, _OpenPlots;
         float4 _GuideAt;
         float4 _Furrow, _FingerStroke;
         float4 _HearthHour, _HearthCenter, _EpochSun, _FarmSky;
@@ -54,7 +56,7 @@ Shader "RaiseFarm/Woodland"
             return lerp(c,moon,_HearthHour.x)+c*half3(.66,.16,.003)*_HearthHour.y;
         }
         float4 _NewLoam;
-        struct In { float3 p:POSITION; float3 n:NORMAL; float4 c:COLOR; float2 uv:TEXCOORD0; float2 surface:TEXCOORD1; UNITY_VERTEX_INPUT_INSTANCE_ID };
+        struct In { float3 p:POSITION; float3 n:NORMAL; float4 c:COLOR; float2 uv:TEXCOORD0; float2 surface:TEXCOORD1; float4 stalk:TEXCOORD2; UNITY_VERTEX_INPUT_INSTANCE_ID };
         struct Out {float4 pos:SV_POSITION;float3 w:TEXCOORD0;float3 obj:TEXCOORD1;half3 n:TEXCOORD2;half3 col:COLOR; float3 craft:TEXCOORD3;};
         Out vert(In i)
         {
@@ -64,6 +66,25 @@ Shader "RaiseFarm/Woodland"
             o.obj=i.p;
             o.craft=float3(i.uv,i.surface.x);
             // Keep the grain continuous across the stump, rotatable notch and hinged trunk.
+            if(_Sheaf.w>0){
+                // Stem bases stay planted until the cut passes below the fingers.
+                float3 root=TransformObjectToWorld(float3(0,0,0));
+                float3 stem=o.w-root;
+                float h=stem.y-_SheafMotion.z;
+                float release=_SheafMotion.w;
+                float tie=smoothstep(0,_SheafMotion.z*.89,stem.y);
+                float3 gathered=_Sheaf.xyz;
+                // Compress the distance between stems, not the widths of pods
+                // or leaves. The baked axis follows each plant's natural lean.
+                float2 center=i.stalk.xy+i.stalk.zw*i.p.y;
+                float2 axis=TransformObjectToWorldDir(float3(center.x,0,center.y),false).xz;
+                float2 leaf=stem.xz-axis;
+                gathered.xz+=axis*(.072+.41*abs(h))+leaf*(.69+.29*saturate(abs(h)*4));
+                gathered.xz+=_SheafMotion.xy*max(0,h);
+                float baseLength=min(h+.132,0);
+                gathered.y+=(h-baseLength*release*.81)*.835;
+                o.w=lerp(o.w,gathered,_Sheaf.w*lerp(tie,1,release));
+            }
             if(_Kind==2)
             {
                 float3 axis=TransformObjectToWorldDir(i.p,false);
@@ -87,7 +108,8 @@ Shader "RaiseFarm/Woodland"
                     cell.z=o.w.z<.885?(column==0?1:column<0?2:3):column+5;
                 }
                 float clear=smoothstep(.49,.77,length(o.w.xz-cell.xy));
-                if(_ClearedLand*6+.05>=cell.z)o.w.y-=(1-clear)*.67;
+                bool open=_OpenPlots>0 ? fmod(floor(_OpenPlots/exp2(cell.z)),2)>.5 : _ClearedLand*6+.05>=cell.z;
+                if(open)o.w.y-=(1-clear)*.67;
                 if(_Kind==8)o.w.y*=.79;
             }
             if(_Kind==6 && abs(o.w.x+3.39)<.55 && abs(o.w.z+1.23)<.55)
@@ -247,6 +269,24 @@ Shader "RaiseFarm/Woodland"
                 base*=.68+noise*.67;
                 ao=.42+.58*saturate(w.y*2.85);
                 sheen=.022;
+                // A lens of exposed sapwood on the struck face. The shallow upper
+                // bevel catches light, the lower lip and inner seam trap shadow.
+                if(_BarkCuts[0].w>0){
+                    [unroll] for(int k=0;k<4;k++){
+                        float4 cut=_BarkCuts[k];
+                        float3 d=w-cut.xyz;
+                        float size=.104+cut.w*.047;
+                        float ridge=d.y-.11*dot(d.xz,float2(.8,.6))+.009*(vein.b-.5);
+                        float bevel=ridge/(.022+.013*cut.w);
+                        float edge=abs(bevel)+dot(d.xz,d.xz)/(size*size);
+                        half mask=(1-smoothstep(.91,1.07,edge)) * step(.5,cut.w);
+                        half3 fibre=half3(.58,.325,.114)*(.78+.42*noise+.25*vein.b);
+                        half3 face=normalize(n+float3(0,bevel<0?.95:-.95,0));
+                        base=lerp(base,fibre,mask);
+                        diffuse=lerp(diffuse,.28+.72*saturate(dot(face,lightDir)),mask);
+                        cavity=lerp(cavity,.36+.64*smoothstep(0,.29,abs(bevel)),mask);
+                    }
+                }
             }
             else if(_Kind==3 || _Kind==7 || _Kind==8)
             {

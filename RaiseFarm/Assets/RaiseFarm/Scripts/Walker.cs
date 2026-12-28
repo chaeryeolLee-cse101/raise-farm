@@ -82,6 +82,8 @@ namespace RaiseFarm
             pitch=Clamp(pitch-delta.y,-83,85);
             Eye.transform.localRotation=Quaternion.Euler(pitch,0,0);
         }
+        internal System.Func<Vector3,Vector3> LimitTravel;
+        internal CollisionFlags Move(Vector3 step)=>Body.Move(LimitTravel==null?step:LimitTravel(step));
         public void Step(Vector2 axes,bool run,bool jump,float dt)
         {
             if(dt<=0) return;
@@ -102,7 +104,7 @@ namespace RaiseFarm
             if(buffered>0 && grace>0) { vertical=6.55f; grace=buffered=0; }
             vertical=Max(vertical-20*dt,-28);
             Vector3 from=transform.position;
-            var hits=Body.Move((velocity+Vector3.up*vertical)*dt);
+            var hits=Move((velocity+Vector3.up*vertical)*dt);
             if((hits&CollisionFlags.Above)!=0) vertical=Min(vertical,0);
             float dy=transform.position.y-from.y;
             if(Body.isGrounded)

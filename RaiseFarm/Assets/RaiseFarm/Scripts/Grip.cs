@@ -26,7 +26,8 @@ namespace RaiseFarm
         void Update()
         {
             Target=null;
-            if(!Held && Physics.Raycast(eye.position,eye.forward,out var hit,3))
+            var triggers=walker.LimitTravel==null?QueryTriggerInteraction.UseGlobal:QueryTriggerInteraction.Ignore;
+            if(!Held && Physics.Raycast(eye.position,eye.forward,out var hit,3,Physics.DefaultRaycastLayers,triggers))
                 Target=hit.collider.GetComponent<Produce>();
             if(walker.Guided || !walker.Active || Forest.FarmPilot.Keys==null || Forest.FarmPilot.Pointer==null) return;
             if(Forest.FarmInput.Pressed(Key.E) && (!garden || !garden.Busy))

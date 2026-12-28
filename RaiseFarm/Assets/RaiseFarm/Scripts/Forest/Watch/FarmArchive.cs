@@ -25,6 +25,9 @@ namespace RaiseFarm.Forest
         public FarmGoods goods;
         public int farmSeed,health,integrity;
         public int[] gathered;
+        public int[] treeOrder;
+        public BarkCut[] cuts;
+        public LogPose[] logs;
         public bool night;
         public int mode;
         public Vector3 standing,looking;
@@ -57,6 +60,25 @@ namespace RaiseFarm.Forest
                     gathered?.Length!=p.crops.Length || day>p.rounds.TotalDays || survived<0 || survived>=p.rounds.TotalDays ||
                     best<0 || seed>age || age>0 && day<=age*p.rounds.days || (night && choosing))return false;
                 foreach(var crop in gathered)if(crop<0)return false;
+                // Older saves used the authored tree order and banked all logs.
+                if(treeOrder is {Length:>0}){
+                    if(treeOrder.Length!=6)return false;
+                    int seen=0;
+                    foreach(int id in treeOrder){
+                        if(id<0 || id>=6 || (seen & (1<<id))!=0)return false;
+                        seen|=1<<id;
+                    }
+                }
+                if(logs!=null){
+                    if(logs.Length>wood || logs.Length>3*(land-3))return false;
+                    foreach(var log in logs)
+                        if(!(log.center.sqrMagnitude<1e6f && Mathf.Abs(Quaternion.Dot(log.turn,log.turn)-1)<.01f))return false;
+                }
+                if(cuts!=null){
+                    if(cuts.Length>6*32)return false;
+                    foreach(var cut in cuts)
+                        if(cut.tree<0 || cut.tree>=6 || !(cut.point.sqrMagnitude<400))return false;
+                }
             }
             foreach(var bed in beds)
                 if(bed==null || bed.kind<0 || bed.kind>=p.crops.Length || (int)bed.phase<0 ||

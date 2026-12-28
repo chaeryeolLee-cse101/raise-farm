@@ -27,6 +27,10 @@ Shader "RaiseFarm/Highland pass"
         if(_Surface==2 || _Surface==3 || _Surface==5){
             float ripple=sin(w.z*2.9+w.x*1.7+_Time.y*2.8)+.34*sin(w.y*7+w.x*3-_Time.y*5);
             w.xz+=float2(.068,.04)*ripple*i.uv.x;
+        }else if(_Surface==4){
+            // The ends of the two offshore ridges should disappear underwater.
+            float2 coast=w.xz-_Center.xz;
+            w.y=lerp(w.y,-2.4,smoothstep(.29,.49,coast.x/max(1,length(coast))));
         }
         return w;
     }

@@ -70,7 +70,7 @@ namespace RaiseFarm.Forest
             else ToolAction(use,press,dt);
         }
         static readonly int Sky=Shader.PropertyToID("_ClearedLand");
-        void OnDestroy(){if(bell)Destroy(bell);Shader.SetGlobalFloat(Sky,0);Shader.SetGlobalVector("_GuideAt",Vector4.zero);}
+        void OnDestroy(){if(bell)Destroy(bell);Shader.SetGlobalFloat(Sky,0);Shader.SetGlobalFloat(OpenPlots,0);Shader.SetGlobalVector("_GuideAt",Vector4.zero);}
         partial void AnimateExtra(float dt)
         {
             if(!Chopping && Timber.Count>0 && !axe.Grip.Held && !Ending && Time.time-axe.LandTime>9)StackWood();

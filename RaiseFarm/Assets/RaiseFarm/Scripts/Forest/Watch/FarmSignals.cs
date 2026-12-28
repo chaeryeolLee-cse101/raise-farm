@@ -3,7 +3,7 @@ using static UnityEngine.Mathf;
 
 namespace RaiseFarm.Forest
 {
-    internal enum FarmCue { Approach, Chief, StoreBell, Record, Bronze, Dibble, Hoe }
+    internal enum FarmCue { Approach, Chief, StoreBell, Record, Bronze, Dibble, Hoe, Slice }
 
     // Independent sources let a danger bell finish while the next group is announced.
     // All transients are synthesized locally and cached, like the existing farm sounds.
@@ -66,7 +66,7 @@ namespace RaiseFarm.Forest
             const int rate=32000;
             int n=(int)(rate*(cue switch {
                 FarmCue.StoreBell=>1.63f,FarmCue.Record=>.97f,FarmCue.Chief=>1.16f,
-                FarmCue.Bronze=>.48f,FarmCue.Hoe=>.49f,FarmCue.Dibble=>.256f,_=>.54f}));
+                FarmCue.Bronze=>.48f,FarmCue.Hoe=>.49f,FarmCue.Dibble=>.256f,FarmCue.Slice=>.26f,_=>.54f}));
             var clip=AudioClip.Create(cue.ToString(),n,1,rate,false);
             var samples=new float[n];
             var rand=new System.Random(70255+(int)cue+hole*911);
@@ -131,6 +131,10 @@ namespace RaiseFarm.Forest
                     Tap(.011f,223,15,.13f,.35f,.14f,-.87f);
                     Grains(.101f,.199f,172,.171f,.65f);
                     break;
+                case FarmCue.Slice:
+                    Grains(.002f,.093f,116,.21f,.42f);
+                    Grains(.069f,.148f,74,.146f,.77f);
+                    break;
                 case FarmCue.Dibble:
                     float timber=hole==0?149:hole==1?127:164;
                     Tap(.001f,timber,33,.26f,.42f,.08f,-1.45f);
@@ -150,7 +154,7 @@ namespace RaiseFarm.Forest
                     Grains(.319f,.121f,22,.075f,1);
                     break;
             }
-            if(cue is FarmCue.Hoe or FarmCue.Dibble or FarmCue.Approach or FarmCue.Bronze){
+            if(cue is FarmCue.Hoe or FarmCue.Dibble or FarmCue.Approach or FarmCue.Bronze or FarmCue.Slice){
                 // Remove DC and scale the entire recording, preserving transients.
                 float bias=0,peak=.001f;
                 for(int i=0;i<n;i++){
@@ -159,7 +163,7 @@ namespace RaiseFarm.Forest
                     peak=Max(peak,Abs(samples[i]));
                 }
                 float target=cue switch {
-                    FarmCue.Bronze=>.706f,FarmCue.Approach=>.684f,FarmCue.Hoe=>.717f,
+                    FarmCue.Slice=>.424f,FarmCue.Bronze=>.706f,FarmCue.Approach=>.684f,FarmCue.Hoe=>.717f,
                     _=>hole==1?.538f:hole==2?.65f:.604f};
                 float scale=target/peak;
                 for(int i=0;i<n;i++)samples[i]*=scale;
