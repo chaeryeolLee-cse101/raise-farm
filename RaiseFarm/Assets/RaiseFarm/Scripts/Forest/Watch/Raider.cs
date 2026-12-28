@@ -48,7 +48,7 @@ namespace RaiseFarm.Forest
             if(!strikeArm && !Beast && !Flying){strikeArm=body.Find("Strike");guardArm=body.Find("Guard");}
             if(!Flying){
                 sole=new Vector3(0,forelegs[0].GetComponent<MeshFilter>().sharedMesh.bounds.min.y,.024f);
-                upperLength=forelegs[0].localPosition.magnitude;
+                upperLength=(feet==null?forelegs[0]:feet[0].calf).localPosition.magnitude;
             }
             attackMix=WalkWeight=0;stride=.125f;lastPosition=pos;
             warning.SetActive(false);
@@ -145,6 +145,7 @@ namespace RaiseFarm.Forest
         }
         Footstep[] feet;
         Vector3 ankle,stepDirection;
+        float neckYaw;
         internal void ArticulateFeet(Mesh[] parts)
         {
             int ix=(int)kind*2;
@@ -255,7 +256,20 @@ namespace RaiseFarm.Forest
             body.localPosition=new Vector3(0,rise-.025f*recoil,.055f*strike-.083f*recoil);
             body.localRotation=Quaternion.Euler(-14*recoil+9*strike+(Flying?6*mix:0),3*swing,5*recoil);
             float howl=role?.line==RaidRole.Howler && wind<=0?Pow(Max(0,Sin(Time.time*2.6f)),4)*29:0;
-            head.localRotation=Quaternion.Euler(3*swing-17*strike+7*recoil-howl,4*sway,0);
+            float yaw=4*sway;
+            if(feet!=null){
+                // A runner picks up the bend with the head, then lets the
+                // shoulders catch up. Never chase a spawn or a long warp.
+                if(walking && delta.sqrMagnitude<Cycle*Cycle*.49f){
+                    float offset=Atan2(Vector3.Dot(delta,body.right),Vector3.Dot(delta,body.forward))*Rad2Deg;
+                    float look=SmoothStep(0,1,InverseLerp(1,12,Abs(offset)));
+                    float limit=Beast?33:37;
+                    yaw=Lerp(yaw*.45f,Clamp(offset,-limit,limit),look);
+                }
+                neckYaw=dt>0?MoveTowards(neckYaw,yaw,358*dt):yaw;
+                yaw=neckYaw;
+            }
+            head.localRotation=Quaternion.Euler(3*swing-17*strike+7*recoil-howl,yaw,0);
             if(feet!=null){
                 // On spawn or a long reposition there is no previous footprint.
                 if(!walking || delta.sqrMagnitude>Cycle*Cycle*.49f){

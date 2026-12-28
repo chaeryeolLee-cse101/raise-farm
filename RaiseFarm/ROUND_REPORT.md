@@ -532,3 +532,28 @@
 **유지**  [전](Builds/RoundWork/P17ref/hoeSoil1.png) · [후](Builds/RoundWork/P17/hoeSoil1.png)  [이전](Evidence/round/polish/P17/before.csv)과 [수정 뒤](Evidence/round/polish/P17/type.csv)를 비교했다. 어두운 녹색 바탕이 [구름 위 물과 밭 숫자](Builds/RoundWork/P17/carry.png)와 햇빛을 받은 밭의 안내 글을 받쳐 준다. 4.5배 미만인 점은 1080p에서 7,308→0점, [720p](Builds/RoundWork/P17/small10.png)에서 11→0점이다. 3배 미만도 0점이고 가장 낮은 값은 6.96배였다. 54줄의 1,799자와 글자 크기, 안내판 너비와 높이, 위치는 유지했다. 바탕색만 바꿨다. 사진에서 계산한 안내판 경계는 정수 화소로 넓혀 잡아 양쪽 끝이 1화소씩 달라지는 경우가 있다. 그래서 측정된 사각형 면적 합계는 1,262,266→1,261,779화소, 획 안쪽은 89,973→90,053점이다. 어두운 곳에서는 배경을 가리는 면이 전보다 짙다. 멀리 겹친 적은 이름만 보고 찾기 어렵다.
 
 [전체 104개 검사](Evidence/test_results/P17.json) 중 104개 통과, [콘솔](Evidence/test_results/P17-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P17/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P17/frames.csv) 56.93FPS, 가장 느린 1초 71.72FPS. 두 해상도에 걸친 96개 적 이름에서 겹침과 머리 가림, 잘림은 모두 0건이었다. 농사·전투 시각과 소리는 유지했다.
+
+### 18번째 바퀴 · 적의 모습과 움직임 3/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P18ref/stickReady.png) | 막대를 들고 두 번째 밭을 보니 손목이 화면 오른편에 누워 있다. 엄지가 보이지만 찌르기 전 팔에 힘이 실리는 자세는 짧다. |
+| [무기 타격](Builds/RoundWork/P18ref/axeHit.png) | 도끼날이 이마에 닿은 순간 늑대는 여전히 정면으로 선다. 다음 순간부터 몸 전체가 기울고 턱이 먼저 물러나지는 않는다. |
+| [적의 모습과 움직임](Builds/RoundWork/P18ref/raider13.png) | 한 번 옆으로 간 뒤 내 쪽으로 도는 약탈자의 몸은 아직 옆모습이다. 걷고 있는 곳은 정면인데 두건 옆과 눈 하나만 보여 적이 계속 지나갈 것처럼 보인다. |
+| [밤의 시인성](Builds/RoundWork/P18ref/wolf13.png) | 늑대가 방향을 바꾸는 순간 옆구리와 걸음의 그림자는 보인다. 한쪽 눈만 보이니 여전히 내 옆을 향한 것처럼 보인다. |
+| [숲과 빛](Builds/RoundWork/P18ref/orchard.png) | 같은 줄의 나무마다 가지 높이가 엇갈리고 붉은 깃발이 빈 곳에 보인다. 밑동은 땅에서 비슷하게 뾰족한 끝으로 여럿 갈라진다. |
+| [농사 동작](Builds/RoundWork/P18ref/stickSpray3.png) | 막대 끝을 따라 흙이 솟는다. 세 번째 구멍을 뚫을 때 앞서 찌른 자리의 흙은 다시 땅과 같은 색이 된다. |
+| [소리](Builds/RoundWork/P18ref/Bronze.wav) | 청동 창이 닿은 순간의 첫 소리는 크지만 높은 금속음에 묻혀 소매에 박힌 뒤의 저음이 잘리지 않고 남는지 구분하기 어렵다. |
+| [화면 글자](Builds/RoundWork/P18ref/small10.png) | 작은 화면의 아래쪽 두 줄은 흙 위에서도 읽힌다. 적 이름이 많은 경우 맨 앞 짐승과 뒤의 궁수 사이에 다른 방화꾼 이름이 하나 더 보인다. |
+
+**선택과 합격 기준**  모퉁이에서 몸과 함께 움직이는 얼굴을 고른다. [이동과 얼굴 방향](Builds/RoundWork/P18ref/turn.csv)은 30분의 1초마다 잰다. 한 프레임에 1mm 이상 40cm 이하 걸었을 때 몸이 6도 넘게 돌고 움직이는 방향이 몸 방향에서 15도 이상 벗어난 순간이다. 그때 얼굴과 실제 이동 사이 평균 각도를 서쪽 길 28건에서 56.52→40도 아래로, 12명 무리 160건에서 55.19→43도 아래로 줄인다. 서쪽 길 늑대와 약탈자 모두 각각 16도 이상 줄고, 무리에서도 각 종류가 나아져야 한다. 똑바로 걷는 구간의 평균 오차는 5도 이하, 몸통에 대한 고개 회전은 40도 이하, 연속 시점 사이의 목 회전은 14도 이내다. 발 위치와 몸통 이동, 공격 시각과 피해는 유지한다.
+
+- [첫 변경 뒤](Builds/RoundWork/P18/turn.csv) 서쪽 길의 각도는 33.47도, 무리는 30.38도로 줄었다. 몸통의 이동과 회전, 딛기 시점은 같지만 두 번의 촬영에서 발 좌표가 축마다 최대 1.7cm 달랐다. 몸이 숨을 쉬며 위아래로 움직이는 시각이 편집기를 열어 둔 시간에 달려 있다. 기존판과 수정판 모두 같은 등장 순간부터 30분의 1초씩 이 움직임의 시각만 맞춘 비교를 따로 한다. 실제 게임과 전체 검사는 원래 시간 기준으로 둔다.
+
+- [첫 성능 측정](Evidence/round/polish/P18/first-run.csv)은 71.94 / 29.05FPS로 미달이다. [37.72초의 한 프레임](Evidence/round/polish/P18/first-frames.csv)이 34.43밀리초 걸렸다. 이번에는 별도 측정이 없는 상태에서도 지연이 생겼다. 같은 실행 파일에 메모리와 프로세서 사용량 관찰을 더해 두 번째 측정을 한다.
+
+- [두 번째 측정](Evidence/round/polish/P18/second-run.csv)은 71.84 / 15.98FPS다. [55.05~55.25초](Evidence/round/polish/P18/second-frames.csv)에 세 장이 33.88~62.59밀리초 걸렸다. [게임 메모리](Evidence/round/polish/P18/second-host.csv)는 627MiB 부근이었다. 여섯 코어로 화면과 계산, 다른 프로그램까지 함께 처리하므로 마지막 시도에서만 작은 PC의 동시 작업 수를 줄여 본다. 실제 Windows 게임과 검사 양쪽에 적용하고 그림의 해상도와 품질, 72FPS 상한과 시간은 유지한다. 원인이 코어 경합으로 확정된 것은 아니다.
+
+**유지**  [전](Builds/RoundWork/P18ref/raider13.png) · [후](Builds/RoundWork/P18b/raider13.png)  [길과 무리의 이전 기록](Evidence/round/polish/P18/before.csv)과 [수정 후](Evidence/round/polish/P18/turn.csv)를 비교했다. 얼굴과 이동 방향의 각도 차이는 급회전 때 서쪽 길에서 평균 56.52→33.16도, 무리에서 55.19→30.56도다. [늑대](Builds/RoundWork/P18b/wolf13.png)는 55.35→32.85도, 약탈자는 57.69→33.46도다. 몰려오는 방화꾼·궁수·약탈자·짐승 모두 줄었다. 직선에서는 길과 무리 각각 평균 1.36도와 1.96도다. 목은 최대 37도 돌아가고 한 프레임 차이는 최대 11.98도다. 방향이 완전히 바뀌는 첫 순간에도 걸음과 눈길이 한꺼번에 바뀌진 않는다.
+
+[전체 104개 검사](Evidence/test_results/P18b.json) 중 104개 통과, [콘솔](Evidence/test_results/P18b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P18/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P18/frames.csv) 55.18FPS, 가장 느린 1초 71.64FPS. 같은 시각으로 보조 비교한 [길 156건 전](Evidence/round/polish/P18/feet-A.csv)·[후](Evidence/round/polish/P18/feet-B.csv), [무리 2,250건 전](Evidence/round/polish/P18/crowd-A.csv)·[후](Evidence/round/polish/P18/crowd-B.csv)에서 고개 방향 이외의 열은 모두 같았다. 나눠 둔 발목 관절을 다시 사용하는 검사 때도 허벅지 길이는 정강이가 붙은 위치까지 잰다. 배포본에서는 원래 시간으로 전투 시각, 피해, 흙과 소리를 확인했다. 32장의 이름표 100개에 가림과 잘림은 없었다. [세 번째 실행](Evidence/round/polish/P18/workers.txt)에서 Windows 게임의 동시 작업 수는 5→3개였다. 최대 6개 논리 프로세서의 Mobile 품질에서만 줄이고 더 적게 지정한 경우는 그대로 둔다. 지연을 영구히 없앴는지는 알 수 없다.

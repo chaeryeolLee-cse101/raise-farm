@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Unity.Jobs.LowLevel.Unsafe;
 
 namespace RaiseFarm.Forest
 {
@@ -58,6 +59,16 @@ namespace RaiseFarm.Forest
 #if !UNITY_EDITOR
             // A frame budget prevents this integrated GPU from queueing excess work.
             if(State.Round && QualitySettings.vSyncCount==0)Application.targetFrameRate=72;
+#if UNITY_STANDALONE_WIN
+            // Reserve time for the main and render threads on small shared CPUs.
+            // Preserve a lower worker count requested at launch.
+            if(State.Round && SystemInfo.processorCount<=6 && JobsUtility.JobWorkerCount>3 &&
+                QualitySettings.names[QualitySettings.GetQualityLevel()]=="Mobile"){
+                int workers=JobsUtility.JobWorkerCount;
+                JobsUtility.JobWorkerCount=3;
+                Debug.Log($"Round player job workers {workers} -> {JobsUtility.JobWorkerCount}");
+            }
+#endif
             if(ReleaseMeter.Crowd && State.Round)gameObject.AddComponent<RoundMeter>();
             else if(ReleaseMeter.Running)gameObject.AddComponent<ReleaseMeter>();
 #endif

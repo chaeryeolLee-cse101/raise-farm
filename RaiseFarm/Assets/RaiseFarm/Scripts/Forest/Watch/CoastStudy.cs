@@ -265,7 +265,7 @@ namespace RaiseFarm.Forest
 
         // Use both the established sole marker and the lowest vertex of the
         // real foot. A stationary marker can still hide a buried toe on a turn.
-        const string FootColumns="frame,id,role,foot,walk,stance,x,z,y,low,rootX,rootZ,rootYaw,phase,hip,scale\n";
+        const string FootColumns="frame,id,role,foot,walk,stance,x,z,y,low,rootX,rootZ,rootYaw,phase,hip,scale,chestYaw,headYaw\n";
         static void RecordFeet(Raider r,int n,int tick,StringBuilder output)
         {
             if(!r || r.Dead || r.Flying || !r.gameObject.activeInHierarchy)return;
@@ -277,7 +277,7 @@ namespace RaiseFarm.Forest
                 var point=matrix.MultiplyPoint3x4(new Vector3(0,mesh.bounds.min.y,.024f));
                 float low=float.PositiveInfinity;
                 foreach(var v in mesh.vertices)low=Mathf.Min(low,matrix.MultiplyPoint3x4(v).y);
-                output.AppendLine(FormattableString.Invariant($"{tick},{n},{r.role.line},{i},{r.WalkWeight:F4},{(r.Stance(i)?1:0)},{point.x:F6},{point.z:F6},{point.y-pos.y:F6},{low-pos.y:F6},{pos.x:F6},{pos.z:F6},{r.transform.eulerAngles.y:F3},{r.stride:F6},{r.legs[i].position.y-pos.y:F4},{r.transform.lossyScale.y:F4}"));
+                output.AppendLine(FormattableString.Invariant($"{tick},{n},{r.role.line},{i},{r.WalkWeight:F4},{(r.Stance(i)?1:0)},{point.x:F6},{point.z:F6},{point.y-pos.y:F6},{low-pos.y:F6},{pos.x:F6},{pos.z:F6},{r.transform.eulerAngles.y:F3},{r.stride:F6},{r.legs[i].position.y-pos.y:F4},{r.transform.lossyScale.y:F4},{r.body.eulerAngles.y:F3},{r.head.eulerAngles.y:F3}"));
             }
         }
 
@@ -622,7 +622,7 @@ namespace RaiseFarm.Forest
                     AtRange(0,5.9f);
                     for(int i=0;i<26;i++){
                         RecordFeet(target,age,i,strides);
-                        if(i==1 || i==8 || i==16 || i==24)Observe(foe+i);
+                        if(i==1 || i==4 || i==8 || i==13 || i==16 || i==24)Observe(foe+i);
                         else Observe();
                         yield return null;
                     }
