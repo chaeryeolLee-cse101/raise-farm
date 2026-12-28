@@ -159,7 +159,7 @@ namespace RaiseFarm.Forest
                 else if(weapon && five && watch.DirectedGrip)
                     right.Wrap(eye,watch.HandSocket,weapon.up,watch.FrontGrip?.021f:.019f,shaft:weapon,roll:watch.PalmRoll,open:watch.FingerRelease,follow:watch.FollowThrough,relax:watch.RelaxHand,spear:watch.FrontGrip);
                 else if(weapon)right.Wrap(eye,weapon.position,weapon.up,.019f);
-                else if(five && watch.Hammering)right.Wrap(eye,tool.position,tool.up,.031f,shaft:tool);
+                else if(five && watch.Hammering)right.Wrap(eye,tool.position,tool.up,.0324f,shaft:tool,roll:-11,mallet:true);
                 else if(tool==axe)
                     right.Wrap(eye,tool.TransformPoint(-.018f,.133f,.0056f),tool.up,.014f);
                 else if(tool==journey.hoe){
@@ -308,7 +308,7 @@ namespace RaiseFarm.Forest
                 Aim(4,2,palm,tipDir,twist);
             }
 
-            public void Wrap(Transform eye,Vector3 center,Vector3 axis,float radius,bool spike=false,bool bough=false,Transform shaft=null,float roll=0,float open=0,float follow=0,float relax=0,bool spear=false)
+            public void Wrap(Transform eye,Vector3 center,Vector3 axis,float radius,bool spike=false,bool bough=false,Transform shaft=null,float roll=0,float open=0,float follow=0,float relax=0,bool spear=false,bool mallet=false)
             {
                 lighting.SetVector(GripCenter,new Vector4(center.x,center.y,center.z,radius));
                 lighting.SetVector(GripAxis,axis);
@@ -367,6 +367,12 @@ namespace RaiseFarm.Forest
                     // Oppose the index finger without crossing its distal joint.
                     Thumb(palm,new(.022f,-.022f,.003f),new(.002f,-.034f,.013f),
                         new(-.006f,-.004f,.022f),27);
+                }
+                else if(mallet){
+                    // The larger, cord-bound grip needs more room behind the thumb.
+                    // Oppose the index across the near face, outside the wooden core.
+                    Thumb(palm,new(-.016f,-.026f,-.006f),new(.008f,-.035f,.003f),
+                        new(.011f,-.018f,.014f),-24);
                 }
                 else if(spear){
                     // Keep the thumb on the outside of the shaft.

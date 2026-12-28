@@ -236,3 +236,24 @@
 **유지**  [전](Builds/RoundWork/P03base/pikeHit.png) · [후](Builds/RoundWork/P03b/pikeHit.png)  [바꾸기 전](Evidence/round/polish/P03/before.csv)에는 약탈자의 팔 뒤로 날이 사라졌다. [바꾼 뒤](Evidence/round/polish/P03/blade.csv) 대기 때 5.37cm 틈이 생기고 타격 시에는 날 끝 3.79cm가 소매에 박혔다. 찌르는 중 뒷손의 이동은 프레임당 최대 6.18cm다. 앞손 중심은 자루 기준점에서 58.9cm를 넘지 않고 날이 시작되는 69cm 아래다. 두 손 간격은 최소 23.4cm다. 같은 490번째 시점에 적 체력이 63에서 0이 됐다. 돌도끼 동작과 거리가 먼 장면은 그대로다. 적이 없는 헛찌르기는 기존 동작을 유지한다. 실시간에는 팔과 몸통을 간단한 둥근 부피로 잡아 거리를 맞추므로 비스듬히 스치는 각도에서는 날이 살짝 뜨거나 겹칠 수 있다.
 
 [전체 104개 검사](Evidence/test_results/P03b.json) 중 104개 통과, [콘솔](Evidence/test_results/P03b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P03/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P03/frames.csv) 56.81FPS, 가장 느린 1초 71.70FPS. 전투 28장의 96개 이름표에서 겹침과 머리 가림은 없었다.
+
+### 4번째 바퀴 · 손과 도구 1/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P04ref/mallet5.png) | 망치를 들어 올리면 새끼손가락 끝은 보이지만 엄지가 끈 한가운데서 끊긴다. 제작 영상의 양손처럼 엄지와 검지가 마주 걸리는 부분이 안 보인다. |
+| [무기 타격](Builds/RoundWork/P04ref/pikeCheck.png) | 창을 다시 당기면서 날이 소매 밖으로 나오지만 같은 시각 약탈자의 칼이 아래에 겹쳐 두 날이 동시에 보인다. |
+| [적의 모습과 움직임](Builds/RoundWork/P04ref/raider8.png) | 약탈자가 흙길로 방향을 바꾸기 전 옆걸음에서 뒷다리가 곧게 펴지고 발목도 수직으로 따라간다. |
+| [밤의 시인성](Builds/RoundWork/P04ref/wolf8.png) | 흙길을 가로지르는 늑대의 등은 보이나 배가 어두워 앞발과 뒷발 사이가 한 덩어리로 이어진다. |
+| [숲과 빛](Builds/RoundWork/P04ref/shore.png) | 해가 비친 잎사귀는 밝지만 그 아래 굵은 가지가 끝까지 비슷한 굵기로 뻗고 나무 그림자는 짧다. |
+| [농사 동작](Builds/RoundWork/P04ref/hoe2.png) | 높이 들어 올린 괭이에 손이 붙어 있지만 힘이 실리는 내려찍기 직전에도 손목이 자루 중간에 고정된다. |
+| [소리](Builds/RoundWork/P04ref/signals.csv) | 막대 찌르기와 괭이 바닥음의 꼭대기 크기가 같고, 찌르기는 약 0.17초로 끝나 흙이 다시 떨어지는 뒷소리가 적다. |
+| [화면 글자](Builds/RoundWork/P04ref/small62.png) | 개울 쪽 720p 화면에서 먼 적 이름이 수평선 위에 늘어선다. 등불 바로 앞에 선 적의 이름과 오른쪽 밭가에 선 적의 이름은 몸에서 멀어져 읽는 순서가 헷갈린다. |
+
+**선택과 합격 기준**  제작대에서 돌망치를 한 손에 쥘 때 엄지가 나무 안으로 사라지는 문제를 고른다. [세 번 두드리는 동안 같은 12자세](Builds/RoundWork/P04ref/hammer.csv)에서 나뭇결 안쪽에 들어간 피부 꼭짓점을 장당 136개에서 0개로 줄인다. 끈 바깥 반지름 33.5mm 안에 있는 점을 260개에서 110개 아래로 줄이고 31~35mm 접촉 띠에는 55개 이상이 남아야 한다. [엄지 끝](Builds/RoundWork/P04ref/hammer-grip.csv)은 자루 축에서 13.6mm가 아닌 40mm 이상 떨어져 손톱이 끈 밖으로 보이게 한다. 시간과 조 30알 차감, 첫날 처치는 같아야 한다. 끈은 끝이 굽어 실제로는 요철이 있다. 나무는 지름이 점차 줄어드는 원기둥으로 계산했다. 첫 표면 측정은 손 모델의 축척을 두 번 곱해 점을 하나도 찾지 못했다. 크기가 이미 적용된 좌표를 확인한 뒤 이동과 회전만 적용해 다시 측정했다.
+
+- [첫 수정](Builds/RoundWork/P04test/mallet5.png)은 엄지를 가죽 끈 위에 보이게 했지만 [표면](Builds/RoundWork/P04test/hammer.csv)의 접촉 띠가 41~43개로 부족했다. [첫 타격을 마치고 13번째 시점](Builds/RoundWork/P04test/play.txt)의 기존 15mm 검사도 실패했다. 이 검사는 바로 앞에 그린 손가락과 새 위치의 자루를 재므로 한순간 손이 접촉한 것만으로는 통과하지 않는다. 기존 검사를 유지한다. 끈에 조금 더 붙도록 쥐고 돌망치가 닿은 뒤 바로 튀어 오르지 않게 한다.
+
+**유지**  [전](Builds/RoundWork/P04ref/mallet5.png) · [후](Builds/RoundWork/P04/mallet5.png)  [수정 전](Evidence/round/polish/P04/before.csv)과 [수정 뒤](Evidence/round/polish/P04/hammer.csv) 12자세에서 나무에 들어간 피부 점이 136→0개, 끈 반지름 안쪽은 260→36개가 됐다. 접촉 띠에 68개가 닿고, [엄지 끝](Evidence/round/polish/P04/hammer-grip.csv)은 축에서 45.1mm 떨어져 보인다. 돌머리를 약 0.06초 더 누르고 들어 올린다. [첫날 조 수확과 제작, 첫 처치](Evidence/round/polish/P04/play.txt)는 [이전 입력 기록](Evidence/round/polish/P04/before.txt)과 같았다. 세 번째에만 조 30알을 쓰고 73프레임 뒤 완성한다. 손가락 살이 끈을 살짝 덮는 부분은 남아 있다.
+
+[전체 104개 검사](Evidence/test_results/P04.json) 중 104개 통과, [콘솔](Evidence/test_results/P04-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P04/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P04/frames.csv) 57.30FPS, 가장 느린 1초 71.68FPS. 전후 66장씩 찍었다. 다른 무기의 타격과 농사 239시점, 소리 9개 값도 같다.

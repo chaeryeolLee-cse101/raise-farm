@@ -144,7 +144,10 @@ namespace RaiseFarm.Forest
             var high=Eye.rotation*Quaternion.Euler(-26,12,-9);
             float up=SmoothStep(0,1,t/.155f);
             float down=Pow(Clamp01((t-.155f)/(Contact-.155f)),1.75f);
-            float recover=SmoothStep(0,1,(t-Contact)/(Cycle-Contact));
+            // Rest the stone on the workpiece for the first part of the rebound.
+            // Keep the impact and complete cycle exactly where the input expects them.
+            const float restUntil=Contact+.059f;
+            float recover=SmoothStep(0,1,(t-restUntil)/(Cycle-restUntil));
             var grip=Vector3.Lerp(Vector3.Lerp(Vector3.Lerp(rest,wind,up),strikePos,down),rest,recover);
             var turn=Quaternion.Slerp(Quaternion.Slerp(Quaternion.Slerp(ready,high,up),strikeRot,down),ready,recover);
             mallet.SetPositionAndRotation(grip,turn);

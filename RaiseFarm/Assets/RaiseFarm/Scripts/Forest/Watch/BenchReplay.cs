@@ -183,6 +183,8 @@ namespace RaiseFarm.Forest
                 };
                 for(int i=0;i<100 && w.AtBench;i++){
                     if(Frames-start==17)Capture("lift");
+                    if(dir!=null && Frames-start is 1 or 5 or 8 or 10 or 13 or 15 or 19 or 23 or 29 or 47)
+                        Capture("mallet"+(Frames-start));
                     if(Frames-start==13 || Frames-start==19)
                         Require(j.liveHands && j.liveHands.ContactGap(w.mallet,.033f)<.015f,"fingers within 15 mm of the haft");
                     if(w.Blows!=last){

@@ -21,11 +21,60 @@ namespace RaiseFarm.Forest
             foreach(var item in shots){
                 try{
                     string result=Snap(item.watch,item.path,item.size);
+                    if(item.watch.Hammering)HammerContact(item.watch,item.path);
                     if(result.Contains("CLIPPED"))Error=item.path+" UI clipped";
                 }catch(Exception e){Error=e.ToString();}
             }
             shots.Clear();
         }
+        // Read the final pose, after the arm rig and the mallet have both moved.
+        // The wooden core tapers from 26 to 21 mm over the length of the handle.
+        static void HammerContact(FarmWatch w,string path)
+        {
+            var shaft=w.mallet;
+            var rig=w.J.liveHands;
+            var skin=rig.skin;
+            var posed=new Mesh();
+            try{
+                skin.BakeMesh(posed);
+                // BakeMesh has included the hierarchy scale. Only apply the pose.
+                var inv=shaft.worldToLocalMatrix*Matrix4x4.TRS(skin.transform.position,skin.transform.rotation,Vector3.one);
+                float nearest=1;
+                int inside=0,wrap=0,touch=0,band=0;
+                foreach(Vector3 v in posed.vertices){
+                    Vector3 p=inv.MultiplyPoint3x4(v);
+                    if(Mathf.Abs(p.y)>.067f)continue;
+                    float radius=Mathf.Sqrt(p.x*p.x+p.z*p.z);
+                    if(radius>.080f)continue;
+                    band++;
+                    nearest=Mathf.Min(nearest,radius);
+                    if(radius<.026f-.005f*Mathf.InverseLerp(-.132f,.354f,p.y))inside++;
+                    if(radius<.0335f)wrap++;
+                    if(radius>=.031f && radius<.035f)touch++;
+                }
+                if(band<100)throw new InvalidOperationException("Cannot locate grip on baked hands");
+                string dir=Path.GetDirectoryName(path);
+                string shot=Path.GetFileName(path);
+                const string csv="shot,phase,blows,padGap,minSkinRadius,core,wrapping,contact,samples\n";
+                string details=FormattableString.Invariant($"{shot},{w.BlowPhase:F4},{w.Blows},{rig.ContactGap(shaft,.0335f):F5},{nearest:F5},{inside},{wrap},{touch},{band}\n");
+                string data=Path.Combine(dir,"hammer.csv");
+                if(!File.Exists(data))File.WriteAllText(data,csv);
+                File.AppendAllText(data,details);
+                var text=new StringBuilder("finger,point,x,y,z,radius\n");
+                var all=skin.bones;
+                foreach(string name in new[]{"f_index","f_middle","f_ring","f_pinky","thumb"}){
+                    for(int i=0;i<4;i++){
+                        Transform b=Array.Find(all,t=>t && t.name==name+".0"+Mathf.Min(3,i+1)+".R");
+                        if(!b)continue;
+                        if(i==3)b=b.GetChild(0);
+                        var v=shaft.InverseTransformPoint(b.position);
+                        text.AppendLine(FormattableString.Invariant($"{name},{i},{v.x:F6},{v.y:F6},{v.z:F6},{Mathf.Sqrt(v.x*v.x+v.z*v.z):F6}"));
+                    }
+                }
+                File.WriteAllText(path+"-grip.csv",text.ToString());
+            }finally{Destroy(posed);}
+        }
+
         // Pixel bounds from the rendered HUD, not the unscaled editor Game view.
         static void MeasureLabels(FarmWatch w,Canvas ui,Camera cam,StringBuilder log)
         {
