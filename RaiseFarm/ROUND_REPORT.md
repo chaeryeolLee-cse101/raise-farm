@@ -628,3 +628,24 @@
 **유지**  [전](Builds/RoundWork/P21ref2/frontMistWolf9.png) · [후](Builds/RoundWork/P21c/frontMistWolf9.png)  [전](Evidence/round/polish/P21/before.csv)·[후](Evidence/round/polish/P21/contrast.csv) 안개 8·9m의 몸과 바탕 차이는 평균 16.66→21.58, 외곽은 12.41→16.60이다. 늑대의 귀·턱과 [약탈자의 어깨와 다리](Builds/RoundWork/P21c/frontMistThief9.png)에 어두운 곳과 빛이 나뉜다. 9m에서 몸의 밝기 차이는 각각 19.71과 20.78이다. 차이가 12 미만인 비율은 늑대 35.77→23.37%, 약탈자 31.71→15.57%다. [10·12m](Builds/RoundWork/P21c/frontMistWolf12.png)는 합계 92.52%가 여전히 흐리다. 맑은 밤과 안개 4m·12m의 평균 차이 변화는 한 장당 최대 0.23이다. 안개 속 밝기 190을 넘은 비율은 가장 높은 장면에서 0.52% 미만이다. 위치와 시각을 맞춘 24장에서 [이전](Evidence/round/polish/P21/old-ranges.csv)과 [지금](Evidence/round/polish/P21/ranges.csv)의 체력과 이동 속도는 같다. 정면을 맞춘 장면이라 어두운 풀 안에 발이 가려진 경우까지 판단할 수는 없다.
 
 [전체 104개 검사](Evidence/test_results/P21c.json) 중 104개 통과, [콘솔](Evidence/test_results/P21c-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P21/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P21/frames.csv) 57.42FPS, 가장 느린 1초 71.74FPS. 85장씩 그렸다. 이름표 124개에 겹침, 얼굴 가림과 화면 밖 잘림이 없었고 무기가 맞는 순간과 흙을 파는 시각, 소리는 유지했다. 몸이 숨을 쉬고 손이 움직이는 차이로 안개 속 8·9m에서 잰 화소 수는 22,955→22,937개였다. 같은 실행 파일에 [프로세스 관찰](Evidence/round/polish/P21/host.csv)을 추가한 두 번째 측정이다. 실행 후 18~74초의 사용 메모리는 약 622~625MiB다. 처음의 지연은 재현되지 않았고 원인은 확인하지 못했다.
+
+### 22번째 바퀴 · 농사 동작 3/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P22ref/carry.png) | 개울에서는 두 손의 가운데가 붙고 물을 들면 손가락 사이로 푸른 물이 보인다. 앞으로 기울일 때 손 안의 수면이 없어져도 밖으로 떨어지는 물은 바로 보이지 않는다. |
+| [무기 타격](Builds/RoundWork/P22ref/pikeHit.png) | 청동 창이 소매에 멎은 순간 팔과 옷이 따로 보인다. 손 바로 위에서 칼집이 창날과 비슷한 색으로 빛난다. |
+| [적의 모습과 움직임](Builds/RoundWork/P22ref/raider4.png) | 약탈자가 길 한쪽에서 다른 쪽으로 걸어갈 때 양 발목은 달리 꺾이지만 팔꿈치 각도와 칼을 쥔 손의 높이는 비슷하다. |
+| [밤의 시인성](Builds/RoundWork/P22ref/wolf16.png) | 가까운 늑대는 턱 아래부터 발까지 어두운 부분이 또렷하다. 아직 다가오기 전 작은 얼굴은 두 눈과 흰 조준점이 한 덩어리로 보인다. |
+| [숲과 빛](Builds/RoundWork/P22ref/orchard.png) | 밭에서 위로 보이는 가지들이 갈라지는 높이는 달라졌다. 바로 아래에는 뿌리가 한쪽만 날카롭게 솟고 같은 경사로 흙에 닿는다. |
+| [농사 동작](Builds/RoundWork/P22ref/cup15.png) | 손을 기울여 물 주기가 3분의 2를 지나도 마른 흙만 보인다. 손이 내려간 뒤 물이 한꺼번에 올라와, 젖은 밭에 뒤늦게 물이 떨어진다. |
+| [소리](Builds/RoundWork/P22ref/Hoe.wav) | 괭이를 긁는 소리는 작업 중간에 이어지나 물 주기 소리는 마칠 때 들린다. 물이 밭으로 떨어지는 시점이 소리보다 늦다. |
+| [화면 글자](Builds/RoundWork/P22ref/mass28.png) | 우두머리 무리와 왼쪽의 조작 설명은 함께 보인다. 낮에 손목을 모을 때는 물 주기 진행률이 두 팔 사이에 놓여 있고 실제 물의 높이는 읽기 어렵다. |
+
+**선택과 합격 기준**  물을 부을 때 손을 떠나는 물의 시점을 고른다. [개울에서 떠 온 장면](Builds/RoundWork/P22ref/pour.csv)과 [돌·청동의 초당 30·60·120프레임 여섯 조건](Builds/RoundWork/P22ref/water-rates.csv)을 찍었다. 들고 걸을 때 떨어지는 작은 물방울은 따로 센다. 지금은 여섯 번 모두 끝난 순간에 물방울 22개가 한꺼번에 나온다. 같은 수를 손을 기울인 뒤 0.18~0.28초 사이부터 0.55~0.64초 사이까지 10개 이상 시점으로 나눠야 한다. 22개가 모두 손 안 수면의 앞 가장자리에서 2.5cm 이내로 출발하고 처음부터 아래로 움직여야 한다. 젖은 밭으로 바뀌고 새로 나오는 물방울은 0개여야 한다. 마지막으로 보이는 위치는 밭 중앙에서 가로 25cm 이내, 높이 20cm 이내다. 끝내기 전 57%에서 놓으면 3회분 그대로, 끝낸 뒤에는 2회분과 빈손이어야 한다. 걸린 시간과 밭의 변화 시점, 기존 흙과 물 조각 96개 한도, 소리는 유지한다.
+
+- [첫 결과](Builds/RoundWork/P22/water-rates.csv)는 6가지 모두 시점과 범위를 지켰다. 그러나 [확대한 손 앞](Builds/RoundWork/P22/cup15.png)에 흙 조각과 같은 불투명한 재질을 쓴 파란 알갱이가 보였고 땅에는 짙은 그림자가 떨어졌다. 물을 들 때 쓰는 투명한 재질을 흘러내리는 물에 맞게 한다. 기존 그리기 수와 개수는 유지하고 흙이나 낟알로 다시 쓸 때는 이전 재질로 돌려놓는다.
+
+**유지**  [전](Builds/RoundWork/P22ref/cup15.png) · [후](Builds/RoundWork/P22b/cup15.png)  [개울부터 밭까지 전](Evidence/round/polish/P22/before.csv)과 [후](Evidence/round/polish/P22/pour.csv)를 비교했다. 양손이 기울기 시작하면 손 안의 물이 줄어들면서 [손 앞에서 흘러나오고](Builds/RoundWork/P22b/pour.png) 흙 가까이에서 흩어진다. 손을 내린 뒤에 남은 물도 밭으로 떨어진다. [두 시대의 세 속도](Evidence/round/polish/P22/water-rates.csv) 모두 총 22방울이다. [이전 1회](Evidence/round/polish/P22/old-rates.csv)에서 12~22회로 나눴다. 처음은 누른 뒤 0.217~0.233초, 마지막은 0.592~0.600초다. 모두 물 표면 앞끝에서 1.21cm 안에 생겨 아래로 움직인다. 화면에서 사라지기 직전 밭 중심과의 가로 거리는 최대 22.85cm, 높이는 17.95cm 이하다. 흙이 젖는 시점은 30·60·120프레임에서 각각 21·42·85번째 그대로다. [청동 콩밭](Builds/RoundWork/P22b/beanPour.png)은 햇빛이 강해 물방울이 덜 선명하다. 물이 밭 흙 전체에 퍼지는 순간은 여전히 한 번에 바뀐다.
+
+[전체 104개 검사](Evidence/test_results/P22b.json) 중 104개 통과, [콘솔](Evidence/test_results/P22b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P22/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P22/frames.csv) 58.01FPS, 가장 느린 1초 71.68FPS. 여섯 번 모두 57%를 넘겨 손을 떼면 다시 3회분, 마치면 2회분과 빈손이었다. 나머지 작업 시간, 흙 위치·속도 314건과 소리는 같다. 붓는 동안 이동용 작은 물방울을 줄여 흙 조각이 저장되는 순번은 한 칸씩 달라졌다. 같은 96개를 돌려 쓴다.

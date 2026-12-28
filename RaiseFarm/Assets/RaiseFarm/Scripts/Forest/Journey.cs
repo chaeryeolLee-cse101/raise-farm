@@ -373,7 +373,10 @@ namespace RaiseFarm.Forest
                 var eye=Player.Eye.transform;
                 var surface=new Vector3(-.044f,.052f-.028f*cupBend+.0015f*wave,.078f);
                 water.SetPositionAndRotation(eye.TransformPoint(pos+surface),eye.rotation*Quaternion.Euler(-4+24*cupBend,0,wave*4));
-                float amount=coast && working && Task==TaskId.Water?1-SmoothStep(0,1,InverseLerp(.5f,1,p)):1;
+                float amount=1;
+                if(coast && working && Task==TaskId.Water){
+                    amount=watch.State.Round?Sqrt(1-InverseLerp(.29f,.85f,p)):1-SmoothStep(0,1,InverseLerp(.5f,1,p));
+                }
                 water.localScale=new Vector3(.84f+.15f*WaterLeft,1.06f,.65f+.109f*WaterLeft)*amount;
             }
         }

@@ -9,19 +9,24 @@ namespace RaiseFarm.Forest
         struct Particle
         {
             public Transform shape;
+            public MeshRenderer surface;
             public Vector3 speed,spin;
             public float time;
-            public bool grain,edible;
+            public bool grain,edible,stream;
         }
+        const float Ground=.044f;
         readonly Particle[] pool=new Particle[96];
         readonly Mesh grain,earth,water,pebble;
         readonly Transform scoop;
+        readonly Material fragments;
+        Material film;
         int head;
         readonly Transform bird,left,right;
         int meal=-1;
         float drip;
         public Gathering(Material wood)
         {
+            fragments=wood;
             var group=new GameObject("Brook life").transform;
             Mesh Bead(Color c,Vector3 scale)
             {
@@ -47,7 +52,9 @@ namespace RaiseFarm.Forest
             for(int i=0;i<pool.Length;i++)
             {
                 var obj=new GameObject("Particle");obj.transform.SetParent(group);
-                obj.AddComponent<MeshFilter>();obj.AddComponent<MeshRenderer>().sharedMaterial=wood;
+                obj.AddComponent<MeshFilter>();
+                pool[i].surface=obj.AddComponent<MeshRenderer>();
+                pool[i].surface.sharedMaterial=wood;
                 obj.SetActive(false);pool[i].shape=obj.transform;
             }
             var body=new Forms();body.Oval(Vector3.zero,new(.096f,.091f,.17f),Ink(0x44362b));
@@ -61,8 +68,9 @@ namespace RaiseFarm.Forest
         void Emit(Vector3 p,Vector3 v,Mesh mesh,float size,bool edible=false)
         {
             ref var a=ref pool[head];head=(head+1)%pool.Length;
-            if(a.spin!=Vector3.zero){
-                a.spin=Vector3.zero;a.shape.localRotation=Quaternion.identity;
+            if(a.stream)a.surface.sharedMaterial=fragments;
+            if(a.spin!=Vector3.zero || a.stream){
+                a.stream=false;a.spin=Vector3.zero;a.shape.localRotation=Quaternion.identity;
             }
             a.shape.gameObject.SetActive(true);a.shape.GetComponent<MeshFilter>().sharedMesh=mesh;
             a.shape.localScale=Vector3.one*size;a.shape.position=p;a.speed=v;a.time=Time.time;a.grain=mesh==grain;a.edible=edible;
@@ -145,6 +153,40 @@ namespace RaiseFarm.Forest
                 Emit(origin,v,earth,Random.Range(.006f,.021f));
             }
         }
+        // Integrate the same 22 drops over the tipping motion. Use the actual
+        // work interval, so interrupted actions and different frame rates don't
+        // replay an emission or leave a second burst at the end.
+        internal void Tip(Transform cup,Vector3 goal,float from,float through,float dt)
+        {
+            const int drops=22;
+            int count(float p)=>RoundToInt(drops*InverseLerp(.29f,.85f,p));
+            int first=count(from),last=count(through);
+            if(first>=last)return;
+            if(!film)film=cup.GetComponent<MeshRenderer>().sharedMaterial;
+            var rim=cup.TransformPoint(0,0,.047f);
+            goal.y=Ground;
+            Vector3 ahead=Vector3.ProjectOnPlane(goal-rim,Vector3.up).normalized;
+            Vector3 across=Vector3.Cross(Vector3.up,ahead);
+            for(int i=first;i<last;i++){
+                float f=(i+.5f)/drops;
+                float line=Sin(i*2.4f),weight=Sin(PI*f);
+                var fromLip=rim+across*(line*.012f);
+                var land=goal+across*(line*(.067f+.084f*f))+ahead*(.092f*Cos(i*1.8f)-.034f);
+                float flight=.411f-.057f*f+.013f*Cos(i*1.43f);
+                // Tick applies gravity before moving. Account for that step.
+                Vector3 v=(land-fromLip)/flight-Physics.gravity*((flight+dt)*.5f);
+                v.y=Min(v.y,-.07f);
+                float radius=.0107f+.0029f*weight+.00082f*line;
+                int slot=head;
+                Emit(fromLip,v,water,radius);
+                ref var a=ref pool[slot];
+                a.stream=true;
+                a.surface.sharedMaterial=film;
+                a.shape.localScale=new Vector3(radius,radius*(1.19f+.68f*weight),radius);
+                a.shape.up=v;
+            }
+        }
+
         public void Pour(Transform eye,Vector3 goal,Vector3? source=null)
         {
             for(int i=0;i<22;i++)
@@ -166,11 +208,12 @@ namespace RaiseFarm.Forest
                 ref var a=ref pool[i];if(!a.shape.gameObject.activeSelf)continue;
                 if(a.spin!=Vector3.zero)a.shape.Rotate(a.spin*dt,Space.World);
                 a.speed+=Physics.gravity*dt;
+                if(a.stream)a.shape.up=a.speed;
                 var p=a.shape.position+a.speed*dt;
-                if(p.y<.044f)
+                if(p.y<Ground)
                 {
                     if(!a.grain || Time.time-a.time>48){a.shape.gameObject.SetActive(false);continue;}
-                    a.speed=Vector3.zero;p.y=.044f;
+                    a.speed=Vector3.zero;p.y=Ground;
                     if(a.edible && meal<0 && Time.time-a.time>4 && Vector3.Distance(p,walker.transform.position)>1.75f)
                     {
                         meal=i;bird.position=p+new Vector3(-2,3,3);bird.gameObject.SetActive(true);

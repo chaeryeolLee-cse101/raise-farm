@@ -16,6 +16,29 @@ namespace RaiseFarm.Forest
 
     public sealed partial class Gathering
     {
+        // Read the drops already drawn by the game. A tiny drop when walking
+        // with cupped hands is kept separate from the actual pour.
+        internal void TraceWater(StringBuilder log,Journey j,int rate,int age,int tick,string shot)
+        {
+            var bed=j.beds[1].transform.position;
+            var cup=j.water.position;
+            var camera=j.Player.Eye;
+            var start=j.water.TransformPoint(0,0,.049f);
+            bool hands=j.secondHand.gameObject.activeInHierarchy;
+            var centre=cup-bed;
+            var header=FormattableString.Invariant($"{age},{rate},{tick},{shot},{j.Progress:F5},{j.WaterLeft},{j.WaterInHands},{hands},{j.water.gameObject.activeInHierarchy},{j.Rules.rows[1].Phase},{centre.x:F4},{centre.y:F4},{centre.z:F4}");
+            int count=0;
+            for(int i=0;i<pool.Length;i++){
+                var a=pool[i];if(!a.shape.gameObject.activeInHierarchy || a.shape.GetComponent<MeshFilter>().sharedMesh!=water)continue;
+                Vector3 p=a.shape.position-bed;
+                var view=camera.WorldToViewportPoint(a.shape.position);
+                float lip=Vector3.Distance(a.shape.position,start);
+                log.AppendLine(header+FormattableString.Invariant($",{i},{Time.time-a.time:F5},{a.shape.localScale.x:F5},{lip:F5},{p.x:F4},{p.y:F4},{p.z:F4},{a.speed.x:F4},{a.speed.y:F4},{a.speed.z:F4},{view.x:F4},{view.y:F4},{view.z:F4}"));
+                count++;
+            }
+            if(count==0)log.AppendLine(header+",-1,0,0,0,0,0,0,0,0,0,0,0,0");
+        }
+
         // Match particles by actual pool slot, not by how many were requested.
         internal void TraceSoil(StringBuilder table,string tool,int tick,string shot,Vector3 bed,float progress)
         {
@@ -600,6 +623,67 @@ namespace RaiseFarm.Forest
         }
 
         // Controlled scenes for repeated art reviews. This is separate from the input-only survival runs.
+        const string PourColumns="age,hz,tick,shot,progress,left,held,hands,visible,soil,cx,cy,cz,id,time,size,lip,x,y,z,dx,dy,dz,u,v,depth\n";
+        // One interrupted pour and a full pour under real frame-by-frame
+        // input at each rate. The main study also visits the actual creek.
+        public IEnumerator InspectWater(string folder)
+        {
+            if(!AtTitle || HasContinue || string.IsNullOrEmpty(FarmArchive.Session))throw new InvalidOperationException("Empty test slot required");
+            Directory.CreateDirectory(folder);
+            var pilot=gameObject.AddComponent<FarmPilot>();pilot.Connect("Idle",516);pilot.ScenarioSeed=516;
+            var lens=gameObject.AddComponent<RoundCamera>();
+            var s=State;
+            float previous=Time.captureDeltaTime;int interval=OnDemandRendering.renderFrameInterval;
+            Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
+            var log=new StringBuilder(PourColumns);
+            try{
+                NewFarm();Lesson=5;
+                for(int i=0;i<10;i++)yield return null;
+                var setup=CaptureFarm();
+                for(int age=0;age<2;age++)foreach(int rate in new[]{30,60,120}){
+                    Time.captureDeltaTime=1f/rate;
+                    setup.age=setup.seed=age;setup.day=age*9+1;setup.survived=setup.day-1;
+                    setup.seconds=data.daySeconds;setup.lesson=5;setup.farmSeed=516;
+                    setup.water=data.waterCapacity;setup.beds[1].phase=Phase.Buried;setup.beds[1].kind=age;
+                    s.Restore(setup);Lesson=5;MessageUntil=0;SetEra();Modes(0);
+                    J.RestoreClearing(setup);J.WaterInHands=true;
+                    Vector3 plot=J.beds[1].transform.position;
+                    J.Player.Body.enabled=false;transform.position=plot+new Vector3(-.11f,.035f,-1.56f);J.Player.Body.enabled=true;
+                    J.Player.Face(plot+Vector3.up*.13f-Eye.position);
+                    for(int i=0;i<rate/3;i++)yield return null;
+                    RequireRound(J.WaterInHands && J.Task==TaskId.Water && J.Row==1,"reach the second bed");
+                    pilot.StudyHold(true);
+                    for(int i=0;i<rate && J.Progress<.57f;i++)yield return null;
+                    RequireRound(J.Progress>=.57f && J.WaterInHands,"interrupt midway");
+                    pilot.StudyHold(false);
+                    for(int i=0;i<rate;i++)yield return null;
+                    RequireRound(J.WaterInHands && J.water.gameObject.activeInHierarchy && J.Progress==0 &&
+                        J.WaterLeft==data.waterCapacity && s.farm.rows[1].Phase==Phase.Buried,"cancel consumed the pour");
+                    int tick=0;
+                    void Record(string shot){
+                        int t=tick++;
+                        lens.AfterPose=()=>J.ParticleSample.TraceWater(log,J,rate,age,t,shot);
+                        if(shot!="")lens.Queue(this,folder+"/"+shot);
+                    }
+                    pilot.StudyHold(true);
+                    bool photo=false;
+                    for(int i=0;i<rate*2 && J.WaterInHands;i++){
+                        bool now=!photo && age==1 && rate==60 && J.Progress>=.71f;
+                        Record(now?"beanPour":"");photo|=now;yield return null;
+                    }
+                    pilot.StudyHold(false);
+                    RequireRound(!J.WaterInHands && J.WaterLeft==data.waterCapacity-1 && s.farm.rows[1].Phase==Phase.Wet,"finish one bed");
+                    for(int i=0;i<rate;i++){Record("");yield return null;}
+                    RequireRound(!J.secondHand.gameObject.activeSelf && !J.water.gameObject.activeSelf &&
+                        J.WaterLeft==data.waterCapacity-1 && s.farm.rows[1].Phase==Phase.Wet,"release both hands");
+                    RequireRound(lens.Error==null,lens.Error);
+                }
+            }finally{
+                pilot.StudyHold(false);pilot.Disconnect();Time.captureDeltaTime=previous;OnDemandRendering.renderFrameInterval=interval;
+                File.WriteAllText(folder+"/water-rates.csv",log.ToString());
+            }
+        }
+
         public IEnumerator InspectStudy(string folder)
         {
             if(!AtTitle || HasContinue || string.IsNullOrEmpty(FarmArchive.Session))throw new InvalidOperationException("Use an empty test slot");
@@ -610,6 +694,7 @@ namespace RaiseFarm.Forest
             var before=Time.captureDeltaTime;int step=OnDemandRendering.renderFrameInterval;
             Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
             var log=new StringBuilder("frame,day,scene,row,task,progress,hp,dist,x,y,z,enemyX,enemyY,enemyZ,grip,stroke,hit,recoil,animation\n");
+            var pouring=new StringBuilder(PourColumns);
             var soilLog=new StringBuilder("tool,shot,progress,edge,bottom,soil,onPlot,gap,x,z,radius,viewX,viewY,reach\n");
             var tracing=new StringBuilder("frame,shot,phase,hp,nearest,length,enter,exit,inside,torso,axis,tipX,tipY,aimX,aimY,socketX,socketY,socketZ,backHand,frontHand,retract\n");
             int origin=Time.frameCount;
@@ -692,13 +777,24 @@ namespace RaiseFarm.Forest
                 for(int i=0;i<10;i++)yield return null;
                 pilot.StudyHold(true);
                 bool pour=false;
+                int pourFrame=0;
+                void RecordPour(string shot){
+                    int tick=pourFrame++;
+                    lens.AfterPose=()=>J.ParticleSample.TraceWater(pouring,J,30,0,tick,shot);
+                }
                 for(int i=0;i<55 && J.WaterInHands;i++){
-                    if(!pour && J.Progress>=.53f){Observe("pour");pour=true;}
-                    yield return null;
+                    string photo=i is 5 or 9 or 15 or 18 or 20?"cup"+i:"";
+                    if(!pour && J.Progress>=.53f){Observe("pour");pour=true;photo="pour";}
+                    else if(photo!="")lens.Queue(this,folder+"/"+photo);
+                    RecordPour(photo);yield return null;
                 }
                 pilot.StudyHold(false);RequireRound(!J.WaterInHands && pour,"free after watering "+J.Task+" "+J.Row);
-                for(int i=0;i<12;i++)yield return null;
-                Observe("free");yield return null;
+                for(int i=0;i<12;i++){
+                    string photo=i is 0 or 3 or 7?"fall"+i:"";
+                    if(photo!="")lens.Queue(this,folder+"/"+photo);
+                    RecordPour(photo);yield return null;
+                }
+                Observe("free");RecordPour("free");yield return null;
                 for(int age=0;age<2;age++){
                     if(age==1){
                         target=null;EndRaid();
@@ -785,6 +881,7 @@ namespace RaiseFarm.Forest
                 File.WriteAllText(folder+"/haft.csv",gripLog.ToString());
                 File.WriteAllText(folder+"/gait.csv",strides.ToString());
                 File.WriteAllText(folder+"/soil.csv",soilLog.ToString());
+                File.WriteAllText(folder+"/pour.csv",pouring.ToString());
             }
         }
     }

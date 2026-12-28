@@ -34,7 +34,9 @@ namespace RaiseFarm.Forest
             var state=w.State;
             var data=w.data;
             NextNotice();
-            gathering.Tick(dt,Player,data.Five?WaterInHands && water.gameObject.activeInHierarchy:WaterLeft>0);
+            bool idleDrip=WaterInHands && water.gameObject.activeInHierarchy &&
+                !(state.Round && working && Task==TaskId.Water);
+            gathering.Tick(dt,Player,data.Five?idleDrip:WaterLeft>0);
             if(axe.State.Open && !Player.Guided && Rules.Land<9 && Time.time-axe.LandTime>1.21f && felled!=Rules.Land)
             {
                 int slot=Rules.Land++;
@@ -196,7 +198,12 @@ namespace RaiseFarm.Forest
             Earthwork(dt);
             Pose(dt);
             if(w.Armed){hand.gameObject.SetActive(false);water.gameObject.SetActive(false);}
-            if(!working || !Hold(dt,seconds))return;
+            if(!working)return;
+            float start=Progress;
+            bool done=Hold(dt,seconds);
+            bool tipping=state.Round && !w.Irrigated && task==TaskId.Water;
+            if(tipping)gathering.Tip(water,Target,start,done?1:Progress,dt);
+            if(!done)return;
             replantAt=Time.time+.13f;
             if(task==TaskId.Fetch){
                 WaterLeft=data.waterCapacity;
@@ -221,7 +228,8 @@ namespace RaiseFarm.Forest
                     WaterInHands=false;
                     if(data.Five){w.StowFieldTool();needNewPress=true;}
                     if(!w.Irrigated)WaterLeft--;
-                    gathering.Pour(eye,Target,data.Five && !w.Irrigated?water.position:null);break;
+                    if(!tipping)gathering.Pour(eye,Target,data.Five && !w.Irrigated?water.position:null);
+                    break;
                 case TaskId.Reap:
                     gathering.Spill(Target,2,false);
                     replantAt=Time.time+.46f;break;
