@@ -64,6 +64,38 @@ namespace RaiseFarm.Forest
         }
 
 #if UNITY_EDITOR
+        // Compare skin contact at the last rendered pose, including the idle
+        // hand below the camera. Sample the eight pads of each four-finger grip.
+        internal void TraceHaft(Transform handle,Camera cam,int frame,string tool,string shot,float progress,System.Text.StringBuilder log)
+        {
+            var samples=new Vector4[20];
+            right.Occluders(samples,0);
+            left.Occluders(samples,10);
+            for(int side=0;side<2;side++){
+                float graspAt=0,gap=0,low=99,high=-99,radii=0;
+                int close=0,seen=0;
+                Vector3 average=Vector3.zero;
+                for(int i=0;i<8;i++){
+                    Vector4 f=samples[side*10+i];
+                    var pos=new Vector3(f.x,f.y,f.z);
+                    var local=handle.InverseTransformPoint(pos);
+                    float radius=new Vector2(local.x,local.z).magnitude;
+                    // The wrapped sections and flared butt are thicker than bare wood.
+                    float bound=local.y<-.06f || Abs(local.y-.12f)<.022f || Abs(local.y-.286f)<.034f?.025f:.021f;
+                    float delta=radius-f.w-bound;
+                    if(local.y>=-.195f && local.y<.65f && Abs(delta)<.012f)close++;
+                    var view=cam.WorldToViewportPoint(pos);
+                    if(view.z>.04f && view.x>0 && view.x<1 && view.y>0 && view.y<1)seen++;
+                    low=Min(low,delta);high=Max(high,delta);gap+=Abs(delta);
+                    radii+=radius;graspAt+=local.y;average+=pos;
+                }
+                var sleeve=side==0?rightCuff:leftCuff;
+                var wrist=cam.transform.InverseTransformPoint(sleeve.position);
+                var center=cam.transform.InverseTransformPoint(average/8);
+                log.AppendLine(System.FormattableString.Invariant($"{tool},{frame},{shot},{progress:F4},{side},{(sleeve.gameObject.activeInHierarchy?1:0)},{graspAt/8:F5},{radii/8:F5},{gap/8:F5},{low:F5},{high:F5},{close},{seen},{wrist.x:F4},{wrist.y:F4},{wrist.z:F4},{center.x:F4},{center.y:F4},{center.z:F4},{sleeve.localScale.z:F3}"));
+            }
+        }
+
         // The ten samples are the middle and end of each finger, in world space.
         internal float ContactGap(Transform shaft,float radius,float center=0)
         {
@@ -91,6 +123,7 @@ namespace RaiseFarm.Forest
                 journey.hoe.gameObject.activeInHierarchy?journey.hoe:
                 journey.dibble.gameObject.activeInHierarchy?journey.dibble:null;
             if(five && watch.Hammering){tool=watch.mallet;bare=false;paired=cup=false;}
+            bool adze=five && watch.State.Round && tool==journey.hoe && watch.CurrentStroke==Stroke.Chop;
             var cargo=journey.axe.Grip.Held;
             bool log=cargo && cargo.Type==Kind.Log;
             bool twig=cargo && cargo.Type==Kind.Branch;
@@ -110,7 +143,7 @@ namespace RaiseFarm.Forest
             if(rightCuff)rightCuff.gameObject.SetActive(skin.enabled);
             bool guide=weapon && five && watch.FrontGrip && watch.OpenSupport<1;
             bool point=weapon && five && watch.FrontGrip && watch.GuideHand>0;
-            if(leftCuff)leftCuff.gameObject.SetActive(point || guide || paired || cup || log || (releasing && wasLog));
+            if(leftCuff)leftCuff.gameObject.SetActive(point || guide || paired || adze || cup || log || (releasing && wasLog));
             if(!skin.enabled)return;
             properties.SetVector(GripCenter,Vector4.zero);
             if(carrying)
@@ -169,14 +202,26 @@ namespace RaiseFarm.Forest
                 else if(tool==axe)
                     right.Wrap(eye,tool.TransformPoint(-.018f,.133f,.0056f),tool.up,.014f);
                 else if(tool==journey.hoe){
-                    if(paired)left.Wrap(eye,tool.TransformPoint(-.337f,.046f,.005f),tool.up,.022f);
-                    right.Wrap(eye,tool.TransformPoint(.003f,.046f,.005f),tool.up,.022f);
+                    if(adze){
+                        // The rear hand holds the flared butt. Guide the blade
+                        // at the binding and bring the hands together on impact.
+                        float t=journey.Task==TaskId.Dig?journey.Progress:0;
+                        float draw=SmoothStep(0,1,InverseLerp(.262f,.49f,t))*
+                                   (1-SmoothStep(0,1,InverseLerp(.72f,.98f,t)));
+                        var shaft=watch.cultivator;
+                        float lead=Lerp(.274f,.112f,draw);
+                        left.Wrap(eye,shaft.position+shaft.up*lead,shaft.up,.022f,shaft:shaft,roll:103);
+                        right.Wrap(eye,shaft.position-shaft.up*.096f,shaft.up,.024f,shaft:shaft,roll:-90,spear:true);
+                    }else{
+                        if(paired)left.Wrap(eye,tool.TransformPoint(-.337f,.046f,.005f),tool.up,.022f);
+                        right.Wrap(eye,tool.TransformPoint(.003f,.046f,.005f),tool.up,.022f);
+                    }
                 }
                 else
                     right.Wrap(eye,tool.TransformPoint(0,0,-.013f),tool.forward,.021f,true);
             }
             right.Occluders(fingers,0);
-            bool showLeft=guide || point || cup || log || paired;
+            bool showLeft=guide || point || cup || log || paired || adze;
             if(showLeft)left.Occluders(fingers,10);
             properties.SetFloat(BothHands,showLeft?1:0);
             properties.SetVectorArray(Fingers,fingers);

@@ -562,6 +562,7 @@ namespace RaiseFarm.Forest
             var tracing=new StringBuilder("frame,shot,phase,hp,nearest,length,enter,exit,inside,torso,axis,tipX,tipY,aimX,aimY,socketX,socketY,socketZ,backHand,frontHand,retract\n");
             int origin=Time.frameCount;
             var axes=new StringBuilder("frame,scene,phase,hp,edge,part,gap,x,y,z,sx,sy,sz,dx,dy,dz,vx,vy,reach\n");
+            var gripLog=new StringBuilder("tool,tick,shot,progress,side,cuff,grip,radius,meanGap,min,max,close,seen,wx,wy,wz,x,y,z,sleeve\n");
             var scatter=new StringBuilder("tool,tick,shot,progress,id,age,x,y,z,size,dx,dy,dz,clod\n");
             var strides=new StringBuilder(FootColumns);
             Raider target=null;
@@ -678,6 +679,7 @@ namespace RaiseFarm.Forest
                         int stepAt=workTicks++;
                         lens.AfterPose=()=>{
                             SoilTrace(2,mark,soilLog,folder);
+                            J.liveHands.TraceHaft(cultivator,J.Player.Eye,stepAt,tool,mark,lastStroke,gripLog);
                             J.ParticleSample.TraceSoil(scatter,tool,stepAt,mark,J.beds[2].transform.position,lastStroke);
                         };
                         yield return null;
@@ -728,6 +730,7 @@ namespace RaiseFarm.Forest
                 File.WriteAllText(folder+"/blade.csv",tracing.ToString());
                 File.WriteAllText(folder+"/edge.csv",axes.ToString());
                 File.WriteAllText(folder+"/clay.csv",scatter.ToString());
+                File.WriteAllText(folder+"/haft.csv",gripLog.ToString());
                 File.WriteAllText(folder+"/gait.csv",strides.ToString());
                 File.WriteAllText(folder+"/soil.csv",soilLog.ToString());
             }

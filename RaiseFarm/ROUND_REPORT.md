@@ -580,3 +580,24 @@
 **유지**  [전](Builds/RoundWork/P19ref/castSide.png) · [후](Builds/RoundWork/P19/castSide.png)  늑대에 닿고 창이 떨어질 때 창끝 아래, 가운데, 뒤쪽의 땅과 장애물을 확인해 자루를 눕힌다. [기존](Evidence/round/polish/P19/before.csv)과 [수정 뒤](Evidence/round/polish/P19/cast.csv) 자루 뒤에 남는 틈은 50.64cm→2.15mm다. 돌날이 땅에서 9.82mm 위, 수평에서 0.65도 기운 상태로 가라앉았다. 창 전체가 바닥을 뚫지 않았다. [손을 떠나는 순간](Builds/RoundWork/P19/castLetGo.png)부터 [맞을 때](Builds/RoundWork/P19/castHit.png)까지 창끝과 자루 좌표의 차이는 축마다 최대 0.01mm였다. 13·21·31·63번째에 각각 던지기, 타격과 처치, 착지, [회수 한 번](Builds/RoundWork/P19/castRecovered.png)을 했고 길이는 계속 1.414m였다. 화면을 이동해 옆에서 자루 가운데를 보고 찍었다. 아주 좁거나 가파른 곳에서 눕힐 자리가 없는 경우 원래의 기울기를 쓴다. 바위에 맞아 튕기는 기존 처리와 맨땅에 직접 던지는 경우도 그대로다.
 
 [전체 104개 검사](Evidence/test_results/P19.json) 중 104개 통과, [콘솔](Evidence/test_results/P19-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P19/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P19/frames.csv) 59.31FPS, 가장 느린 1초 71.71FPS. 강화한 세 주기 검사와 해변 바위 옆 돌창 회수도 통과했다. 69장에 걸쳐 이름표 103개가 유지됐고 맞힌 시각과 농사 시각, 소리는 유지했다.
+
+### 20번째 바퀴 · 손과 도구 3/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P20ref2/hoe2.png) | 무거운 청동 괭이를 들어 올릴 때 자루 아래에 오른손 하나만 보인다. 반대 손이 받쳐야 할 끈과 괭이날이 허공으로 나가 있다. |
+| [무기 타격](Builds/RoundWork/P20ref2/pikeCheck.png) | 창날을 빼며 약탈자가 몸을 돌리면 오른손 칼자루와 왼쪽 소매가 겹친다. 날이 나오는 곳은 구분된다. |
+| [적의 모습과 움직임](Builds/RoundWork/P20ref2/raider13.png) | 약탈자가 모퉁이를 돌며 두건과 눈을 먼저 정면으로 향한다. 양팔의 손목과 칼 각도는 빠르게 돌아설 때에도 거의 한 자세다. |
+| [밤의 시인성](Builds/RoundWork/P20ref2/wolf16.png) | 다가오는 늑대의 옆구리와 턱, 땅이 닿는 발은 갈라져 보인다. 엷은 안개가 남은 먼 바위 앞에서는 털의 검은 면이 먼저 흐려진다. |
+| [숲과 빛](Builds/RoundWork/P20ref2/orchard.png) | 붉은 깃발 쪽 가지에서 잎 모양이 잘 보인다. 가지 아래의 뿌리는 빠져나온 나무 판처럼 평평한 채 반복된다. |
+| [농사 동작](Builds/RoundWork/P20ref2/hoeSpray1.png) | 괭이가 땅에 닿고 흙이 튄다. 자루가 길어지면서 도구가 흙을 미는 동안 오른쪽 손등 하나가 날 뒤로 숨어 버린다. |
+| [소리](Builds/RoundWork/P20ref2/Hoe.wav) | 괭이의 흙 마찰음은 당기는 동작과 간격이 맞는다. 자루를 들어 올리는 동안 손이 끈을 고쳐 잡는 느낌은 들리지 않는다. |
+| [화면 글자](Builds/RoundWork/P20ref2/mass28.png) | 가까운 적이 많을 때 아래 공격과 방어 조작은 보인다. 작은 이름표들이 하늘을 따라 여러 줄로 퍼져 무기와 시선 사이에 끼는 때가 있다. |
+
+**선택과 합격 기준**  한 손으로만 버티는 청동 괭이를 고른다. [수정 전](Builds/RoundWork/P20ref2/haft.csv)에는 44시점에서 왼손이 자루에 닿은 경우가 0건이다. 엄지를 제외한 네 손가락에서 각 두 지점을 골라, 살과 자루의 반경을 뺀 간격의 절댓값이 12mm 미만이면 닿은 것으로 잰다. 44시점 모두 양손이 각각 8점 중 6점 이상 닿고 6점 이상 화면 안에 있어야 한다. 양손 간격은 18~44cm 안에 두고 들어 올릴 때보다 내려친 순간 간격이 10cm 이상 줄어야 한다. 손가락 중심과 눈 거리는 94cm 이하, 한 프레임 이동은 12cm 이내다. 막대 53시점은 기존 오른손 한 손 작업으로 남기며 괭이날이 닿는 위치와 시각, 흙과 소리는 유지한다.
+
+- 첫 검사 도구에서 글을 숫자로 기록할 때 쓰는 형식의 이름을 빠뜨려 편집기가 준비 전에 종료됐다. 전체 이름을 써서 다시 연결했고 경고와 오류가 없는 상태에서 기준 장면을 찍었다.
+
+**유지**  [전](Builds/RoundWork/P20ref2/hoe2.png) · [후](Builds/RoundWork/P20/hoe2.png)  [이전](Evidence/round/polish/P20/before.csv)과 [수정 뒤](Evidence/round/polish/P20/haft.csv)에서 양손으로 받친 순간은 0→44번이다. 오른손은 자루 밑동을 잡고 앞손은 날이 내려갈수록 끈에서 오른손 쪽으로 따라온다. 두 손 간격은 들면서 최대 37cm, [흙에 닿았을 때](Builds/RoundWork/P20/hoeSoil1.png)는 20.8cm다. 두 손 각각 매번 8점 모두 자루 근처이고 화면 안이다. 손가락과 눈 사이는 최대 90.18cm, 30분의 1초 동안 옮긴 최대 거리는 9.24cm다. [나무 막대](Builds/RoundWork/P20/stickSpray2.png)는 53시점 모두 오른손으로만 일한다. 왼팔을 뻗을 때 왼쪽 밭 가장자리를 소매가 일부 가린다. 마디 근처에서 측정했으므로 손가락 살이 닿은 깊이 전부를 판정한 값은 아니다.
+
+[전체 104개 검사](Evidence/test_results/P20.json) 중 104개 통과, [콘솔](Evidence/test_results/P20-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P20/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P20/frames.csv) 54.89FPS, 가장 느린 1초 71.29FPS. [전](Evidence/round/polish/P20/old-soil.csv)·[후](Evidence/round/polish/P20/soil.csv) 모두 괭이날이 25번째 시점에 같은 곳에 1.86cm 들어갔다. 막대 세 번의 위치와 깊이, 흙 조각 기록 314건과 소리가 같았다.
