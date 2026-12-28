@@ -129,20 +129,99 @@ namespace RaiseFarm.Forest
             if(!Flying){
                 for(int i=0;i<legs.Length;i++){
                     legs[i].localRotation=Quaternion.RotateTowards(legs[i].localRotation,Quaternion.Euler(-26-i*3,0,0),dt*142);
-                    forelegs[i].localRotation=Quaternion.RotateTowards(forelegs[i].localRotation,Quaternion.Euler(51,0,0),dt*190);
+                    var shin=feet==null?forelegs[i]:feet[i].calf;
+                    shin.localRotation=Quaternion.RotateTowards(shin.localRotation,Quaternion.Euler(51,0,0),dt*190);
                 }
             }
             if(down>.78f)transform.localScale=Vector3.one*(1-SmoothStep(0,1,InverseLerp(.78f,1.14f,down)));
             if(down>=1.14f)gameObject.SetActive(false);
         }
+        struct Footstep
+        {
+            public Transform calf;
+            public Vector3 mark,offset;
+            public bool planted,tracked;
+            public Quaternion bearing;
+        }
+        Footstep[] feet;
+        Vector3 ankle,stepDirection;
+        internal void ArticulateFeet(Mesh[] parts)
+        {
+            int ix=(int)kind*2;
+            if(parts==null || ix+1>=parts.Length || !parts[ix] || !parts[ix+1])return;
+            ankle=Beast?new Vector3(0,-.242f,.015f):new Vector3(0,-.350f,.015f);
+            feet=new Footstep[forelegs.Length];
+            for(int i=0;i<feet.Length;i++){
+                var shoe=forelegs[i];
+                var calf=new GameObject("Shin",typeof(MeshFilter),typeof(MeshRenderer)).transform;
+                calf.SetParent(legs[i],false);
+                calf.SetLocalPositionAndRotation(shoe.localPosition,shoe.localRotation);
+                calf.GetComponent<MeshFilter>().sharedMesh=parts[ix];
+                calf.GetComponent<MeshRenderer>().sharedMaterial=shoe.GetComponent<MeshRenderer>().sharedMaterial;
+                shoe.GetComponent<MeshFilter>().sharedMesh=parts[ix+1];
+                shoe.SetParent(calf,false);
+                shoe.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
+                feet[i].calf=calf;
+                Plant(i,0,transform.forward);
+            }
+        }
+        // In a turn, hold the flat foot at its first point of contact. Only slide
+        // when the leg would have to stretch. Ease the residual out during swing.
+        void Step(int i,float mix,float phase,float z,float lift,Vector3 direction)
+        {
+            ref var step=ref feet[i];
+            var hip=legs[i];var calf=step.calf;var shoe=forelegs[i];
+            float scale=transform.lossyScale.y;
+            var rest=hip.localPosition;
+            float u=Clamp01((phase-.5f)*2);
+            var strideAxis=Vector3.Lerp(transform.forward,direction,.35f).normalized;
+            var normal=transform.TransformPoint(new Vector3(rest.x,lift*mix,rest.z+sole.z))+strideAxis*(z*mix*scale);
+            var contact=normal;
+            var turn=transform.rotation;
+            if(Stance(i)){
+                if(!step.planted){step.mark=normal;step.bearing=turn;}
+                step.planted=step.tracked=true;
+                contact=step.mark;
+                turn=Quaternion.RotateTowards(turn,step.bearing,55);
+            }else{
+                float fade=(1-SmoothStep(0,1,u*1.12f))*mix;
+                step.planted=false;
+                if(fade==0){step.tracked=false;step.offset=Vector3.zero;}
+                contact+=step.offset*fade;
+                if(step.tracked)turn=Quaternion.Slerp(turn,step.bearing,fade);
+                turn*=Quaternion.Euler((Beast?11:18)*Sin(2*PI*u)*mix,0,0);
+            }
+            var offset=turn*((ankle-sole)*scale);
+            Vector3 axis=contact+offset-hip.position;
+            float thigh=upperLength*scale,shin=ankle.magnitude*scale;
+            float reach=thigh+shin-.0001f;
+            if(axis.sqrMagnitude>reach*reach){
+                float limit=Sqrt(Max(0,reach*reach-axis.y*axis.y));
+                axis=Vector3.ClampMagnitude(new Vector3(axis.x,0,axis.z),limit)+Vector3.up*Max(-reach,axis.y);
+            }
+            if(step.planted){
+                step.mark=hip.position+axis-offset;
+                step.offset=step.mark-normal;
+                step.bearing=turn;
+            }
+            float len=Max(.001f,axis.magnitude);
+            float along=(thigh*thigh+len*len-shin*shin)/(2*len);
+            float bend=Sqrt(Max(0,thigh*thigh-along*along));
+            Vector3 knee=axis*(along/len)+Vector3.ProjectOnPlane(transform.forward,axis).normalized*(bend*(Beast && i<2?-1:1));
+            hip.rotation=Quaternion.FromToRotation(Vector3.down,knee)*transform.rotation;
+            calf.rotation=Quaternion.FromToRotation(transform.rotation*ankle,axis-knee)*transform.rotation;
+            shoe.SetPositionAndRotation(calf.TransformPoint(ankle)-turn*(ankle*scale),turn);
+        }
+
         // The stance travels backwards at the measured root speed. The swing
         // returns on a lifted arc. Solve the knee from the two rig lengths.
-        void Plant(int i,float mix)
+        void Plant(int i,float mix,Vector3 direction)
         {
             float phase=PhaseAt(i);
             float u=Clamp01((phase-.5f)*2);
             float z=phase<.5f?(.25f-phase)*Cycle:SmoothStep(-.25f,.25f,u)*Cycle;
             float lift=(Beast?.093f:.129f)*Sin(u*PI);
+            if(feet!=null){Step(i,mix,phase,z,lift,direction);return;}
             var hip=legs[i];
             var knee=forelegs[i];
             var rest=hip.localPosition;
@@ -177,7 +256,17 @@ namespace RaiseFarm.Forest
             body.localRotation=Quaternion.Euler(-14*recoil+9*strike+(Flying?6*mix:0),3*swing,5*recoil);
             float howl=role?.line==RaidRole.Howler && wind<=0?Pow(Max(0,Sin(Time.time*2.6f)),4)*29:0;
             head.localRotation=Quaternion.Euler(3*swing-17*strike+7*recoil-howl,4*sway,0);
-            for(int i=0;i<legs.Length;i++)Plant(i,mix);
+            if(feet!=null){
+                // On spawn or a long reposition there is no previous footprint.
+                if(!walking || delta.sqrMagnitude>Cycle*Cycle*.49f){
+                    stepDirection=transform.forward;
+                    for(int i=0;i<feet.Length;i++){
+                        feet[i].planted=feet[i].tracked=false;
+                        feet[i].offset=Vector3.zero;
+                    }
+                }else stepDirection=Vector3.RotateTowards(stepDirection,delta.normalized,9*dt,1);
+            }
+            for(int i=0;i<legs.Length;i++)Plant(i,mix,stepDirection);
             if(!Beast && !Flying){
                 strikeArm.localRotation=Quaternion.Euler(-37-76*strike-19*swing+18*recoil,0,-10);
                 guardArm.localRotation=Quaternion.Euler(-31+15*swing-29*recoil,0,16);

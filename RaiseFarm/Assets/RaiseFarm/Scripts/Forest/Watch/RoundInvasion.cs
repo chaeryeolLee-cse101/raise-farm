@@ -56,6 +56,7 @@ namespace RaiseFarm.Forest
             e.leader=arrival.boss;e.stepOrigin=e.transform.position;e.basePace=e.pace;
             var role=e.role.line;
             FitWear(e);
+            e.ArticulateFeet(data.rounds.ankles);
             if(e.leader){
                 e.transform.localScale*=data.rounds.bossSize;
                 Leader=e;

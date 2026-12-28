@@ -358,3 +358,28 @@
 **유지**  [전](Builds/RoundWork/P08/axeLift.png) · [후](Builds/RoundWork/P09b/axeLift.png)  [수정 전](Evidence/round/polish/P09/before.csv)과 [수정 뒤](Evidence/round/polish/P09/distance.csv)를 비교했다. 혼자 선 적은 머리 위에 공간이 있을 때 0/10에서 10/10으로 바뀌었다. 가로 오차는 0.1화소 미만, 세로 여백은 14.7~43.7화소였다. [12명이 몰린 화면](Builds/RoundWork/P09b/small28.png)은 평균 거리 147.52→83.29화소다. 전체 96개 표시에서 [겹침·얼굴 가림·잘림](Evidence/round/polish/P09/labels.csv)은 계속 0건이다. 머리 위 공간이 없는 두 장은 기준을 정할 때부터 단독 검사에서 뺐다. 그때 [가슴에 표시](Builds/RoundWork/P09b/pikeReady.png)하는 경우나, 무리에서 가장 멀리 떨어진 표시가 314화소 남는 경우도 있다.
 
 [전체 104개 검사](Evidence/test_results/P09b.json) 중 104개 통과, [콘솔](Evidence/test_results/P09b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P09/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P09/frames.csv) 58.56FPS, 가장 느린 1초 71.74FPS. 농사와 전투 239시점의 위치·시각과 소리 검사도 일치했다.
+
+### 10번째 바퀴 · 적의 모습과 움직임 2/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P10ref/scoop.png) | 물 뜨기 5%에서 손가락 방향은 물을 향하지만 손목과 손바닥은 수면 위에 있고 맑은 물결은 손과 떨어져 있다. |
+| [무기 타격](Builds/RoundWork/P10ref/pikeCheck.png) | 창을 뺄 때 적이 손을 앞으로 내밀어 오른쪽 칼과 왼쪽에서 들어오는 창날의 끝이 함께 빛난다. 몸에 맞은 흔적은 짧다. |
+| [적의 모습과 움직임](Builds/RoundWork/P10ref/raider8.png) | 옆으로 도는 약탈자의 뒷발은 발끝을 흙에 끌면서 옆으로 밀린다. 늑대의 앞발도 몸통이 향하는 쪽으로 바닥을 쓸며 움직인다. |
+| [밤의 시인성](Builds/RoundWork/P10ref/wolf8.png) | 옆면 늑대의 등과 귀는 밝게 구분된다. 눈 아래와 배는 파랗고 뒷발이 디딘 자리에 닿는 그림자는 희미하다. |
+| [숲과 빛](Builds/RoundWork/P10ref/shore.png) | 해안에 선 나무 밑에서 잎사귀 사이로 바다가 보인다. 굵은 가지가 기둥과 거의 직각으로 만나고 갈라짐이 적다. |
+| [농사 동작](Builds/RoundWork/P10ref/hoeSoil1.png) | 괭이가 오른쪽 밭에 닿을 때는 흙이 고르게 밝다. 화면 왼쪽의 물 준 밭과 달리 흙이 뒤집히는 부분은 움직이지 않는다. |
+| [소리](Builds/RoundWork/P10ref/signals.csv) | 접근 경고가 먼저 크게 두 번 나고 끝난다. 청동 창은 금속 꼬리음이 짧아 적을 찔렀을 때와 바위에 부딪친 느낌의 차이가 작다. |
+| [화면 글자](Builds/RoundWork/P10ref/small10.png) | 이름은 얼굴을 가리지 않지만 720p에서 같은 모양의 이름표와 상단 무리·우두머리 소식이 동시에 떠 먼 쪽의 적을 확인할 공간이 좁다. |
+
+**선택과 합격 기준**  등불 앞 길에서 방향을 돌며 디딘 발이 미끄러지는 현상을 고른다. [처음 측정](Builds/RoundWork/P10ref/feet.csv)은 초당 30장으로 움직이는 동안 같은 발이 연속으로 바닥에 있는 두 시점의 수평 이동과 실제 신발·발끝에서 가장 낮은 점을 잰 값이다. 서쪽 길 52쌍의 평균 밀림은 프레임당 37.16mm에서 18mm 아래로, 열두 명 장면 722쌍은 13.69mm에서 9mm 아래로 줄인다. 서쪽 길과 무리에 걸쳐 20mm 넘게 파묻힌 횟수 556건을 50건 아래로 줄이고 20mm 넘게 뜬 횟수도 50건 아래여야 한다. 늑대와 약탈자가 발을 들 때 최대 높이 4cm 이상, 발을 디딘 시점, 몸통의 이동·회전, 무기 타격과 피해 판정은 유지한다. 게임 시간이 흐르는 실제 장면에서 재며 본체 발밑을 높이 기준으로 쓴다.
+
+- [첫 수정](Builds/RoundWork/P10/feet.csv) 후 디딘 발의 평균 밀림은 서쪽 길 13.07mm, 무리는 2.28mm였다. 디딘 발이 묻히는 경우는 사라졌다. 그러나 처음 나타난 순간에는 아직 자세가 바뀌지 않아 장화 끝이 최대 62.5mm 들어갔다. 공중에서 발을 옮기는 구간까지 포함한 서쪽 길의 한 프레임 최대 이동도 16.95cm에서 22.18cm로 늘었다. 처음부터 발목을 맞추고 급회전할 때도 발을 뻗는 방향이 끊기지 않도록 한다.
+
+- [첫 성능 측정](Evidence/round/polish/P10/first-run.csv)은 평균 71.89, 최저 20.45FPS다. [세 프레임](Evidence/round/polish/P10/first-frames.csv)이 44.58~44.80초 사이 36.17~48.89밀리초 걸렸다. [게임 메모리](Evidence/round/polish/P10/first-host.csv)는 약 624~627MiB라 큰 증가는 없었다. 첫 결과는 미달로 보존하고 외부 프로세스 측정만 끄고 다시 잰다.
+
+- [두 번째 측정](Evidence/round/polish/P10/second-run.csv)도 71.93 / 28.36FPS로 미달이었다. [51.62초 한 프레임](Evidence/round/polish/P10/second-frames.csv)은 35.26밀리초다. 당시 사용 가능한 물리 메모리가 1,236MiB여서 검사용 편집기가 수정 중인 장면이 없는 것을 확인하고 정상 종료했다. 사용 가능한 메모리는 4,099MiB가 됐다. 세 번째는 해상도와 장면, 실행 파일을 유지하고 편집기가 없는 상태에서 잰다.
+
+**유지**  [전](Builds/RoundWork/P10ref/raider8.png) · [후](Builds/RoundWork/P10b/raider8.png)  같은 [기존 모델의 발과 정강이](Evidence/round/polish/P10/rig.csv)를 나눠 발목을 축으로 서로 돌게 했다. [늑대의 발](Builds/RoundWork/P10b/wolf8.png)도 발바닥으로 닿는다. 디딘 발의 한 프레임당 평균 밀림은 [이전](Evidence/round/polish/P10/before.csv)과 [수정 뒤](Evidence/round/polish/P10/feet.csv)를 비교해 서쪽 길 37.16→16.02mm, 무리 13.69→2.81mm다. 총 981번 발을 디딜 때 2cm 넘게 파묻힌 횟수 556→0건, 뜨는 경우도 없었다. 처음 나타날 때부터 같은 자세로 시작한다. 발을 들었을 때 늑대 9.25cm, 약탈자 12.84cm다. 발을 드는 구간까지 포함한 길 위 한 프레임 최대 이동은 17.66cm다. 다리가 닿지 않는 급회전 때는 여전히 디딘 발이 최대 10.7cm, 무리는 최대 15.9cm 밀렸다. 몸통 이동·회전, 손잡이, 전투와 농사 239시점은 그대로다.
+
+[전체 104개 검사](Evidence/test_results/P10b.json) 중 104개 통과, [콘솔](Evidence/test_results/P10b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P10/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P10/frames.csv) 57.73FPS, 가장 느린 1초 71.75FPS. 편집기를 닫고 같은 실행 파일로 잰 결과다. 실제 플레이에서 모든 지연이 사라졌다는 뜻은 아니다.

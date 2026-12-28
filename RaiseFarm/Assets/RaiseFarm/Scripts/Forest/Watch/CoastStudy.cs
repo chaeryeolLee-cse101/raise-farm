@@ -240,6 +240,24 @@ namespace RaiseFarm.Forest
             }
         }
 
+        // Use both the established sole marker and the lowest vertex of the
+        // real foot. A stationary marker can still hide a buried toe on a turn.
+        const string FootColumns="frame,id,role,foot,walk,stance,x,z,y,low,rootX,rootZ,rootYaw,phase,hip,scale\n";
+        static void RecordFeet(Raider r,int n,int tick,StringBuilder output)
+        {
+            if(!r || r.Dead || r.Flying || !r.gameObject.activeInHierarchy)return;
+            var pos=r.transform.position;
+            for(int i=0;i<r.forelegs.Length;i++){
+                var knee=r.forelegs[i];
+                var mesh=knee.GetComponent<MeshFilter>().sharedMesh;
+                var matrix=knee.localToWorldMatrix;
+                var point=matrix.MultiplyPoint3x4(new Vector3(0,mesh.bounds.min.y,.024f));
+                float low=float.PositiveInfinity;
+                foreach(var v in mesh.vertices)low=Mathf.Min(low,matrix.MultiplyPoint3x4(v).y);
+                output.AppendLine(FormattableString.Invariant($"{tick},{n},{r.role.line},{i},{r.WalkWeight:F4},{(r.Stance(i)?1:0)},{point.x:F6},{point.z:F6},{point.y-pos.y:F6},{low-pos.y:F6},{pos.x:F6},{pos.z:F6},{r.transform.eulerAngles.y:F3},{r.stride:F6},{r.legs[i].position.y-pos.y:F4},{r.transform.lossyScale.y:F4}"));
+            }
+        }
+
         public IEnumerator InspectSpacing(string folder)
         {
             if(!AtTitle || HasContinue || string.IsNullOrEmpty(FarmArchive.Session))throw new InvalidOperationException("Use an empty test slot");
@@ -250,8 +268,10 @@ namespace RaiseFarm.Forest
             Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
             try{
                 var crowd=BeginCrowd();MoveObserver();
+                var track=new StringBuilder(FootColumns);
                 for(int i=0;i<crowd.Length;i++)ResetLane(crowd[i],i,1);
                 for(int i=0;i<75;i++){
+                    for(int j=0;j<crowd.Length;j++)RecordFeet(crowd[j],j,i,track);
                     if(i==10 || i==28 || i==62){
                         RequireRound(LiveVisitors==12,"crowd incomplete");
                         lens.Queue(this,folder+"/mass"+i);
@@ -259,6 +279,7 @@ namespace RaiseFarm.Forest
                     }
                     yield return null;
                 }
+                File.WriteAllText(folder+"/crowd-gait.csv",track.ToString());
                 J.Player.Face(Vector3.left);
                 for(int i=0;i<6;i++)yield return null;
                 lens.Queue(this,folder+"/rear");
@@ -385,6 +406,7 @@ namespace RaiseFarm.Forest
             var soilLog=new StringBuilder("tool,shot,progress,edge,bottom,soil,onPlot,gap,x,z,radius,viewX,viewY,reach\n");
             var tracing=new StringBuilder("frame,shot,phase,hp,nearest,length,enter,exit,inside,torso,axis,tipX,tipY,aimX,aimY,socketX,socketY,socketZ,backHand,frontHand,retract\n");
             int origin=Time.frameCount;
+            var strides=new StringBuilder(FootColumns);
             Raider target=null;
             void Observe(string title="",int width=1920){
                 float gap=J.liveHands && Armed?J.liveHands.ContactGap(weapon,.021f,HandArm.kind==ActionKind.BronzePike?choke:0):0;
@@ -506,6 +528,7 @@ namespace RaiseFarm.Forest
                     Observe(foe+"Lane",1280);yield return null;
                     AtRange(0,5.9f);
                     for(int i=0;i<26;i++){
+                        RecordFeet(target,age,i,strides);
                         if(i==1 || i==8 || i==16 || i==24)Observe(foe+i);
                         else Observe();
                         yield return null;
@@ -534,6 +557,7 @@ namespace RaiseFarm.Forest
                 OnDemandRendering.renderFrameInterval=step;Time.captureDeltaTime=before;
                 File.WriteAllText(folder+"/study.csv",log.ToString());
                 File.WriteAllText(folder+"/blade.csv",tracing.ToString());
+                File.WriteAllText(folder+"/gait.csv",strides.ToString());
                 File.WriteAllText(folder+"/soil.csv",soilLog.ToString());
             }
         }
