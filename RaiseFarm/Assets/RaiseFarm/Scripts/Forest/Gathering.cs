@@ -120,11 +120,11 @@ namespace RaiseFarm.Forest
                 Emit(origin,v,earth,Random.Range(.006f,.021f));
             }
         }
-        public void Pour(Transform eye,Vector3 goal)
+        public void Pour(Transform eye,Vector3 goal,Vector3? source=null)
         {
             for(int i=0;i<22;i++)
             {
-                Vector3 a=eye.TransformPoint(.004f,-.118f,.46f);
+                Vector3 a=source??eye.TransformPoint(.004f,-.118f,.46f);
                 float t=Random.Range(.31f,.61f);
                 Emit(a,(goal+Random.insideUnitSphere*.24f-a)/t+Vector3.up*t*4.9f,water,.017f);
             }

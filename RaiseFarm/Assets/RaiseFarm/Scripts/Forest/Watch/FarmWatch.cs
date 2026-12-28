@@ -21,6 +21,7 @@ namespace RaiseFarm.Forest
         public int Mode {get;private set;}
         public int Side {get;private set;}
         public bool Armed=>Mode==2;
+        public bool FieldToolDrawn {get;private set;}
         public bool Shooting=>Armed && weapon.gameObject.activeSelf;
         public bool Axing=>Mode==1 && J.Rules.Land<9;
         public bool Alert=>!State.Dark && State.Remaining<data.duskSeconds;
@@ -74,6 +75,8 @@ namespace RaiseFarm.Forest
         internal void Begin(Journey journey)
         {
             J=journey;
+            // Walker's Awake sets a solid clear even when the authored scene has a sky.
+            if(raidEntrances?.Length==4 && RenderSettings.skybox)J.Player.Eye.clearFlags=CameraClearFlags.Skybox;
             State=new WatchRules(data,J.Rules);
             sun=RenderSettings.sun;
             sunAngle=sun.transform.rotation;sunColor=sun.color;intensity=sun.intensity;
@@ -84,7 +87,8 @@ namespace RaiseFarm.Forest
                 if(i==0)f.Pour(Time.timeAsDouble-data.crops[0].seconds-1);
             }
             J.grainPile.gameObject.SetActive(true);
-            J.Player.Face(J.beds[0].transform.position+Vector3.up*.52f-Eye.position);
+            J.Player.Face(raidEntrances?.Length==4?new Vector3(1,-.045f,.28f):
+                J.beds[0].transform.position+Vector3.up*.52f-Eye.position);
             SetEra();
             InitDefence();
             if(data.Five)ResetArsenal();
@@ -138,6 +142,7 @@ namespace RaiseFarm.Forest
             if(J.axe.Busy || J.Reaching || J.axe.Grip.Held || J.Player.Guided)return;
             if(mode==1 && J.Rules.Land>=9){Notice("아홉 칸이 모두 열렸어요.");return;}
             if(Mode==2 && mode!=2){ReleaseChain();trail.enabled=false;strike=-1;Blocking=false;Mark=null;}
+            if(mode!=0)FieldToolDrawn=false;
             Mode=mode;
         }
         internal void InputAndTime(float dt,Keyboard keys,bool active)
@@ -159,7 +164,14 @@ namespace RaiseFarm.Forest
                 {
                     if(FarmInput.Pressed(Key.Z))Place(false);
                     if(FarmInput.Pressed(Key.X))Place(true);
-                    if(FarmInput.Pressed(Key.Digit1))Modes(0);
+                    if(FarmInput.Pressed(Key.Digit1) && !J.axe.Grip.Held){
+                        Modes(0);
+                        if(data.Five && Mode==0){
+                            FieldToolDrawn=!FieldToolDrawn;
+                            J.WaterInHands=false;
+                            Notice(FieldToolDrawn?State.Age.implement+" 들기":"맨손",1);
+                        }
+                    }
                     if(FarmInput.Pressed(Key.Digit2))Modes(1);
                     if(FarmInput.Pressed(Key.Digit3))Modes(2);
                     if(FarmInput.Pressed(Key.Q))

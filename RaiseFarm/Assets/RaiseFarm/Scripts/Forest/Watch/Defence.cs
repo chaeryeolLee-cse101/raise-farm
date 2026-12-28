@@ -7,6 +7,8 @@ namespace RaiseFarm.Forest
     public sealed partial class FarmWatch
     {
         readonly WatchPath paths=new();
+        [Tooltip("Optional concealed entrances, clockwise from north. Empty keeps the woodland approach.")]
+        public Transform[] raidEntrances;
         readonly List<Raider> pack=new();
         public IReadOnlyList<Raider> Enemies=>pack;
         public int Spawned {get;private set;}
@@ -66,7 +68,7 @@ namespace RaiseFarm.Forest
             Spawned=Resolved=TimedKills=0;EliminationSeconds=0;spawnAt=1.2f;damageAt=0;
             if(data.Five)StartInvasion();
             if(Calm)return;
-            paths.Map(depot,J.Player.Body);
+            paths.Map(depot,J.Player.Body,raidEntrances);
             Emit(Chirp.Night,danger);
         }
         void EndRaid()

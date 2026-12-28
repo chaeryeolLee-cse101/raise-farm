@@ -1,0 +1,109 @@
+"""blender -b --factory-startup -P CoastalTrees.py -- Temp/BasinWaymarks"""
+import bpy, math, random, struct, sys
+from mathutils import Vector
+from pathlib import Path
+
+dest=Path(sys.argv[sys.argv.index('--')+1])
+dest.mkdir(parents=True,exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+up=Vector((0,0,1))
+def radial(a):
+    return Vector((math.cos(a),math.sin(a),0))
+def tone(c,k):
+    return tuple(min(255,int(((c>>s)&255)*k)) for s in (16,8,0))
+R=random.uniform
+
+class Part:
+    def __init__(self):
+        self.v=[]; self.tri=[]; self.rgb=[]; self.wind=[]
+    def point(self,p,col,w=0):
+        self.v.append(p); self.rgb.append(col); self.wind.append(w)
+        return len(self.v)-1
+    def branch(self,line,radii,sides):
+        t=len(self.v)
+        axis=(line[-1]-line[0]).normalized()
+        u=axis.orthogonal().normalized()
+        offset=R(0,6)
+        ridges=[R(.89,1.1) for _ in range(sides)]
+        for j,p in enumerate(line):
+            axis=(line[min(j+1,len(line)-1)]-line[max(j-1,0)]).normalized()
+            v=axis.cross(u).normalized()
+            u=v.cross(axis).normalized()
+            for k in range(sides):
+                a=2*math.pi*k/sides+offset+.045*j
+                pos=p+(u*math.cos(a)+v*math.sin(a))*radii[j]*ridges[k]
+                self.point(pos,tone(0x92765b,ridges[k]*.95))
+                if j:
+                    a=t+(j-1)*sides+k; b=t+(j-1)*sides+(k+1)%sides
+                    self.tri.extend(((a,b,b+sides),(a,b+sides,a+sides)))
+        last=len(self.v)-sides
+        for k in range(1,sides-1):self.tri.append((last,last+k,last+k+1))
+    def leaf(self,p,d,length,hue,lum):
+        side=up.cross(d).normalized()*length*R(.20,.32)
+        side.z=R(-.55,.55)*side.length
+        mid=p+length*d*.47+up*length*.14
+        a=self.point(p,tone(hue,lum*.60),.025)
+        self.point(mid+side,tone(hue,lum*.91),.18)
+        self.point(p+length*d,tone(hue,lum*1.18),.36)
+        self.point(mid-side,tone(hue,lum*.96),.21)
+        self.point(mid+up*(length*.068),tone(hue,lum),.16)
+        for k in range(4):self.tri.append((a+k,a+4,a+(k+1)%4))
+    def export(self,name,i):
+        mesh=bpy.data.meshes.new(name)
+        mesh.from_pydata(self.v,[],self.tri)
+        mesh.update()
+        colours=mesh.color_attributes.new(name='Tint',type='BYTE_COLOR',domain='POINT')
+        for v,c in zip(colours.data,self.rgb):v.color_srgb=(*[x/255 for x in c],1)
+        obj=bpy.data.objects.new(name,mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.location=(3.55*(i%3),4*(i//3),.65)
+        for poly in mesh.polygons:poly.use_smooth=True
+        with (dest/(name+'.bin')).open('wb') as f:
+            f.write(struct.pack('<ii',len(self.v),len(self.tri)))
+            for k,v in enumerate(mesh.vertices):
+                p=v.co;n=v.normal
+                f.write(struct.pack('<fffBBBffff',p.x,p.z,p.y,*self.rgb[k],self.wind[k],n.x,n.z,n.y))
+            for a,b,c in self.tri:f.write(struct.pack('<iii',a,c,b))
+
+for i in range(6):
+    random.seed(4251+i*87)
+    bark,leaves=Part(),Part()
+    h=(2.96,3.48,2.69,3.26,2.83,3.61)[i]
+    az=i*2.4+.33
+    bend=radial(az)*R(.15,.34)
+    breeze=Vector((-.23,.07,0))
+    def trunk(u):
+        return up*h*u+bend*(u+.34*math.sin(7*u))+breeze*u*u
+    # The trunk overlaps the axe notch at 0.85 metres above ground.
+    stem=[Vector((0,0,.168)),Vector((0,0,.24)),trunk(.19),trunk(.29),trunk(.43),trunk(.57),trunk(.71),trunk(.85),trunk(.98)]
+    bark.branch(stem,[.316,.301,.24,.189,.147,.108,.08,.052,.012],16)
+    for j in range(9):
+        u=.248+.071*j
+        base=trunk(u)
+        a=az+j*2.399
+        f=radial(a)
+        extent=(1.10-.062*j)*R(.79,1.15)
+        end=base+up*((.75-.025*j)*R(.72,1.19)) + f*extent + breeze*.51
+        knee=base.lerp(end,.40)+radial(a+.98)*.115-up*.109
+        wrist=base.lerp(end,.74)-radial(a+.83)*.071+up*.064
+        bark.branch([base,knee,wrist,end],[.104-.006*j,.067-.0035*j,.041,.012],8)
+        for s in range(5):
+            angle=a+(-1 if s%2 else 1)*R(.58,1.64)
+            p=knee.lerp(wrist,s*.5) if s<3 else wrist.lerp(end,.5*(s-2))
+            b=p+radial(angle)*R(.21,.44)+up*R(.19,.47)
+            joint=p.lerp(b,.54)+f*.084
+            bark.branch([p,joint,b],[.027,.018,.005],5)
+            for k in range(5):
+                r=joint.lerp(b,k*.25)
+                yaw=angle+k*2.4+R(-.28,.28)
+                d=radial(yaw)*R(.21,.38)+up*R(.03,.31)+breeze*.39
+                bark.branch([r,r+d],[.009,.003],4)
+                hue=random.choice((0x718636,0x7e9a44,0x889e4a,0xa7ae4e,0x64904a,0x76884b))
+                lum=(.79+.31*r.z/h)*R(.86,1.18)
+                for l in range(10):
+                    anchor=r+d*(.1+.1*l)
+                    delta=radial(yaw+(.89 if l%2 else -.89)+R(-.62,.62))+up*R(-.42,1.01)
+                    leaves.leaf(anchor,delta.normalized(),R(.138,.228),hue,lum)
+    bark.export('Bole'+str(i),i)
+    leaves.export('Sprays'+str(i),i)
+bpy.ops.wm.save_as_mainfile(filepath=str(dest/'CoastalTrees.blend'))

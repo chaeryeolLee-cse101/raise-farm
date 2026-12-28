@@ -35,6 +35,9 @@ namespace RaiseFarm.Forest
         void Start()
         {
             watch=GetComponent<FarmWatch>();
+            // Let the audit's virtual devices drive the player when its window is in the background.
+            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior=
+                UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
             pilot=gameObject.AddComponent<FarmPilot>();
             pilot.Connect("Full",225);
         }

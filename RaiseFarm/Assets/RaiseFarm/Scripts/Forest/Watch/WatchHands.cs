@@ -10,6 +10,9 @@ namespace RaiseFarm.Forest
         int readyTask=-1, felled=-1;
         float replantAt;
         bool needNewPress;
+        internal bool WaterInHands;
+        internal float cupBend;
+        public static float BrookX(float z)=>4.08f+Sin(z*.68f)*.58f+Sin(z*.35f)*.53f;
         internal void Chime()=>Ring();
         internal void NewEra()
         {
@@ -29,7 +32,7 @@ namespace RaiseFarm.Forest
             var state=w.State;
             var data=w.data;
             NextNotice();
-            gathering.Tick(dt,Player,WaterLeft>0);
+            gathering.Tick(dt,Player,data.Five?WaterInHands && water.gameObject.activeInHierarchy:WaterLeft>0);
             if(axe.State.Open && !Player.Guided && Rules.Land<9 && Time.time-axe.LandTime>1.21f && felled!=Rules.Land)
             {
                 int slot=Rules.Land++;
@@ -43,6 +46,7 @@ namespace RaiseFarm.Forest
             }
             if(Timber.Count>0 && !axe.Grip.Held && !axe.Busy && Time.time-axe.LandTime>3)StackWood();
             w.InputAndTime(dt,key,active);
+            if(w.Irrigated || WaterLeft==0)WaterInHands=false;
             if(w.Presenting || w.Gifts)return;
             if(!w.Armed)w.weapon.gameObject.SetActive(false);
             active=active && !Player.Guided && !axe.Grip.Held && !Reaching && axe.Grip.LastUse!=Time.frameCount;
@@ -90,6 +94,14 @@ namespace RaiseFarm.Forest
                 var dir=dip-eye.position;
                 collectWater=!w.Irrigated && WaterLeft<data.waterCapacity && dir.magnitude<3.2f &&
                     (Vector3.Dot(eye.forward,dir.normalized)>.82f || transform.position.x>2.72f);
+                if(data.Five && !w.Irrigated){
+                    // Follow the freshwater channel. Looking at a nearby bed still selects the bed.
+                    float z=Clamp(transform.position.z,-16.25f,16.25f);
+                    var bank=new Vector3(BrookX(z),-.055f,z);
+                    bool atBank=(bank-transform.position).sqrMagnitude<1.87f*1.87f;
+                    if(atBank)dip=bank;
+                    collectWater=!WaterInHands && (atBank || collectWater);
+                }
                 int suggested=0;float best=-99;
                 for(int i=0;i<Rules.Land;i++)
                 {
@@ -112,7 +124,9 @@ namespace RaiseFarm.Forest
                     text="왼쪽 길게   개울에서 물 뜨기";
                     Focus=null;
                 }
-                else if(Row<0)text="밭을 가까이서 보세요    2  개간    3  무기";
+                else if(Row<0)text=WaterInHands?"물을 들고 있어요    흙을 덮은 밭에서 왼쪽 길게":
+                    data.Five?"1  농사 도구 "+(w.FieldToolDrawn?"넣기":"들기")+"    2  개간    3  무기":
+                    "밭을 가까이서 보세요    2  개간    3  무기";
                 else switch(f.Phase)
                 {
                     case Phase.Ground:
@@ -162,14 +176,19 @@ namespace RaiseFarm.Forest
             bool farm=w.Mode==0 && (Row>=0 || task==TaskId.Fetch);
             working=use && farm && Time.time>=replantAt;
             if(!working && task!=TaskId.Dig)work=Progress=0;
-            // A hint can change as the camera passes another row. Only a
-            // real work stroke should draw its corresponding tool.
-            if(data.Five && w.Mode==0 && !working)implement=Implement.Hand;
+            // An explicit tool selection survives changing prompts. Water takes both hands.
+            if(data.Five && w.Mode==0 && !working){
+                implement=Implement.Hand;
+                if(w.FieldToolDrawn && !state.Dark && !WaterInHands && task!=TaskId.Fetch && !axe.Grip.Held){
+                    implement=Implement.Hoe;
+                    w.ReadyFieldTool();
+                }
+            }
             if(Equipped!=implement){Equipped=drawn=implement;equipAge=0;impulse=0;}
             equipAge+=dt;
             Shader.SetGlobalVector("_GuideAt",new Vector4(Target.x,Target.y,Target.z,
                 w.Armed || Reaching || working?0:w.Axing?.23f:Row>=0?.075f:.15f));
-            w.cultivator.gameObject.SetActive(implement==Implement.Hoe && state.AgeIndex>0);
+            w.cultivator.gameObject.SetActive(implement==Implement.Hoe && (data.Five || state.AgeIndex>0));
             if(data.Five && implement==Implement.Hoe)w.FieldPose(dt,working?Progress:0,task);
             else ToolPose(dt);
             Earthwork(dt);
@@ -177,7 +196,11 @@ namespace RaiseFarm.Forest
             if(w.Armed){hand.gameObject.SetActive(false);water.gameObject.SetActive(false);}
             if(!working || !Hold(dt,seconds))return;
             replantAt=Time.time+.13f;
-            if(task==TaskId.Fetch){WaterLeft=data.waterCapacity;sound.Play(Sound.Stream);return;}
+            if(task==TaskId.Fetch){
+                WaterLeft=data.waterCapacity;
+                if(data.Five){WaterInHands=true;needNewPress=true;w.StowFieldTool();}
+                sound.Play(Sound.Stream);return;
+            }
             var bed=beds[Row];
             if(w.WorkBeds(Row,task)==0)return;
             if(data.Five){w.FinishStroke(task);needNewPress=task==TaskId.Reap;}
@@ -192,8 +215,10 @@ namespace RaiseFarm.Forest
                 case TaskId.Cover:
                     gathering.Soil(bed.transform.position,6);break;
                 case TaskId.Water:
+                    WaterInHands=false;
+                    if(data.Five){w.StowFieldTool();needNewPress=true;}
                     if(!w.Irrigated)WaterLeft--;
-                    gathering.Pour(eye,Target);break;
+                    gathering.Pour(eye,Target,data.Five && !w.Irrigated?water.position:null);break;
                 case TaskId.Reap:
                     gathering.Spill(Target,2,false);
                     replantAt=Time.time+.46f;break;

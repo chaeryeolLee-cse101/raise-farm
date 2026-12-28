@@ -18,6 +18,7 @@ namespace RaiseFarm.Forest
         bool chargedCast;
         float dropTime,dropDuration;
         Vector3 impactTip,groundTip,impactAxis;
+        RaycastHit surface;
         bool InFlight=>elapsed<travel || dropTime<dropDuration;
         internal Vector3 HandSocket=>HandArm.kind==ActionKind.StoneSpear?weapon.TransformPoint(0,-SpearGrip,0):weapon.position;
         internal float RelaxHand {get;private set;}
@@ -47,15 +48,14 @@ namespace RaiseFarm.Forest
             tipLength=gear.shape.bounds.max.y;
             origin=thrown.position+thrown.up*tipLength;
             projectile=gear;chargedCast=heavy;intended=target;
+            ricochet=false;surface=default;
             float reach=Min(6f,gear.range);
             if(target)contact=target.Aim;
-            else if(Physics.Raycast(Eye.position,Eye.forward,out var barrier,reach,
-                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))contact=barrier.point;
+            else if(CastScenery(Eye.position,Eye.position+Eye.forward*reach,0,out surface))contact=surface.point;
             else{
                 contact=Eye.position+Eye.forward*reach;
                 contact.y=Max(contact.y,0);
-                if(Physics.Raycast(contact+Vector3.up*.24f,Vector3.down,out var floor,40,
-                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))contact=floor.point;
+                if(CastScenery(contact+Vector3.up*.24f,contact-Vector3.up*40,0,out surface))contact=surface.point;
                 else contact.y=0;
             }
             // An obstruction closer than the extended arm is already in
@@ -123,6 +123,18 @@ namespace RaiseFarm.Forest
                 var axis=Vector3.Slerp(shaft,aim,SmoothStep(0,1,Clamp01(u*2.4f)));
                 if(u>.65f && axis.y>-.22f && !intended)
                     axis=Vector3.Slerp(axis,new Vector3(axis.x,-.27f,axis.z).normalized,SmoothStep(0,1,(u-.65f)/.35f));
+                if(raidEntrances?.Length==4){
+                    var previous=thrown.position+thrown.up*tipLength;
+                    if(CastScenery(previous,tip,.016f,out var obstruction)){
+                        if(obstruction.collider.name!="Crossroads"){
+                            Deflect(obstruction,axis);return;
+                        }
+                        tip=obstruction.point;elapsed=travel;intended=null;surface=obstruction;
+                    }
+                    if(elapsed>=travel && surface.collider && surface.collider.name!="Crossroads"){
+                        Deflect(surface,axis);return;
+                    }
+                }
                 SetSpearTip(tip,axis);
                 if(elapsed>=travel){
                     if(Live(intended) && Vector3.Distance(tip,intended.Aim)<.75f && ClearRay(origin,tip))
@@ -134,7 +146,13 @@ namespace RaiseFarm.Forest
                 dropTime=Min(dropDuration,dropTime+dt);
                 float u=dropTime/dropDuration;
                 var down=new Vector3(impactAxis.x,-.39f,impactAxis.z).normalized;
-                SetSpearTip(Vector3.Lerp(impactTip,groundTip,u*u),Vector3.Slerp(impactAxis,down,SmoothStep(0,1,u)));
+                var tail=Vector3.Slerp(impactAxis,ricochet?restAxis:down,SmoothStep(0,1,u));
+                var p=Vector3.Lerp(impactTip,groundTip,u*u);
+                if(ricochet){
+                    p.x=Lerp(impactTip.x,groundTip.x,u);
+                    p.z=Lerp(impactTip.z,groundTip.z,u);
+                }
+                SetSpearTip(p,tail);
             }
             if(InFlight || !active || !FarmInput.Pressed(Key.E))return;
             var point=thrown.position+thrown.up*tipLength;

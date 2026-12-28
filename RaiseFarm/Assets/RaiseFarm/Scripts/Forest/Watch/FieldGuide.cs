@@ -7,6 +7,7 @@ namespace RaiseFarm.Forest
 {
     public sealed partial class FarmWatch
     {
+        public AudioSource shoreBreak;
         public int Lesson {get;private set;}
         public bool Warning=>!State.Dark && State.Remaining<=10;
         int guideBed=2;
@@ -58,6 +59,7 @@ namespace RaiseFarm.Forest
         {
             var o=Options;
             AudioListener.volume=Clamp01(o.master);
+            if(shoreBreak)shoreBreak.volume=o.fx;
             foreach(var a in GetComponentsInChildren<AudioSource>(true))
                 a.volume=a==Theme?.42f*o.music:o.fx;
             J.Player.Sensitivity=Clamp(o.sensitivity,.2f,3);

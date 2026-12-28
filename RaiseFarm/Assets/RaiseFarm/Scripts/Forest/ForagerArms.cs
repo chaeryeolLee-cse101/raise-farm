@@ -81,6 +81,8 @@ namespace RaiseFarm.Forest
             bool log=cargo && cargo.Type==Kind.Log;
             bool twig=cargo && cargo.Type==Kind.Branch;
             bool carrying=log || twig;
+            if(five && tool && !weapon && !carrying && !journey.axe.Busy && tool.TryGetComponent<MeshFilter>(out var held))
+                watch.ClearTool(tool,held.sharedMesh,Vector3.zero);
             grasp=MoveTowards(grasp,carrying?1:0,Time.deltaTime*(carrying?3.6f:4.35f));
             if(carrying)wasLog=log;
             if(!carrying && (tool || cup || journey.Reaching || journey.Ending))grasp=0;
@@ -121,8 +123,8 @@ namespace RaiseFarm.Forest
             }
             else if(cup)
             {
-                right.Scoop(eye,hand,journey.Progress);
-                left.Scoop(eye,journey.secondHand,journey.Progress);
+                right.Scoop(eye,hand,journey.cupBend);
+                left.Scoop(eye,journey.secondHand,journey.cupBend);
             }
             else
             {
@@ -485,9 +487,8 @@ namespace RaiseFarm.Forest
                 Thumb(palm,new(-.8f*side,-.44f,.52f),new(-.55f*side,-.36f,.86f),new(-.16f*side,-.38f,.93f),-15*side);
             }
 
-            public void Scoop(Transform eye,Transform target,float progress)
+            public void Scoop(Transform eye,Transform target,float pour)
             {
-                float pour=Sin(progress*PI);
                 var palm=eye.rotation*Quaternion.Euler(2+19*pour,-3*side,-158*side);
                 var wrist=target.position+eye.TransformVector(-side*.011f,.027f,.028f);
                 Place(eye,wrist,palm);

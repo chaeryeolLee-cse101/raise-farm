@@ -30,6 +30,12 @@ namespace RaiseFarm.Forest
                 }
             }
         }
+        internal void ReadyFieldTool()
+        {
+            CurrentStroke=State.Craft.work;
+            farmTool.sharedMesh=State.Age.toolMesh;
+        }
+        internal void StowFieldTool()=>FieldToolDrawn=false;
         internal void FieldAction(TaskId task,ref Implement tool,ref float seconds,ref string label)
         {
             var a=State.Craft;

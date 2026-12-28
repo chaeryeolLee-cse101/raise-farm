@@ -249,6 +249,7 @@ namespace RaiseFarm.Forest
             turn=J.Player.Wrist*turn;
             if(kind==ActionKind.StoneSpear)p+=turn*Vector3.up*SpearGrip;
             weapon.SetLocalPositionAndRotation(p+J.Player.Sway*.72f,turn);
+            if(!spent)ClearTool(weapon,HandArm.shape,kind==ActionKind.StoneSpear?Vector3.down*SpearGrip:Vector3.zero);
             if(spent && moving)GuideRelease();
         }
         static bool Live(Raider r)=>r && r.gameObject.activeSelf && !r.Dead;

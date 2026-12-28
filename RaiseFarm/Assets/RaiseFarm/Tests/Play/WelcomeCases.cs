@@ -25,7 +25,22 @@ public partial class LiveFarm
     }
     [UnityTest] public IEnumerator LeaveToTitleSaves()
     {
-        yield return Open();Inspect("ExitFarm",Watch);for(int t=0;t<150;t++){yield return null;if(Watch!=null && (bool)Read(Watch,"AtTitle"))break;}Assert.IsTrue((bool)Read(Watch,"AtTitle"));Call(Watch,"ContinueFarm");Assert.Greater((int)Read(Read(Watch,"State"),"Total"),0);
+        yield return Open();
+        Inspect("ExitFarm",Watch);
+        // The paused scene reloads asynchronously. Editor frame rates vary widely.
+        double deadline=Time.realtimeSinceStartupAsDouble+10;
+        object title;
+        do
+        {
+            yield return null;
+            title=Watch;
+            if(title!=null && (bool)Read(title,"AtTitle"))break;
+        }while(Time.realtimeSinceStartupAsDouble<deadline);
+        Assert.NotNull(title,"Farm scene did not reload");
+        Assert.IsTrue((bool)Read(title,"AtTitle"),"The save did not return to the title screen");
+        Call(title,"ContinueFarm");
+        Assert.IsFalse((bool)Read(title,"AtTitle"));
+        Assert.Greater((int)Read(Read(title,"State"),"Total"),0);
     }
 }
 #endif

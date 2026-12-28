@@ -30,6 +30,13 @@ namespace RaiseFarm.Forest
                 var r=CaptureFarm();r.water=1;r.lesson=5;
                 r.beds[0].phase=Phase.Ground;r.beds[1].phase=Phase.Buried;r.beds[2].phase=Phase.Ripe;
                 State.Restore(r);J.RestoreClearing(r);SetEra();
+                bot.TestKey=Key.Digit1;yield return null;yield return null;
+                bot.TestKey=Key.W;yield return null;yield return null;
+                RequireMotion(FieldToolDrawn && J.hoe.gameObject.activeInHierarchy &&
+                    farmTool.sharedMesh==State.Age.toolMesh,"selected field tool lost while walking");
+                bot.TestKey=Key.Digit1;yield return null;yield return null;
+                bot.TestKey=Key.None;yield return null;
+                RequireMotion(!FieldToolDrawn && !J.hoe.gameObject.activeInHierarchy,"field tool did not stow");
                 foreach(int i in new[]{0,2,-1,1}){
                     Vector3 p=i<0?J.creek.position:J.beds[i].transform.position;
                     J.Player.Body.enabled=false;transform.position=new Vector3(p.x,0,p.z-1.53f);J.Player.Body.enabled=true;
@@ -38,8 +45,8 @@ namespace RaiseFarm.Forest
                     bot.TestKey=Key.W;
                     for(int f=0;f<8;f++){
                         yield return null;
-                        RequireMotion(!Armed && !J.secondHand.gameObject.activeInHierarchy &&
-                            !J.water.gameObject.activeInHierarchy && !J.hoe.gameObject.activeInHierarchy,"passive draw "+i);
+                        RequireMotion(!Armed && J.secondHand.gameObject.activeInHierarchy==(i<0 || i==1) &&
+                            J.water.gameObject.activeInHierarchy==(i==1) && !J.hoe.gameObject.activeInHierarchy,"approach or carry "+i);
                     }
                     bot.TestKey=Key.None;
                     var expected=i switch{0=>TaskId.Dig,2=>TaskId.Reap,-1=>TaskId.Fetch,_=>TaskId.Water};
@@ -49,8 +56,25 @@ namespace RaiseFarm.Forest
                     bool cup=i==1 || i<0;
                     RequireMotion(J.secondHand.gameObject.activeInHierarchy==cup &&
                         J.hoe.gameObject.activeInHierarchy!=cup,"explicit work "+i);
-                    held=false;
-                    yield return null;yield return null;
+                    if(i<0){
+                        held=false;yield return null;yield return null;
+                        RequireMotion(!J.WaterInHands && !J.water.gameObject.activeInHierarchy,"cancelled scoop filled hands");
+                        held=true;
+                        for(int n=0;n<120 && !J.WaterInHands;n++)yield return null;
+                        held=false;yield return null;yield return null;
+                        RequireMotion(J.WaterInHands && J.water.gameObject.activeInHierarchy,"water did not lift");
+                        J.Player.Body.enabled=false;transform.position=new Vector3(0,0,-5);J.Player.Body.enabled=true;
+                        J.Player.Face(Vector3.forward);
+                        for(int n=0;n<9;n++)yield return null;
+                        RequireMotion(J.water.gameObject.activeInHierarchy && J.secondHand.gameObject.activeInHierarchy,
+                            "hands lost water away from brook");
+                        continue;
+                    }
+                    if(i==1){
+                        for(int n=0;n<120 && J.WaterInHands;n++)yield return null;
+                        RequireMotion(!J.WaterInHands && J.WaterLeft==data.waterCapacity-1,"pour did not consume one use");
+                    }
+                    held=false;yield return null;yield return null;
                     RequireMotion(!J.secondHand.gameObject.activeSelf && !J.hoe.gameObject.activeSelf && !J.water.gameObject.activeSelf,"released "+i);
                 }
                 State.CallDusk();State.Tick(7);

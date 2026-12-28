@@ -287,7 +287,7 @@ namespace RaiseFarm.Forest
         }
         // Work can finish or be interrupted between frames. The hand follows through
         // independently of the rules, so the next row needn't wait for the recovery.
-        float reach,clench,brush,ready,equipAge;
+        float reach,clench,brush,ready,equipAge,raiseCup,liftWater;
         Implement drawn;
         public float DrawDrop=>1-SmoothStep(0,1,equipAge/.24f);
         void Pose(float dt)
@@ -296,6 +296,11 @@ namespace RaiseFarm.Forest
             if(hand.gameObject.activeSelf!=visible)hand.gameObject.SetActive(visible);
             bool fieldIdle=watch && watch.data.Five && !working;
             bool cupped=visible && !fieldIdle && (Task==TaskId.Fetch || Task==TaskId.Water);
+            bool coast=watch && watch.data.Five;
+            if(coast)cupped=visible && watch.Mode==0 && !watch.State.Dark && !watch.Irrigated &&
+                (Task==TaskId.Fetch || (working?Task==TaskId.Water:WaterInHands));
+            raiseCup=cupped?MoveTowards(raiseCup,1,dt*5.8f):0;
+            liftWater=cupped?MoveTowards(liftWater,WaterInHands || Task==TaskId.Water?1:0,dt*5.5f):0;
             if(!cupped && water.gameObject.activeSelf)water.gameObject.SetActive(false);
             secondHand.gameObject.SetActive(cupped);
             if(!visible){ready=reach=brush=clench=0;return;}
@@ -312,6 +317,7 @@ namespace RaiseFarm.Forest
             clench=Lerp(clench,close-draw,ease);
             brush=Lerp(brush,lift-draw,ease);
             float swing=Sin(PI*p);
+            cupBend=swing;
             RestPose(out var pos,out var turn);
             var contact=new Vector3(.047f,-.068f,.453f);
             if(Near && Facing)
@@ -337,6 +343,15 @@ namespace RaiseFarm.Forest
             {
                 float height=-.163f+.066f*swing;
                 float z=.338f+.105f*swing;
+                if(coast){
+                    float pour=working && Task==TaskId.Water?SmoothStep(0,1,p):0;
+                    float dip=Task==TaskId.Fetch?swing:0;
+                    float hold=SmoothStep(0,1,liftWater);
+                    float lower=1-SmoothStep(0,1,raiseCup);
+                    height=-.187f+.047f*hold-.046f*dip+.061f*pour-.19f*lower;
+                    z=.339f+.043f*hold+.144f*dip+.121f*pour-.059f*lower;
+                    cupBend=.6f*dip+1.92f*pour;
+                }
                 pos=new Vector3(.044f,height,z)+Player.Sway*.23f;
                 turn=Quaternion.Euler(-5+19*swing,-5,29);
                 secondHand.SetLocalPositionAndRotation(new Vector3(-.044f,height,z)+Player.Sway*.23f,Quaternion.Euler(-5+19*swing,5,-29));
@@ -350,14 +365,16 @@ namespace RaiseFarm.Forest
                 rightFingers.SetBlendShapeWeight(1,cupped?100:0);
             }
             hand.SetLocalPositionAndRotation(pos,turn);
-            water.gameObject.SetActive(cupped && WaterLeft>0);
-            if(cupped && WaterLeft>0)
+            bool filled=cupped && WaterLeft>0 && (!coast || WaterInHands || (working && Task==TaskId.Water));
+            water.gameObject.SetActive(filled);
+            if(filled)
             {
                 float wave=Sin(4*Time.time);
                 var eye=Player.Eye.transform;
-                var surface=new Vector3(-.044f,.052f-.028f*swing+.0015f*wave,.078f);
-                water.SetPositionAndRotation(eye.TransformPoint(pos+surface),eye.rotation*Quaternion.Euler(-4+24*swing,0,wave*4));
-                water.localScale=new(.84f+.15f*WaterLeft,1.06f,.65f+.109f*WaterLeft);
+                var surface=new Vector3(-.044f,.052f-.028f*cupBend+.0015f*wave,.078f);
+                water.SetPositionAndRotation(eye.TransformPoint(pos+surface),eye.rotation*Quaternion.Euler(-4+24*cupBend,0,wave*4));
+                float amount=coast && working && Task==TaskId.Water?1-SmoothStep(0,1,InverseLerp(.5f,1,p)):1;
+                water.localScale=new Vector3(.84f+.15f*WaterLeft,1.06f,.65f+.109f*WaterLeft)*amount;
             }
         }
         void RestPose(out Vector3 pos,out Quaternion turn)

@@ -13,8 +13,20 @@ namespace RaiseFarm.Forest
         partial void RefreshSurroundings()
         {
             if(yard.Count==0)SetOutYard();
-            for(int i=0;i<yard.Count;i++)
+            bool coast=raidEntrances?.Length==4;
+            if(coast){
+                // The granary roof extends past the original waist-high storage box.
+                if(!depot.TryGetComponent<MeshCollider>(out var shell))shell=depot.gameObject.AddComponent<MeshCollider>();
+                if(shell.sharedMesh!=depotSkin.sharedMesh)shell.sharedMesh=depotSkin.sharedMesh;
+            }
+            for(int i=0;i<yard.Count;i++){
                 yard[i].sharedMesh=Resources.Load<Mesh>("Epoch/"+parts[i]+(data.Five?Mathf.Min(3,State.AgeIndex):State.AgeIndex));
+                if(coast && parts[i] is "Workshop" or "FieldLamp" or "Waypost" or "Cistern" or "BaleStack"){
+                    var part=yard[i];
+                    if(!part.TryGetComponent<MeshCollider>(out var hit))hit=part.gameObject.AddComponent<MeshCollider>();
+                    if(hit.sharedMesh!=part.sharedMesh)hit.sharedMesh=part.sharedMesh;
+                }
+            }
         }
         void SetOutYard()
         {
@@ -57,8 +69,10 @@ namespace RaiseFarm.Forest
                 Add("Hurdle",new(1.57f*side,0,3.97f)).transform.localScale=new Vector3(1,.317f,1);
             }
             // The skyline stands in the non-traversable edge of the clearing.
-            Add("Lookout",new(4.35f,-.08f,9.24f),-8);
-            Add("Lookout",new(-4.07f,-.09f,9.51f),23);
+            if(raidEntrances?.Length!=4){
+                Add("Lookout",new(4.35f,-.08f,9.24f),-8);
+                Add("Lookout",new(-4.07f,-.09f,9.51f),23);
+            }
             Add("Cistern",new(-4.47f,0,2.89f),-39);
             Add("BaleStack",new(-4.09f,0,1.66f),-39);
             Add("Waypost",new(-3.38f,0,.68f),-52);

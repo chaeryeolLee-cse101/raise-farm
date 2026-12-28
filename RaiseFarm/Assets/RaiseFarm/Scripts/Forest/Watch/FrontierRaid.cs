@@ -110,10 +110,13 @@ namespace RaiseFarm.Forest
                 var role=r.role;
                 bool walking=false;
                 var face=home;
-                r.onField+=dt;
+                // Follow the bend before starting a rush or the visitor's short preview.
+                bool entering=raidEntrances?.Length==4 && d>10 && r.onField<=0;
+                if(!entering)r.onField+=dt;
                 if(r.stagger>0){r.Animate(dt,false);Ride(r,dt,false);continue;}
                 if(Intercept(r,side,d,dt))continue;
-                if(role.line==RaidRole.Stranger){
+                if(entering)walking=true;
+                else if(role.line==RaidRole.Stranger){
                     if(d<3.8f || r.onField>4){r.retreat=true;continue;}
                 }else if(r.wind>0){
                     face=r.aimingAtPlayer?v:home;r.wind-=dt;
@@ -132,7 +135,8 @@ namespace RaiseFarm.Forest
                         r.cell=paths.Next(r.cell);
                     }
                     var goal=paths.Point(r.cell);face=goal-pos;
-                    var step=Vector3.MoveTowards(pos,goal,dt*r.pace);step.y=0;
+                    float pace=entering?Max(3.65f,r.pace):r.pace;
+                    var step=Vector3.MoveTowards(pos,goal,dt*pace);step.y=0;
                     r.transform.position=step;walking=true;
                 }
                 r.Turn(face,dt);r.Animate(dt,walking);Ride(r,dt,walking);
