@@ -194,8 +194,15 @@ namespace RaiseFarm.Forest
         {
             if(enemy.Dead)return;
             enemy.hp=Max(0,enemy.hp-amount);
-            enemy.hit=1;enemy.wind=0;enemy.delay=.27f;enemy.stagger=.19f;
-            enemy.warning.SetActive(false);
+            enemy.hit=1;
+            // A moving charge or a heavy wind-up keeps its momentum. Explicit parries,
+            // shields, traps and knockback still work independently of this brief flinch.
+            bool steady=State.Round && !enemy.Dead && enemy.role!=null &&
+                (enemy.leader || enemy.role.line==RaidRole.Bear || enemy.role.line==RaidRole.Hog && !enemy.rushed);
+            if(!steady){
+                enemy.wind=0;enemy.delay=.27f;enemy.stagger=.19f;
+                enemy.warning.SetActive(false);
+            }
             speaker.PlayOneShot(hit,.75f);Cross=1;
             if(enemy.Dead){State.Defeat();Emit(Chirp.Defeat);KillRecord(enemy);}
         }

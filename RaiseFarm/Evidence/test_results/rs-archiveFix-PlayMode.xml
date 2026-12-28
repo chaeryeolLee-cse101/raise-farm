@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="7" result="Passed" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-28 07:33:26Z" end-time="2026-12-28 07:33:43Z" duration="16.8323257">
+  <test-suite type="TestSuite" id="1101" name="RaiseFarm" fullname="RaiseFarm" runstate="Runnable" testcasecount="95" result="Passed" start-time="2026-12-28 07:33:26Z" end-time="2026-12-28 07:33:43Z" duration="16.832326" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1097" name="RaiseFarm.PlayTests.dll" fullname="C:/UnityProjects/raise-farm/RaiseFarm/Library/ScriptAssemblies/RaiseFarm.PlayTests.dll" runstate="Runnable" testcasecount="95" result="Passed" start-time="2026-12-28 07:33:26Z" end-time="2026-12-28 07:33:43Z" duration="16.818560" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="10828" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="LiveFarm" fullname="LiveFarm" classname="LiveFarm" runstate="Runnable" testcasecount="95" result="Passed" start-time="2026-12-28 07:33:26Z" end-time="2026-12-28 07:33:43Z" duration="16.815900" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1002" name="FullSceneArchiveEra0" fullname="LiveFarm.FullSceneArchiveEra0" methodname="FullSceneArchiveEra0" classname="LiveFarm" runstate="Runnable" seed="510873911" result="Passed" start-time="2026-12-28 07:33:26Z" end-time="2026-12-28 07:33:29Z" duration="3.023075" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1003" name="FullSceneArchiveEra1" fullname="LiveFarm.FullSceneArchiveEra1" methodname="FullSceneArchiveEra1" classname="LiveFarm" runstate="Runnable" seed="807298715" result="Passed" start-time="2026-12-28 07:33:29Z" end-time="2026-12-28 07:33:31Z" duration="1.969964" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1004" name="FullSceneArchiveEra2" fullname="LiveFarm.FullSceneArchiveEra2" methodname="FullSceneArchiveEra2" classname="LiveFarm" runstate="Runnable" seed="1210533487" result="Passed" start-time="2026-12-28 07:33:31Z" end-time="2026-12-28 07:33:33Z" duration="2.037710" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1005" name="FullSceneArchiveEra3" fullname="LiveFarm.FullSceneArchiveEra3" methodname="FullSceneArchiveEra3" classname="LiveFarm" runstate="Runnable" seed="702214366" result="Passed" start-time="2026-12-28 07:33:33Z" end-time="2026-12-28 07:33:36Z" duration="2.326327" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1006" name="FullSceneArchiveEra4" fullname="LiveFarm.FullSceneArchiveEra4" methodname="FullSceneArchiveEra4" classname="LiveFarm" runstate="Runnable" seed="1559998600" result="Passed" start-time="2026-12-28 07:33:36Z" end-time="2026-12-28 07:33:38Z" duration="2.309453" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1007" name="FullSceneArchiveEra5" fullname="LiveFarm.FullSceneArchiveEra5" methodname="FullSceneArchiveEra5" classname="LiveFarm" runstate="Runnable" seed="373186137" result="Passed" start-time="2026-12-28 07:33:38Z" end-time="2026-12-28 07:33:41Z" duration="2.525041" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1008" name="FullSceneArchiveEra6" fullname="LiveFarm.FullSceneArchiveEra6" methodname="FullSceneArchiveEra6" classname="LiveFarm" runstate="Runnable" seed="1922434049" result="Passed" start-time="2026-12-28 07:33:41Z" end-time="2026-12-28 07:33:43Z" duration="2.605980" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:\UnityProjects\raise-farm\RaiseFarm\Evidence\test_results\rs-archiveFix-PlayMode.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

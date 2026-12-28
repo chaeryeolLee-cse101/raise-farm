@@ -30,6 +30,7 @@ namespace RaiseFarm.Forest
     public sealed class WatchPlan : ScriptableObject
     {
         public Age[] ages;
+        public SurvivalPlan rounds;
         public Invention[] inventions;
         public float improvement,swiftInterval,heavyDamage,heavyPush;
         public int traitAt;

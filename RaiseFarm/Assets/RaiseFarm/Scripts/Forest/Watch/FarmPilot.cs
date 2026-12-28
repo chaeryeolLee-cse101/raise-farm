@@ -25,6 +25,7 @@ namespace RaiseFarm.Forest
         public static Keyboard Keys=>Active?Active.keyboard:Keyboard.current;
         public static Mouse Pointer=>Active?Active.mouse:Mouse.current;
 #if UNITY_EDITOR
+        public int ScenarioSeed=-1;
         InputSettings priorSettings,sessionSettings;
 #endif
         Keyboard keyboard;

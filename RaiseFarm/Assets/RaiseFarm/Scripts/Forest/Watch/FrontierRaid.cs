@@ -33,21 +33,28 @@ namespace RaiseFarm.Forest
         int spawnCursor;
         float elapsedNight;
         void StartInvasion(){
+            warnedBand=-1;approachUntil=0;Leader=null;
             spawnCursor=0;elapsedNight=0;ResetArsenal(keepSlot:true);ResetSites();
             if(State.ForecastRaid)Notice("낯선 무기를 든 자가 밤에 찾아옵니다.");
         }
         void AfterInvasion(){ResetArsenal(keepSlot:true);LeaveTower();}
         Raider NewFoe(int n)
         {
-            var a=State.Craft;
-            var role=a.Enemy(n,State.Day,State.LastRaid,State.ForecastRaid);
-            var r=Instantiate(data.invaders[(int)role.body]).GetComponent<Raider>();
-            pack.Add(r);r.role=role;
-            bool herald=role.era>State.AgeIndex;
+            if(State.Round)return SpawnVisitor(n,State.Tonight.roster[n]);
+            var role=State.Craft.Enemy(n,State.Day,State.LastRaid,State.ForecastRaid);
             int sector=(State.Day+n*3+RaidSeed)%4;
             if(role.line==RaidRole.Volley || role.line==RaidRole.Guard)sector=State.Day%4;
+            return SpawnVisitor(n,new WaveMember(role,sector,0,0,RoundToInt(State.RaidPower*role.life),false,role.era>State.AgeIndex));
+        }
+        Raider SpawnVisitor(int n,WaveMember arrival)
+        {
+            var role=arrival.role;
+            var r=Instantiate(data.invaders[(int)role.body]).GetComponent<Raider>();
+            pack.Add(r);r.role=role;
+            bool herald=arrival.scout;
+            int sector=arrival.side;
             int cell=paths.Spawn(n+State.Day*5+RaidSeed,sector);
-            r.Wake(RoundToInt(State.RaidPower*role.life),role.speed*(State.Event==RaidKind.Mist?1.08f:1),cell,paths.Point(cell));
+            r.Wake(arrival.hp,role.speed*(State.Event==RaidKind.Mist?(State.Round?data.rounds.fogPace:1.08f):1),cell,paths.Point(cell));
             // Form pairs in the same lane if the second position has room.
             if(n>0 && (role.line==RaidRole.Volley || role.line==RaidRole.Guard)){
                 var leader=pack[pack.Count-2];
@@ -75,11 +82,12 @@ namespace RaiseFarm.Forest
                 }
             }
             PrepareFoe(r);
+            if(State.Round)MarkVisitor(r,arrival);
             r.flank=role.line==RaidRole.Wolf?(n%2==0?-1:1):0;
             r.bed=(n+RaidSeed)%J.Rules.Land;
             if(herald){
                 State.PreviewSeen=true;Confronted++;
-                Notice("다음 시대의 예고   ·   "+role.title+"    아침에 G로 발전하세요.",5);
+                Notice("다음 시대의 예고   ·   "+role.title+(State.Round?"    내일은 우두머리가 옵니다.":"    아침에 G로 발전하세요."),5);
             }else if(State.AgeIndex==1 && State.trap[sector]>0){
                 Emit(Chirp.Warning);Alerts++;Notice(sides[sector]+" 경보 종   ·   "+role.title);
             }
@@ -95,7 +103,8 @@ namespace RaiseFarm.Forest
             elapsedNight+=dt;
             if(incoming.enabled && Time.time>incomingUntil)incoming.enabled=false;
             var a=State.Craft;
-            if(Spawned<State.Wave){
+            if(State.Round)RoundArrival();
+            else if(Spawned<State.Wave){
                 bool scout=State.ForecastRaid && Spawned==State.Wave-1;
                 float at=scout?21:State.LastRaid?1+9*(Spawned/3)+.86f*(Spawned%3):1+Spawned*Min(3.2f,16f/a.wave.Length);
                 if(elapsedNight>=at)NewFoe(spawnCursor++);
@@ -103,6 +112,7 @@ namespace RaiseFarm.Forest
             foreach(var r in pack){
                 if(!r.gameObject.activeSelf)continue;
                 if(r.Dead){r.Animate(dt,false);continue;}
+                if(State.Round)DirectVisitor(r,dt);
                 if(Flee(r,dt)){Ride(r,dt,true);continue;}
                 var pos=r.transform.position;var v=transform.position-pos;var home=depot.position-pos;
                 float d=Flat(home),dist=Flat(v);
@@ -116,6 +126,12 @@ namespace RaiseFarm.Forest
                 if(r.stagger>0){r.Animate(dt,false);Ride(r,dt,false);continue;}
                 if(Intercept(r,side,d,dt))continue;
                 if(entering)walking=true;
+                else if(State.Round && VisitField(r,ref face,dt))continue;
+                else if(r.rushing){
+                    if(r.wind>0){r.wind-=dt;if(r.wind<=0)ResolveSwing(r,side,dist);}
+                    else if(d<(State.wall[side]>0?1.92f:1.22f)){if(r.delay<=0)Telegraph(r,false);}
+                    else walking=true;
+                }
                 else if(role.line==RaidRole.Stranger){
                     if(d<3.8f || r.onField>4){r.retreat=true;continue;}
                 }else if(r.wind>0){
@@ -129,7 +145,7 @@ namespace RaiseFarm.Forest
                     if(r.delay<=0)Telegraph(r,false);
                 }else if(Flank(r,v,dt,ref face))walking=true;
                 else walking=true;
-                if((walking && face==home || role.line==RaidRole.Stranger && !r.retreat) && r.wind<=0){
+                if((walking && face==home || role.line==RaidRole.Stranger && !r.retreat && !r.rushing) && r.wind<=0){
                     if(Flat(paths.Point(r.cell)-pos)<.085f){
                         if(r.route.Count==0 || r.route.Peek()!=r.cell)r.route.Push(r.cell);
                         r.cell=paths.Next(r.cell);
@@ -172,7 +188,7 @@ namespace RaiseFarm.Forest
                 if(dist<role.reach+.52f && ClearRay(r.Aim,Eye.position) && Time.time>=damageAt){
                     ReceiveBlow(r,power);damageAt=Time.time+.37f;
                 }
-            }else if(role.line==RaidRole.Thief && State.wall[side]<=0 && State.Food>0)Plunder(r);
+            }else if(!r.rushing && role.line==RaidRole.Thief && State.wall[side]<=0 && State.Food>0)Plunder(r);
             else if(role.line==RaidRole.Volley && State.trap[side]>0){BlockedShots++;Emit(Chirp.Block);}
             else if(role.line==RaidRole.Bomber){
                 Smoke(walls[side].transform.position+Vector3.up*.77f,2);
@@ -181,6 +197,7 @@ namespace RaiseFarm.Forest
             else if(role.line==RaidRole.Ram && State.wall[side]>0){State.wall[side]=0;GateHits++;Emit(Chirp.Hit);}
             else{
                 HitHome(side,power,r);
+                if(State.Round && role.line==RaidRole.Bear)r.open=Max(r.open,role.cool);
                 if(role.line==RaidRole.Rider){r.retreat=true;Notice("기마 약탈자가 달아납니다.");}
             }
         }
@@ -188,10 +205,25 @@ namespace RaiseFarm.Forest
         {
             var line=r.role.line;
             if(line is RaidRole.Hog or RaidRole.Hungry && !r.rushed){
+                if(State.Round && line==RaidRole.Hog && r.runLeft<=0 && State.farm.rows[r.bed].Phase<Phase.Seeds){
+                    int bed=ChooseField(r,false);
+                    if(bed<0){
+                        // Empty ground offers nothing to trample. Follow the normal lane
+                        // into the store, checking pits and the fire ring before contact.
+                        if(!r.bashed && dist<.8f){ReceiveBlow(r,r.role.damage);r.bashed=true;}
+                        if(d>=1.44f){r.pace=data.rounds.chargePace;return true;}
+                        HitHome(Bearing(r.transform.position-depot.position),r.role.damage,r);
+                        r.rushed=true;r.delay=r.role.cool;
+                        r.stagger=.67f;
+                        return true;
+                    }
+                    r.bed=bed;
+                }
                 Vector3 delta=J.beds[r.bed].transform.position-r.transform.position;delta.y=0;
                 if(r.runLeft<=0 && delta.magnitude>5 && !paths.Passable(r.transform.position,r.transform.position+delta.normalized*.42f))return false;
                 if(r.runLeft<=0){r.rush=delta.normalized;r.runLeft=delta.magnitude+1.2f;}
-                face=r.rush;var next=r.transform.position+r.rush*(dt*3.8f);
+                float speed=State.Round?data.rounds.chargePace:3.8f;
+                face=r.rush;var next=r.transform.position+r.rush*(dt*speed);
                 if(!paths.Passable(r.transform.position,next)){
                     r.cell=paths.Closest(r.transform.position);r.runLeft=0;
                     if(r.onField>5)r.rushed=true;
@@ -201,7 +233,7 @@ namespace RaiseFarm.Forest
                 if(delta.magnitude<.61f && !r.trampled){
                     DamagePlot(r.bed);r.trampled=true;
                 }
-                r.transform.position=next;r.runLeft-=dt*3.8f;
+                r.transform.position=next;r.runLeft-=dt*speed;
                 if(r.runLeft<=0){r.cell=paths.Closest(next);r.rushed=true;r.stagger=.67f;}
                 return true;
             }

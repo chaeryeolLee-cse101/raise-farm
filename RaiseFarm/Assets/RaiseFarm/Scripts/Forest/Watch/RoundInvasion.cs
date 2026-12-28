@@ -1,0 +1,131 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace RaiseFarm.Forest
+{
+    public sealed partial class FarmWatch
+    {
+        static readonly int RaidDye=Shader.PropertyToID("_RaidDye");
+        int warnedBand;
+        float approachUntil;
+        string approaches;
+        public int MaxVisitors {get;private set;}
+        public int Fires {get;private set;}
+        public int Rescues {get;private set;}
+        public int LiveVisitors=>Spawned-Resolved;
+        public bool Rush=>State.Round && State.Dark && State.Due;
+        public string NextAttack=>!State.Dark?"":Rush?"남은 적이 모두 저장고로 돌진해요!":
+            elapsedNight<approachUntil?approaches+"    "+CeilToInt(approachUntil-elapsedNight)+"초":"";
+        public float TorchReach=>State.Goods.SpecialRadius(State.Goods.Selected)*
+            (State.Round && State.Dark && State.Tonight.special==SpecialNight.Rain?data.rounds.rainTorch:1);
+        public string LeaderName=>data.rounds.leaders[State.AgeIndex];
+        public Raider Leader {get;private set;}
+        void RoundArrival()
+        {
+            var plan=State.Tonight;
+            if(Spawned>=plan.roster.Length)return;
+            var m=plan.roster[Spawned];
+            if(warnedBand!=m.group && elapsedNight>=m.at-data.rounds.warningSeconds){
+                warnedBand=m.group;approachUntil=m.at;
+                approaches=(m.group+1)+"번째 무리    "+plan.Directions(m.group,sides);
+                Emit(Chirp.Warning);
+            }
+            while(Spawned<State.Wave && LiveVisitors<data.rounds.limit && plan.roster[Spawned].at<=elapsedNight){
+                NewFoe(spawnCursor++);
+                MaxVisitors=Max(MaxVisitors,LiveVisitors);
+            }
+        }
+        void MarkVisitor(Raider e,WaveMember arrival)
+        {
+            e.leader=arrival.boss;e.stepOrigin=e.transform.position;e.basePace=e.pace;
+            var role=e.role.line;
+            if(e.leader){
+                e.transform.localScale*=data.rounds.bossSize;
+                Leader=e;
+                Emit(Chirp.Warning);Notice("우두머리 등장    "+LeaderName,3.7f);
+            }
+            if(role==RaidRole.Howler){
+                Emit(Chirp.Warning);
+                Notice("울부짖는 늑대가 무리를 재촉해요. 먼저 노리세요.",3.2f);
+            }
+            if(role==RaidRole.Firebrand)Notice("방화꾼이 익은 밭을 노려요!",3.4f);
+            var tint=new MaterialPropertyBlock();
+            var dye=e.leader?new Vector4(1.55f,1.04f,.6f,.86f):
+                role==RaidRole.Howler?new Vector4(2.57f,2.56f,2.27f,.9f):
+                role==RaidRole.Firebrand?new Vector4(1.96f,.46f,.22f,.82f):Vector4.zero;
+            tint.SetVector(RaidDye,dye);
+            foreach(var part in e.GetComponentsInChildren<MeshRenderer>())part.SetPropertyBlock(tint);
+        }
+        bool WolfNearby(Raider r){
+            if(r.role.line!=RaidRole.Wolf)return false;
+            float range=data.rounds.howlRange;
+            foreach(var other in pack)
+                if(Live(other) && !other.retreat && other.role.line==RaidRole.Howler &&
+                    (other.transform.position-r.transform.position).sqrMagnitude<=range*range)return true;
+            return false;
+        }
+        void DirectVisitor(Raider r,float dt)
+        {
+            if(Rush && !r.rushing && !r.retreat){
+                r.rushing=true;r.wind=r.fire=0;r.flank=0;r.rushed=true;r.plot=r.plotCell=-1;
+                r.cell=paths.FreeCell(r.transform.position);
+            }
+            r.called=WolfNearby(r);
+            r.pace=r.basePace*(r.called?data.rounds.howlPace:1);
+            if(r.rushing)r.pace=Max(r.pace,data.rounds.rushPace);
+            if(r.retreat || r.wind>0 || r.fire>0 || r.stagger>0 || r.delay>0 ||
+                (r.transform.position-r.stepOrigin).sqrMagnitude>.04f){
+                r.still=0;r.stepOrigin=r.transform.position;
+            }else if((r.still+=dt)>=data.rounds.stuckSeconds){
+                r.cell=paths.FreeCell(r.transform.position);r.plotCell=-1;
+                r.transform.position=r.stepOrigin=paths.Point(r.cell);
+                r.still=0;r.flank=0;r.rushed=true;r.route.Push(r.cell);Rescues++;
+            }
+        }
+        int ChooseField(Raider r,bool fire)
+        {
+            float best=float.PositiveInfinity;int n=-1;
+            for(int i=0;i<State.farm.Land;i++){
+                var phase=State.farm.rows[i].Phase;
+                if(fire?phase!=Phase.Ripe:phase<Phase.Seeds)continue;
+                float d=(J.beds[i].transform.position-r.transform.position).sqrMagnitude;
+                if(d<best){best=d;n=i;}
+            }
+            return n;
+        }
+        bool VisitField(Raider r,ref Vector3 face,float dt)
+        {
+            bool fire=r.role.line==RaidRole.Firebrand;
+            if(r.rushing || r.trampled || r.role.line==RaidRole.Stranger ||
+                !fire && State.Tonight.special!=SpecialNight.Hungry)return false;
+            if(r.plot<0 || State.farm.rows[r.plot].Phase<Phase.Seeds){
+                r.plot=ChooseField(r,fire);r.fire=0;r.plotCell=-1;
+                if(r.plot<0)return false;
+            }
+            var p=r.transform.position;var crop=J.beds[r.plot].transform.position;crop.y=0;
+            face=crop-p;
+            if(face.sqrMagnitude<1.04f){
+                if(r.fire==0 && fire)Notice("불이 붙기 전에 방화꾼을 막으세요!",1.3f);
+                r.fire+=dt;
+                if(r.fire>=(fire?data.rounds.fireSeconds:r.role.wind)){
+                    if(fire){Fires++;Emit(Chirp.Chop);}
+                    DamagePlot(r.plot);
+                    if(fire)Notice("방화꾼이 "+(r.plot+1)+"번 밭을 태웠어요.",2.6f);
+                    r.fire=0;r.trampled=r.rushed=true;r.cell=paths.FreeCell(p);
+                }
+                r.Turn(face,dt);r.Animate(dt,false);return true;
+            }
+            if(r.plotCell<0)r.plotCell=paths.FreeCell(p);
+            if((paths.Point(r.plotCell)-p).sqrMagnitude<.0064f){
+                int next=paths.TowardPlot(r.plotCell,crop);
+                if(next<0 || next==r.plotCell){r.cell=r.plotCell;r.plotCell=-1;r.trampled=true;return false;}
+                r.route.Push(r.plotCell);r.plotCell=next;
+            }
+            var goal=paths.Point(r.plotCell);
+            face=goal-p;
+            r.transform.position=Vector3.MoveTowards(p,goal,dt*r.pace);
+            r.Turn(face,dt);r.Animate(dt,true);
+            return true;
+        }
+    }
+}

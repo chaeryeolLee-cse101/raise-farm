@@ -1,0 +1,700 @@
+{
+  "status": "completed",
+  "duration": 177.57,
+  "summary": {
+    "total": 98,
+    "passed": 91,
+    "failed": 7,
+    "skipped": 0,
+    "inconclusive": 0
+  },
+  "results": [
+    {
+      "fullName": "BaselineProof.MeasuredDaysAndSevenViews",
+      "status": "Passed",
+      "duration": 0.0266931,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "StartingRules.NoMissingInvaderPrefabs",
+      "status": "Passed",
+      "duration": 0.1265127,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "StartingRules.WatchChecksOnSceneData",
+      "status": "Passed",
+      "duration": 0.0040101,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.AppendCultivarAtRuntime",
+      "status": "Passed",
+      "duration": 3.0736277,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.BranchBeforeBenchAndBronzeChoiceAtDusk",
+      "status": "Passed",
+      "duration": 2.017127,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.CoastalSlotUsesPlayerFolderAndReloadsFromDisk",
+      "status": "Passed",
+      "duration": 1.9829149,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.CorruptionFallsBackAndWarns",
+      "status": "Passed",
+      "duration": 2.0180591,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.CraftedWeaponsSurviveAdvancementAndReload",
+      "status": "Passed",
+      "duration": 3.0397488,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.DawnAdvanceQuitAndNightRollback",
+      "status": "Passed",
+      "duration": 2.804599,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.DistinctGrainExactPaymentLevelsAndChoices",
+      "status": "Passed",
+      "duration": 1.5298003,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.DodgeParryShovePauseAndFeedback",
+      "status": "Passed",
+      "duration": 1.111459,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.DrizzleOnlyWatersCoveredBedsAndRestores",
+      "status": "Passed",
+      "duration": 1.9065434,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.EachAgeCropPlantedAndReapedInOneCampaign",
+      "status": "Passed",
+      "duration": 0.0109801,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.EndlessRecordAndEscalation",
+      "status": "Passed",
+      "duration": 2.9124279,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.EscapeStopsClockAndShowsControls",
+      "status": "Passed",
+      "duration": 1.1291822,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.EventPlaybackAndChangingScore",
+      "status": "Passed",
+      "duration": 2.692562,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.EveryEraNeedsPlayerInput",
+      "status": "Passed",
+      "duration": 9.5190916,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.EveryEraUsesDistinctLiveAssets",
+      "status": "Passed",
+      "duration": 1.5070848,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.EveryReferenceAndShaderSurvivesAllAges",
+      "status": "Passed",
+      "duration": 1.6787215,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.EvolutionStopsTimeIsSkippableAndListsUnlocks",
+      "status": "Passed",
+      "duration": 5.0437461,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.FarmPaysForPalisadeAndSnare",
+      "status": "Passed",
+      "duration": 1.0236013,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.FirstDayFromHarvestToSpearKillUsingOnlyDevices",
+      "status": "Passed",
+      "duration": 3.2304542,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.FiveBoltsSluiceMoatAndRam",
+      "status": "Passed",
+      "duration": 1.1782997,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.FiveBronzeBellGrainAndShield",
+      "status": "Passed",
+      "duration": 1.1360745,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.FiveIronPloughAndGuardBreak",
+      "status": "Passed",
+      "duration": 1.1539639,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.FivePowderDrillReloadAndBlast",
+      "status": "Passed",
+      "duration": 1.0852695,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.FiveStoneFirePitAndSpear",
+      "status": "Passed",
+      "duration": 0.9964762,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.FoughtWithTimedAndHeldGuardInOneCampaign",
+      "status": "Passed",
+      "duration": 0.0090627,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.FourHiddenApproachesReachTheGranaryBeforeAndAfterClearing",
+      "status": "Passed",
+      "duration": 1.1881392,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.FullSceneArchiveEra0",
+      "status": "Failed",
+      "duration": 1.9970006,
+      "message": "System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.\r\n  ----> System.InvalidOperationException : record changed\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":0.5930503010749817,\"y\":-0.46824410557746889,\"z\":0.6550105810165405},\"hasWater\":false,\"fieldTool\":false,\"age\":0,\"points\":0,\"total\":0,\"food\":82,\"day\":6,\"land\":9,\"wood\":0,\"harvested\":0,\"forge\":1,\"seed\":0,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":0,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":0,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":0,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":0,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":0,\"grade\":1,\"remaining\":4.75},{\"phase\":5,\"kind\":0,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":0,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":0,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":0,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":0,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":526360,\"defeats\":0,\"best\":12,\"techniques\":1,\"reaped\":0,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":-0.3729354739189148,\"y\":-0.4019413888454437,\"z\":0.8362788558006287},\"hasWater\":false,\"fieldTool\":false,\"age\":0,\"points\":0,\"total\":0,\"food\":82,\"day\":6,\"land\":9,\"wood\":0,\"harvested\":0,\"forge\":1,\"seed\":0,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":0,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":0,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":0,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":0,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":0,\"grade\":1,\"remaining\":4.75},{\"phase\":5,\"kind\":0,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":0,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":0,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":0,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":0,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":526360,\"defeats\":0,\"best\":12,\"techniques\":1,\"reaped\":0,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}",
+      "stackTrace": "  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x00083] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at System.Reflection.MethodBase.Invoke (System.Object obj, System.Object[] parameters) [0x00000] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at LiveFarm.Inspect (System.String test, System.Object[] inputs) [0x00000] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:10 \r\n  at LiveFarm+<FullSceneArchiveEra0>d__1.MoveNext () [0x000ac] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:18 \r\n  at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@bd7f943e9647\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:44 \r\n--InvalidOperationException\r\n  at RaiseFarm.Forest.FieldInspection.CompareArchive (RaiseFarm.Forest.FarmWatch w, RaiseFarm.Forest.FarmRecord a) [0x001e2] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Scripts\\Forest\\Watch\\ArchiveInspection.cs:63 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <d094af3c90ff46d29f9f86b62f6117c3>:0 "
+    },
+    {
+      "fullName": "LiveFarm.FullSceneArchiveEra1",
+      "status": "Failed",
+      "duration": 1.8946219,
+      "message": "System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.\r\n  ----> System.InvalidOperationException : record changed\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":0.5930503010749817,\"y\":-0.46824410557746889,\"z\":0.6550105810165405},\"hasWater\":false,\"fieldTool\":false,\"age\":1,\"points\":5,\"total\":105,\"food\":107,\"day\":7,\"land\":9,\"wood\":0,\"harvested\":25,\"forge\":1,\"seed\":1,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":1,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":1,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":1,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":1,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":1,\"grade\":1,\"remaining\":5.75},{\"phase\":5,\"kind\":1,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":1,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":1,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":1,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":526393,\"defeats\":0,\"best\":12,\"techniques\":3,\"reaped\":5,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":-0.3729354739189148,\"y\":-0.4019413888454437,\"z\":0.8362788558006287},\"hasWater\":false,\"fieldTool\":false,\"age\":1,\"points\":5,\"total\":105,\"food\":107,\"day\":7,\"land\":9,\"wood\":0,\"harvested\":25,\"forge\":1,\"seed\":1,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":1,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":1,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":1,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":1,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":1,\"grade\":1,\"remaining\":5.75},{\"phase\":5,\"kind\":1,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":1,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":1,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":1,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":526393,\"defeats\":0,\"best\":12,\"techniques\":3,\"reaped\":5,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}",
+      "stackTrace": "  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x00083] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at System.Reflection.MethodBase.Invoke (System.Object obj, System.Object[] parameters) [0x00000] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at LiveFarm.Inspect (System.String test, System.Object[] inputs) [0x00000] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:10 \r\n  at LiveFarm+<FullSceneArchiveEra1>d__2.MoveNext () [0x000ac] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:27 \r\n  at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@bd7f943e9647\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:44 \r\n--InvalidOperationException\r\n  at RaiseFarm.Forest.FieldInspection.CompareArchive (RaiseFarm.Forest.FarmWatch w, RaiseFarm.Forest.FarmRecord a) [0x001e2] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Scripts\\Forest\\Watch\\ArchiveInspection.cs:63 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <d094af3c90ff46d29f9f86b62f6117c3>:0 "
+    },
+    {
+      "fullName": "LiveFarm.FullSceneArchiveEra2",
+      "status": "Failed",
+      "duration": 2.0889936,
+      "message": "System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.\r\n  ----> System.InvalidOperationException : record changed\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":0.5930503010749817,\"y\":-0.46824410557746889,\"z\":0.6550105810165405},\"hasWater\":false,\"fieldTool\":false,\"age\":2,\"points\":4,\"total\":252,\"food\":142,\"day\":8,\"land\":9,\"wood\":0,\"harvested\":60,\"forge\":1,\"seed\":2,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":2,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":2,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":2,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":2,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":2,\"grade\":1,\"remaining\":4.75},{\"phase\":5,\"kind\":2,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":2,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":2,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":2,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":526459,\"defeats\":0,\"best\":12,\"techniques\":7,\"reaped\":12,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":-0.3729354739189148,\"y\":-0.4019413888454437,\"z\":0.8362788558006287},\"hasWater\":false,\"fieldTool\":false,\"age\":2,\"points\":4,\"total\":252,\"food\":142,\"day\":8,\"land\":9,\"wood\":0,\"harvested\":60,\"forge\":1,\"seed\":2,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":2,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":2,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":2,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":2,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":2,\"grade\":1,\"remaining\":4.75},{\"phase\":5,\"kind\":2,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":2,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":2,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":2,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":526459,\"defeats\":0,\"best\":12,\"techniques\":7,\"reaped\":12,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}",
+      "stackTrace": "  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x00083] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at System.Reflection.MethodBase.Invoke (System.Object obj, System.Object[] parameters) [0x00000] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at LiveFarm.Inspect (System.String test, System.Object[] inputs) [0x00000] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:10 \r\n  at LiveFarm+<FullSceneArchiveEra2>d__3.MoveNext () [0x000ac] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:36 \r\n  at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@bd7f943e9647\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:44 \r\n--InvalidOperationException\r\n  at RaiseFarm.Forest.FieldInspection.CompareArchive (RaiseFarm.Forest.FarmWatch w, RaiseFarm.Forest.FarmRecord a) [0x001e2] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Scripts\\Forest\\Watch\\ArchiveInspection.cs:63 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <d094af3c90ff46d29f9f86b62f6117c3>:0 "
+    },
+    {
+      "fullName": "LiveFarm.FullSceneArchiveEra3",
+      "status": "Failed",
+      "duration": 2.12421,
+      "message": "System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.\r\n  ----> System.InvalidOperationException : record changed\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":0.5930503010749817,\"y\":-0.46824410557746889,\"z\":0.6550105810165405},\"hasWater\":false,\"fieldTool\":false,\"age\":3,\"points\":1,\"total\":441,\"food\":187,\"day\":9,\"land\":9,\"wood\":0,\"harvested\":105,\"forge\":1,\"seed\":3,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":3,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":3,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":3,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":3,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":3,\"grade\":1,\"remaining\":6.75},{\"phase\":5,\"kind\":3,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":3,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":3,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":3,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":526587,\"defeats\":0,\"best\":12,\"techniques\":15,\"reaped\":21,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":-0.3729354739189148,\"y\":-0.4019413888454437,\"z\":0.8362788558006287},\"hasWater\":false,\"fieldTool\":false,\"age\":3,\"points\":1,\"total\":441,\"food\":187,\"day\":9,\"land\":9,\"wood\":0,\"harvested\":105,\"forge\":1,\"seed\":3,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":3,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":3,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":3,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":3,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":3,\"grade\":1,\"remaining\":6.75},{\"phase\":5,\"kind\":3,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":3,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":3,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":3,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":526587,\"defeats\":0,\"best\":12,\"techniques\":15,\"reaped\":21,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}",
+      "stackTrace": "  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x00083] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at System.Reflection.MethodBase.Invoke (System.Object obj, System.Object[] parameters) [0x00000] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at LiveFarm.Inspect (System.String test, System.Object[] inputs) [0x00000] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:10 \r\n  at LiveFarm+<FullSceneArchiveEra3>d__4.MoveNext () [0x000ac] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:45 \r\n  at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@bd7f943e9647\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:44 \r\n--InvalidOperationException\r\n  at RaiseFarm.Forest.FieldInspection.CompareArchive (RaiseFarm.Forest.FarmWatch w, RaiseFarm.Forest.FarmRecord a) [0x001e2] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Scripts\\Forest\\Watch\\ArchiveInspection.cs:63 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <d094af3c90ff46d29f9f86b62f6117c3>:0 "
+    },
+    {
+      "fullName": "LiveFarm.FullSceneArchiveEra4",
+      "status": "Failed",
+      "duration": 2.2162968,
+      "message": "System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.\r\n  ----> System.InvalidOperationException : record changed\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":0.5930503010749817,\"y\":-0.46824410557746889,\"z\":0.6550105810165405},\"hasWater\":false,\"fieldTool\":false,\"age\":4,\"points\":7,\"total\":693,\"food\":247,\"day\":10,\"land\":9,\"wood\":0,\"harvested\":165,\"forge\":1,\"seed\":4,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":4,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":4,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":4,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":4,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":4,\"grade\":1,\"remaining\":5.75},{\"phase\":5,\"kind\":4,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":4,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":4,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":4,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":526843,\"defeats\":0,\"best\":12,\"techniques\":31,\"reaped\":33,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":-0.3729354739189148,\"y\":-0.4019413888454437,\"z\":0.8362788558006287},\"hasWater\":false,\"fieldTool\":false,\"age\":4,\"points\":7,\"total\":693,\"food\":247,\"day\":10,\"land\":9,\"wood\":0,\"harvested\":165,\"forge\":1,\"seed\":4,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":4,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":4,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":4,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":4,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":4,\"grade\":1,\"remaining\":5.75},{\"phase\":5,\"kind\":4,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":4,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":4,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":4,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":526843,\"defeats\":0,\"best\":12,\"techniques\":31,\"reaped\":33,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}",
+      "stackTrace": "  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x00083] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at System.Reflection.MethodBase.Invoke (System.Object obj, System.Object[] parameters) [0x00000] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at LiveFarm.Inspect (System.String test, System.Object[] inputs) [0x00000] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:10 \r\n  at LiveFarm+<FullSceneArchiveEra4>d__5.MoveNext () [0x000ac] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:54 \r\n  at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@bd7f943e9647\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:44 \r\n--InvalidOperationException\r\n  at RaiseFarm.Forest.FieldInspection.CompareArchive (RaiseFarm.Forest.FarmWatch w, RaiseFarm.Forest.FarmRecord a) [0x001e2] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Scripts\\Forest\\Watch\\ArchiveInspection.cs:63 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <d094af3c90ff46d29f9f86b62f6117c3>:0 "
+    },
+    {
+      "fullName": "LiveFarm.FullSceneArchiveEra5",
+      "status": "Failed",
+      "duration": 2.4232838,
+      "message": "System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.\r\n  ----> System.InvalidOperationException : record changed\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":0.5930503010749817,\"y\":-0.46824410557746889,\"z\":0.6550105810165405},\"hasWater\":false,\"fieldTool\":false,\"age\":5,\"points\":6,\"total\":987,\"food\":317,\"day\":11,\"land\":9,\"wood\":0,\"harvested\":235,\"forge\":1,\"seed\":5,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":5,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":5,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":5,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":5,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":5,\"grade\":1,\"remaining\":6.75},{\"phase\":5,\"kind\":5,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":5,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":5,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":5,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":527355,\"defeats\":0,\"best\":12,\"techniques\":63,\"reaped\":47,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":-0.3729354739189148,\"y\":-0.4019413888454437,\"z\":0.8362788558006287},\"hasWater\":false,\"fieldTool\":false,\"age\":5,\"points\":6,\"total\":987,\"food\":317,\"day\":11,\"land\":9,\"wood\":0,\"harvested\":235,\"forge\":1,\"seed\":5,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":5,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":5,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":5,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":5,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":5,\"grade\":1,\"remaining\":6.75},{\"phase\":5,\"kind\":5,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":5,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":5,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":5,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":527355,\"defeats\":0,\"best\":12,\"techniques\":63,\"reaped\":47,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":false,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}",
+      "stackTrace": "  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x00083] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at System.Reflection.MethodBase.Invoke (System.Object obj, System.Object[] parameters) [0x00000] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at LiveFarm.Inspect (System.String test, System.Object[] inputs) [0x00000] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:10 \r\n  at LiveFarm+<FullSceneArchiveEra5>d__6.MoveNext () [0x000ac] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:63 \r\n  at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@bd7f943e9647\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:44 \r\n--InvalidOperationException\r\n  at RaiseFarm.Forest.FieldInspection.CompareArchive (RaiseFarm.Forest.FarmWatch w, RaiseFarm.Forest.FarmRecord a) [0x001e2] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Scripts\\Forest\\Watch\\ArchiveInspection.cs:63 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <d094af3c90ff46d29f9f86b62f6117c3>:0 "
+    },
+    {
+      "fullName": "LiveFarm.FullSceneArchiveEra6",
+      "status": "Failed",
+      "duration": 2.4339618,
+      "message": "System.Reflection.TargetInvocationException : Exception has been thrown by the target of an invocation.\r\n  ----> System.InvalidOperationException : record changed\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":0.5930503010749817,\"y\":-0.46824410557746889,\"z\":0.6550105810165405},\"hasWater\":false,\"fieldTool\":false,\"age\":6,\"points\":3,\"total\":1344,\"food\":402,\"day\":12,\"land\":9,\"wood\":0,\"harvested\":320,\"forge\":1,\"seed\":6,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":6,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":6,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":6,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":6,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":6,\"grade\":1,\"remaining\":4.75},{\"phase\":5,\"kind\":6,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":6,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":6,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":6,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":528379,\"defeats\":0,\"best\":12,\"techniques\":127,\"reaped\":64,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":true,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}\n{\"goods\":{\"bins\":[],\"grades\":[],\"uses\":[],\"traits\":[],\"equipped\":0},\"farmSeed\":0,\"health\":100,\"integrity\":100,\"gathered\":[],\"night\":false,\"mode\":0,\"standing\":{\"x\":-0.5099999904632568,\"y\":0.03700000047683716,\"z\":-3.859999895095825},\"looking\":{\"x\":-0.3729354739189148,\"y\":-0.4019413888454437,\"z\":0.8362788558006287},\"hasWater\":false,\"fieldTool\":false,\"age\":6,\"points\":3,\"total\":1344,\"food\":402,\"day\":12,\"land\":9,\"wood\":0,\"harvested\":320,\"forge\":1,\"seed\":6,\"water\":3,\"survived\":0,\"dayYield\":0,\"buried\":false,\"cacheSpot\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"fertilizerSpent\":0,\"bolts\":[0,0,0,0],\"walls\":[0,42,0,0],\"traps\":[0,0,1,0],\"rewards\":[0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],\"beds\":[{\"phase\":0,\"kind\":6,\"grade\":1,\"remaining\":0.0},{\"phase\":1,\"kind\":6,\"grade\":1,\"remaining\":0.0},{\"phase\":2,\"kind\":6,\"grade\":1,\"remaining\":0.0},{\"phase\":3,\"kind\":6,\"grade\":1,\"remaining\":0.0},{\"phase\":4,\"kind\":6,\"grade\":1,\"remaining\":4.75},{\"phase\":5,\"kind\":6,\"grade\":1,\"remaining\":0.0},{\"phase\":0,\"kind\":6,\"grade\":0,\"remaining\":0.0},{\"phase\":1,\"kind\":6,\"grade\":0,\"remaining\":0.0},{\"phase\":2,\"kind\":6,\"grade\":1,\"remaining\":0.0}],\"stock\":[1,0,0,0,0,0,0,0,0,0],\"known\":1,\"made\":0,\"bookEra\":1,\"collected\":[false,false,false,false,false,false,false,false,false,false,false,false],\"seconds\":88.5,\"medals\":528379,\"defeats\":0,\"best\":12,\"techniques\":127,\"reaped\":64,\"choices\":0,\"lesson\":0,\"guideBed\":2,\"choosing\":false,\"ending\":false,\"storyWon\":false,\"lastRaid\":true,\"previewSeen\":false,\"streak\":0,\"endless\":0,\"options\":{\"master\":1.0,\"music\":0.4399999976158142,\"fx\":0.8600000143051148,\"sensitivity\":1.340000033378601,\"buttons\":[37,33,15,18,51,1,55,16,19,41,42,43,31,17,20,40,38,32,21,28,3,22,34,24,25],\"width\":1920,\"height\":1080,\"fullscreen\":true,\"shake\":false,\"bob\":true}}",
+      "stackTrace": "  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x00083] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at System.Reflection.MethodBase.Invoke (System.Object obj, System.Object[] parameters) [0x00000] in <d094af3c90ff46d29f9f86b62f6117c3>:0 \r\n  at LiveFarm.Inspect (System.String test, System.Object[] inputs) [0x00000] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:10 \r\n  at LiveFarm+<FullSceneArchiveEra6>d__7.MoveNext () [0x000ac] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Tests\\Play\\ArchiveCases.cs:72 \r\n  at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\\Library\\PackageCache\\com.unity.test-framework@bd7f943e9647\\UnityEngine.TestRunner\\NUnitExtensions\\Attributes\\TestEnumerator.cs:44 \r\n--InvalidOperationException\r\n  at RaiseFarm.Forest.FieldInspection.CompareArchive (RaiseFarm.Forest.FarmWatch w, RaiseFarm.Forest.FarmRecord a) [0x001e2] in C:\\UnityProjects\\raise-farm\\RaiseFarm\\Assets\\RaiseFarm\\Scripts\\Forest\\Watch\\ArchiveInspection.cs:63 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <d094af3c90ff46d29f9f86b62f6117c3>:0 "
+    },
+    {
+      "fullName": "LiveFarm.HarvestPerDayAndPerInputRise",
+      "status": "Passed",
+      "duration": 0.948161,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.LeaveToTitleSaves",
+      "status": "Passed",
+      "duration": 1.7263787,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.LedgerKeepsThreeTotalsAcrossDaysAndReload",
+      "status": "Passed",
+      "duration": 3.2748234,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.LessonsFollowWorkOnlyThenRetire",
+      "status": "Passed",
+      "duration": 2.3527714,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.MatchedRaidsAndEnemyResponses",
+      "status": "Passed",
+      "duration": 0.8958068,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.MeleeGripTravelAndRecovery",
+      "status": "Passed",
+      "duration": 1.6734384,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.NewGameRequiresConfirmation",
+      "status": "Passed",
+      "duration": 1.021288,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.NineBlenderSetsAndNewClearingsEveryAge",
+      "status": "Passed",
+      "duration": 1.508603,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.NoBindPoseTurnSnapsOrMissingHitAndFall",
+      "status": "Passed",
+      "duration": 0.8490814,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.NoBranchDominatesBoth",
+      "status": "Passed",
+      "duration": 0.8642562,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.OptionsAffectSceneAndPersist",
+      "status": "Passed",
+      "duration": 1.7888199,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.PadBuildsFightsAndChooses",
+      "status": "Passed",
+      "duration": 1.1043447,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.PadStartsNavigatesFarmsAndLooks",
+      "status": "Passed",
+      "duration": 1.0968692,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.PanoramasCoverAllSevenAges",
+      "status": "Passed",
+      "duration": 0.0206471,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.PilotOnlyUsesTemporaryFocusSettingsAndRestores",
+      "status": "Passed",
+      "duration": 0.8808316,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.PlayedAllEighteenCuesAndBothThemesInOneCampaign",
+      "status": "Passed",
+      "duration": 0.007086,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.ReadLegacyAndInterruptedWrite",
+      "status": "Passed",
+      "duration": 0.9618423,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.RealFarmLoadsWatchAndSharesField",
+      "status": "Passed",
+      "duration": 0.9058944,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.RebindThroughPausePersistsAndOnlyNewKeyWorks",
+      "status": "Passed",
+      "duration": 1.9455612,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.ReplayCannotReplaceAnotherSave",
+      "status": "Passed",
+      "duration": 1.6711809,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward00ChangesAnAction",
+      "status": "Passed",
+      "duration": 1.0360851,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward01ChangesAnAction",
+      "status": "Passed",
+      "duration": 0.9060691,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward02ChangesAnAction",
+      "status": "Passed",
+      "duration": 0.8813474,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward03ChangesAnAction",
+      "status": "Passed",
+      "duration": 0.8464882,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward04ChangesAnAction",
+      "status": "Passed",
+      "duration": 0.8462526,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward05ChangesAnAction",
+      "status": "Passed",
+      "duration": 0.9187641,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward06ChangesAnAction",
+      "status": "Passed",
+      "duration": 0.8971801,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward07ChangesAnAction",
+      "status": "Passed",
+      "duration": 1.1632334,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward08ChangesAnAction",
+      "status": "Passed",
+      "duration": 1.1384321,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward09ChangesAnAction",
+      "status": "Passed",
+      "duration": 1.1261639,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward10ChangesAnAction",
+      "status": "Passed",
+      "duration": 1.2237635,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward11ChangesAnAction",
+      "status": "Passed",
+      "duration": 1.1725665,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward12ChangesAnAction",
+      "status": "Passed",
+      "duration": 0.9072723,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward13ChangesAnAction",
+      "status": "Passed",
+      "duration": 0.8506178,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward14ChangesAnAction",
+      "status": "Passed",
+      "duration": 0.8729671,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward15ChangesAnAction",
+      "status": "Passed",
+      "duration": 0.8537992,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward16ChangesAnAction",
+      "status": "Passed",
+      "duration": 0.9130353,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.Reward17ChangesAnAction",
+      "status": "Passed",
+      "duration": 1.1842988,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.RoundCalendarCoversOneHundredFarmsAndEighteenDays",
+      "status": "Passed",
+      "duration": 1.6606603,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.RoundGiftsEveryThirdMorningThenTerminalGate",
+      "status": "Passed",
+      "duration": 1.7077531,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.RoundHowlsFireRainRushAndLeader",
+      "status": "Passed",
+      "duration": 1.2242745,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.RoundNightQuitAndBothDefeatsInvalidateEvenTheBackup",
+      "status": "Passed",
+      "duration": 4.2385305,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.RoundResearchRedMoonAndExhaustedGifts",
+      "status": "Passed",
+      "duration": 1.0569806,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.RoundStorageSurvivesSixWriteInterruptions",
+      "status": "Passed",
+      "duration": 1.2634674,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.RoundSuddenStopKeepsDuskAndIdenticalEnemies",
+      "status": "Passed",
+      "duration": 2.0185123,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.SameInputBotReplaysAndMatchesNormalSpeed",
+      "status": "Passed",
+      "duration": 16.2311516,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.SeasonalFarmActionsAndHints",
+      "status": "Passed",
+      "duration": 8.5115478,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.SkipFirstDaySurvivesRestart",
+      "status": "Passed",
+      "duration": 1.6965189,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.TailwindAddsGrainWithoutFreePoints",
+      "status": "Passed",
+      "duration": 0.9603716,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.ThirtyDaysBothWithAndWithoutTenReloads",
+      "status": "Passed",
+      "duration": 0.8688646,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.ThirtyNightsByPolicyAndNoEraConsumesOverThirtyFivePercent",
+      "status": "Passed",
+      "duration": 0.8461752,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.ThreeMiddayViewsChangeByAtLeastAQuarter",
+      "status": "Passed",
+      "duration": 0.8456115,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.ThreeOptionsSaveAndRepeat",
+      "status": "Passed",
+      "duration": 2.7420103,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.ThrownSpearFallsClearOfTheBeachRocks",
+      "status": "Passed",
+      "duration": 1.932647,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.TravelMatchesPlantedFeetAtWalkFlankAndRun",
+      "status": "Passed",
+      "duration": 1.1097449,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.TrueCampaignFromTitleToLastRaid",
+      "status": "Passed",
+      "duration": 5.0073557,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.TwentyAchievementsHaveDistinctRulesNotifyAndPersist",
+      "status": "Passed",
+      "duration": 4.0199496,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.WalkingAndDuskRespectManualEquipment",
+      "status": "Passed",
+      "duration": 1.9538004,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.WeaponContactsAt120Hz",
+      "status": "Passed",
+      "duration": 1.0299238,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.WeaponContactsAt30Hz",
+      "status": "Passed",
+      "duration": 1.0594507,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.WeaponContactsAt60Hz",
+      "status": "Passed",
+      "duration": 0.9915092,
+      "message": null,
+      "stackTrace": null
+    },
+    {
+      "fullName": "LiveFarm.WindowsReleaseRunsTwoMinutesAtFullHD",
+      "status": "Passed",
+      "duration": 0.9757673,
+      "message": null,
+      "stackTrace": null
+    }
+  ],
+  "id": "c1ce68ceb83f45e98256863c2e587921"
+}

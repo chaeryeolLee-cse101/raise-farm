@@ -192,7 +192,7 @@ namespace RaiseFarm.Forest
                     if(throwing)ThrowSpear(g,Mark);
                     else if(kind==ActionKind.Keg)Detonate();
                     else if(kind==ActionKind.Torch){
-                        foreach(var e in pack)if(Live(e) && e.Beast && Flat(e.transform.position-transform.position)<goods.SpecialRadius(id))Repel(e);
+                        foreach(var e in pack)SweepFire(e);
                     }else if(!gun || Ignite()){
                         if(Sighted){
                             connected=driven;
@@ -289,6 +289,14 @@ namespace RaiseFarm.Forest
             if(spent && moving)GuideRelease();
         }
         static bool Live(Raider r)=>r && r.gameObject.activeSelf && !r.Dead;
+        void SweepFire(Raider e)
+        {
+            if(!Live(e) || e.retreat || !e.Beast || Flat(e.transform.position-transform.position)>=TorchReach ||
+                State.Round && !ClearRay(Eye.position,e.Aim))return;
+            if(State.Round && e.role.line==RaidRole.Bear){
+                e.open=Max(e.open,data.rounds.torchOpening);e.hit=.45f;
+            }else Repel(e);
+        }
         void Repel(Raider r)
         {
             if(r.retreat)return;
@@ -309,6 +317,7 @@ namespace RaiseFarm.Forest
             }
             if(r.Shielded && charged){r.open=3;Breaks++;}
             Hurt(r,damage);
+            if(State.Round)r.fire=0;
             if(!r.Dead && State.Goods.Trait(used)==WeaponTrait.Weight){
                 var away=Vector3.ProjectOnPlane(r.transform.position-transform.position,Vector3.up).normalized;
                 var to=r.transform.position+away*data.heavyPush;

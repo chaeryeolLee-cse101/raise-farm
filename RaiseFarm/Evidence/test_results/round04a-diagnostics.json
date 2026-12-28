@@ -1,0 +1,60 @@
+{
+  "entries": [
+    {
+      "seq": 36,
+      "timestampUtc": "2026-12-28T06:49:15.0733182Z",
+      "level": "error",
+      "logType": "Error",
+      "message": "Assets\\RaiseFarm\\Scripts\\Forest\\Editor\\HusbandryWorkshop.cs(61,48): error CS0119: 'Temper' is a type, which is not valid in the given context",
+      "stackTrace": "",
+      "seeded": false
+    },
+    {
+      "seq": 72,
+      "timestampUtc": "2026-12-28T06:55:28.4635606Z",
+      "level": "warn",
+      "logType": "Warning",
+      "message": "A polygon of Mesh 'RF_Stone_KnappingBench' in Assets/RaiseFarm/Models/Woodland/RF_Wood_KnappingBench.fbx is self-intersecting and has been discarded.",
+      "stackTrace": "UnityEditor.AssetDatabase:Refresh ()\nUnity.Pipeline.Editor.Commands.Assets.AssetCommands:Refresh (Unity.Pipeline.Commands.CommandContext) (at ./Library/PackageCache/com.unity.pipeline@5d81101b7228/Editor/Commands/Assets/AssetCommands.cs:384)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nUnity.Pipeline.Commands.DefaultCommandQueue:InvokeDirect (Unity.Pipeline.Commands.CommandExecutionContext,Unity.Pipeline.Commands.CommandInfo,object[]) (at ./Library/PackageCache/com.unity.pipeline@5d81101b7228/Runtime/CommandExecution/CommandQueue/DefaultCommandQueue.cs:712)\nUnity.Pipeline.Commands.DefaultCommandQueue/<>c__DisplayClass29_0:<Invoke>b__2 () (at ./Library/PackageCache/com.unity.pipeline@5d81101b7228/Runtime/CommandExecution/CommandQueue/DefaultCommandQueue.cs:609)\nUnity.Pipeline.Threading.Dispatcher/WorkItem`1<object>:ExecuteCore () (at ./Library/PackageCache/com.unity.pipeline@5d81101b7228/Runtime/Common/Dispatcher.cs:342)\nUnity.Pipeline.Threading.Dispatcher/WorkItem:Execute () (at ./Library/PackageCache/com.unity.pipeline@5d81101b7228/Runtime/Common/Dispatcher.cs:285)\nUnity.Pipeline.Threading.Dispatcher:ProcessWorkQueue (int) (at ./Library/PackageCache/com.unity.pipeline@5d81101b7228/Runtime/Common/Dispatcher.cs:251)\nUnity.Pipeline.Threading.Dispatcher:ProcessWorkQueue () (at ./Library/PackageCache/com.unity.pipeline@5d81101b7228/Runtime/Common/Dispatcher.cs:266)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()\n",
+      "seeded": false
+    },
+    {
+      "seq": 108,
+      "timestampUtc": "2026-12-28T07:19:54.8836059Z",
+      "level": "error",
+      "logType": "Error",
+      "message": "Assets\\RaiseFarm\\Scripts\\Forest\\Watch\\RoundSession.cs(110,51): error CS0103: The name 'Ink' does not exist in the current context",
+      "stackTrace": "",
+      "seeded": false
+    },
+    {
+      "seq": 109,
+      "timestampUtc": "2026-12-28T07:20:22.5778054Z",
+      "level": "error",
+      "logType": "Error",
+      "message": "Assets\\RaiseFarm\\Scripts\\Forest\\Editor\\MeadowWorkshop.cs(192,72): error CS0119: 'Arrival' is a type, which is not valid in the given context",
+      "stackTrace": "",
+      "seeded": false
+    }
+  ],
+  "cursor": 162,
+  "session": "aa20437aae224283b0830cdef63f1b3a",
+  "returned": 4,
+  "dropped": false,
+  "reset": false,
+  "counts": {
+    "error": 3,
+    "warn": 1,
+    "log": 158
+  },
+  "groundTruth": {
+    "sampledUtc": "2026-12-28T07:32:38.7730003Z",
+    "ageMs": 6,
+    "compilationFailed": false,
+    "compiling": false,
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "consoleLogs": 29,
+    "seeded": true
+  }
+}

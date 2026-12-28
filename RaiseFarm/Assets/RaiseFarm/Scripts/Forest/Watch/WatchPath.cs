@@ -25,7 +25,7 @@ namespace RaiseFarm.Forest
         public int Next(int cell)=>toward[cell];
         public void Map(Transform depot,Collider body,Transform[] entrances=null)
         {
-            player=body;house=depot;
+            player=body;house=depot;fieldPaths.Clear();
             center=depot.position;center.y=0;
             bool gates=entrances?.Length==4;
             float radius=10.9f;
@@ -81,6 +81,38 @@ namespace RaiseFarm.Forest
                 if(sq<d && sq<4 && Passable(at,Point(queue[i]))){result=queue[i];d=sq;}
             }
             return result;
+        }
+        public int FreeCell(Vector3 at)
+        {
+            int result=origin;float best=float.PositiveInfinity;
+            for(int i=0;i<reachable;i++){
+                int c=queue[i];var p=Point(c);float d=(p-at).sqrMagnitude;
+                if(d<best && (p-center).sqrMagnitude>.86f){result=c;best=d;}
+            }
+            return result;
+        }
+        // Plot seekers reuse the cells found at dusk. Cache a reverse search per plot.
+        readonly Dictionary<int,int[]> fieldPaths=new();
+        public int TowardPlot(int cell,Vector3 plot)
+        {
+            int x=RoundToInt((plot.x-center.x)/step)+mid,z=RoundToInt((plot.z-center.z)/step)+mid;
+            int goal=z*width+x;
+            if(!fieldPaths.TryGetValue(goal,out var direction)){
+                direction=new int[toward.Length];System.Array.Fill(direction,-1);
+                var open=new Queue<int>();
+                int target=FreeCell(plot);open.Enqueue(target);direction[target]=target;
+                while(open.Count>0){
+                    int here=open.Dequeue();
+                    foreach(int off in offsets){
+                        int c=here+off;
+                        if(c<0 || c>=toward.Length || Abs(c%width-here%width)>1 || toward[c]<0 || direction[c]!=-1 ||
+                            (Point(c)-center).sqrMagnitude<.88f)continue;
+                        direction[c]=here;open.Enqueue(c);
+                    }
+                }
+                fieldPaths[goal]=direction;
+            }
+            return direction[cell];
         }
         public int Spawn(int seed,int direction)
         {

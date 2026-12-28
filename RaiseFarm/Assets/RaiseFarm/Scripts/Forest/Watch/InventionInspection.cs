@@ -13,16 +13,17 @@ namespace RaiseFarm.Forest
             void Check(bool ok,string note){if(!ok)throw new InvalidOperationException("Era "+era+" / "+note);}
             NewFarm();
             var r=CaptureFarm();r.age=r.seed=era;r.day=3;r.harvested=40;r.land=9;r.food=r.goods.bins[0]=64;r.points=0;
+            if(era<2){r.day=era*data.rounds.days+3;r.survived=r.day-1;}
             foreach(var b in r.beds){b.kind=era;b.phase=Phase.Ground;b.remaining=0;}
             var s=State;
             s.Restore(r);J.RestoreClearing(r);SetEra();
             var a=s.Craft;
             for(int slotId=0;slotId<3;slotId++)PrepareTestWeapon(era*Workshop.Slots+slotId);
-            Check(data.ages.Length==5 && data.crops.Length==5 && data.inventions.Length==5 && data.nightSeconds==38,"calendar");
+            Check(data.ages.Length==5 && data.crops.Length==5 && data.inventions.Length==5 && data.nightSeconds==90 && data.daySeconds==150 && data.rounds.TotalDays==18,"calendar");
             Check(data.crops[era].name==new[]{"조","콩","밀","벼","수수"}[era],"seed");
             Check(data.crops.Select(x=>x.plant).Distinct().Count()==5 && data.ages.Select(x=>x.toolMesh).Distinct().Count()==5,"models");
             Check(a.kit.All(g=>g.shape && g.range>0 && g.period>0) && a.kit.Length==3 && a.kit.Select(g=>g.kind).Distinct().Count()==3,"arms");
-            Check(a.structures.Length==2 && a.attackers.Length==3 && a.attackers.All(f=>f.era<=era && (int)f.body<=5),"threats");
+            Check(a.structures.Length==2 && a.attackers.Length==(s.Round?4:3) && a.attackers.All(f=>f.era<=era && (int)f.body<=5),"threats");
             Check(data.inventions.Select(e=>e.work).Distinct().Count()==5 && data.inventions.Select(e=>e.harvest).Distinct().Count()==5,"unique strokes");
             foreach(var other in data.inventions){
                 if(a==other)continue;
@@ -49,6 +50,12 @@ namespace RaiseFarm.Forest
                 }else Check(a.Enemy(a.wave.Length,day,false,true).era==era+1,"scout");
             }
             Check(roles.Count==3 && !s.ForecastRaid && !s.CanAdvance,"normal night");
+            if(s.Round){
+                for(int local=1;local<=9;local++)
+                    foreach(var member in new NightPlan(data,s.FarmSeed,9*era+local).roster)
+                        if(member.role.era==era)roles.Add(member.role.line);
+                Check(roles.Count==4,"four enemies during current era");
+            }
             Check(WorkBeds(1,TaskId.Dig)==new[]{1,1,3,3,9}[era],"dig width");
             for(int i=0;i<9;i++)if(s.farm.rows[i].Phase==Phase.Ground)s.farm.rows[i].Dig();
             Check(WorkBeds(1,TaskId.Sow)==new[]{1,1,3,3,9}[era],"sow width");
@@ -58,7 +65,7 @@ namespace RaiseFarm.Forest
             if(era>0){s.ChangeSeed();Check(s.cultivar[1]==era && s.Seeds==0,"preserve planted crop");}
             for(int i=0;i<3;i++)s.farm.rows[i].Restore(new BedRecord{phase=Phase.Ripe},Time.timeAsDouble,6);
             Check(WorkBeds(1,TaskId.Reap)==(era==0?1:3),"harvest width");
-            Check(s.Score==data.crops[era].points*(era==0?1:3),"score");
+            Check(s.Round?s.Total==40+data.crops[era].goods*(era==0?1:3) && s.Total==s.Score:s.Score==data.crops[era].points*(era==0?1:3),"harvest record");
             Check(Unlocks.Contains(a.kit[2].label) && Unlocks.Contains(a.sites[0]) && Unlocks.Contains(a.tactic),"summary");
             int side=era==1?(s.Day+RaidSeed)%4:0;
             Check(BuildAt(side,false) && BuildAt(side,true),"build");
@@ -73,12 +80,18 @@ namespace RaiseFarm.Forest
             var saved=slot.current;
             Check(saved.age==era && saved.bolts[side]==s.bolts[side] && saved.buried==s.buried && saved.cacheSpot==s.cacheSpot && saved.points==s.Score,"restore equipment");
             saved.points=era==4?10000:s.Age.target;
+            if(s.Round){saved.day=era*9+8;saved.survived=saved.day-1;}
             s.Restore(saved);
             Check(!s.Advance() && s.ForecastRaid==(era<4),"cannot skip");
             s.BeginNight();Mode=2;BeginRaid();
             Check(!BuildAt(1,false) && !LoadTower(side),"no building at night");
-            var first=NewFoe(0);
-            var second=NewFoe(1);
+            Raider Sample(int i){
+                if(!s.Round)return NewFoe(i);
+                var role=a.attackers[i];
+                return SpawnVisitor(i,new WaveMember(role,(side+i)%4,0,0,role.life,false,false));
+            }
+            var first=Sample(0);
+            var second=Sample(1);
             int W(int k,int f,bool heavy=false)=>DuelRules.Wound(a.kit[k],a.attackers[f],heavy,false,false,s.Goods.Power(era*Workshop.Slots+k),false);
             switch(era){
                 case 0:
@@ -130,7 +143,16 @@ namespace RaiseFarm.Forest
             }
             if(era<4){
                 var herald=NewFoe(s.Wave-1);Check(herald.role.era==era+1 && s.PreviewSeen && !s.Advance(),"scout before dawn");
-                s.Dawn();Check(s.Advance() && s.AgeIndex==era+1 && !s.PreviewSeen && s.Forge==0,"advance after dawn");
+                if(s.Round){
+                    while(!s.ClearedNight)s.Defeat();
+                    s.Dawn();Check(s.Tonight.roster.Last().boss && !s.Advance(),"preview alone does not unlock");
+                    s.BeginNight();while(!s.ClearedNight)s.Defeat();
+                    s.Dawn();
+                    if(era==0)Check(s.Advance() && s.AgeIndex==1 && !s.PreviewSeen && s.Forge==0,"advance after leader");
+                    else Check(s.Finished && !s.Advance() && s.AgeIndex==1,"eighteen-day gate");
+                }else{
+                    s.Dawn();Check(s.Advance() && s.AgeIndex==era+1 && !s.PreviewSeen && s.Forge==0,"advance after dawn");
+                }
             }else{s.Dawn();Check(!s.Advance() && s.Final && !s.PreviewSeen,"stop at five");}
             EndRaid();
         }

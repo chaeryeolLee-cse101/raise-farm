@@ -7,7 +7,7 @@ namespace RaiseFarm.Forest
     public sealed partial class WatchRules
     {
         // The day is part of the archive. Loading never rolls a new forecast.
-        public FieldWeather Weather=>Dark?FieldWeather.Clear:(FieldWeather)((Day-1)%3);
+        public FieldWeather Weather=>Dark?(Round && Tonight.special==SpecialNight.Rain?FieldWeather.Drizzle:FieldWeather.Clear):(FieldWeather)((Day-1)%3);
     }
 
     public sealed partial class FarmWatch
@@ -16,7 +16,7 @@ namespace RaiseFarm.Forest
         ParticleSystem air;
         Material flecks;
         public bool SkyActive=>air && air.isPlaying;
-        public string SkyLabel=>State.Weather==FieldWeather.Drizzle?
+        public string SkyLabel=>State.Dark && State.Round?"폭우   ·   횃불이 닿는 거리가 짧아요":State.Weather==FieldWeather.Drizzle?
             "이슬비   ·   흙을 덮으면 비가 물을 줘요": "산들바람   ·   한 칸을 거둘 때마다 1알 더";
         void FarmSky(float dt)
         {
@@ -29,7 +29,7 @@ namespace RaiseFarm.Forest
             }
             if(weather==FieldWeather.Clear)return;
             air.transform.position=transform.position+Vector3.up*(rain?5:2);
-            if(!rain || dt<=0)return;
+            if(!rain || dt<=0 || State.Dark)return;
             sun.color=Color.Lerp(sun.color,new Color(.73f,.85f,1),.36f*Daylight);
             sun.intensity*=1-.21f*Daylight;
             // Use the day clock for pulses so the timing survives reloading.

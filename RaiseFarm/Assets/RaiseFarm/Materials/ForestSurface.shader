@@ -9,6 +9,7 @@ Shader "RaiseFarm/Woodland"
     _Tangent("Field normal GL",2D)="bump"{}
     _Kind("Surface family",Float)=0
     _Wind("Breeze",Float)=0
+    [HideInInspector] _RaidDye("Fur and cloth",Vector)=(0,0,0,0)
  }
  SubShader
  {
@@ -30,6 +31,7 @@ Shader "RaiseFarm/Woodland"
         TEXTURE2D(_Tangent); SAMPLER(sampler_Tangent);
         CBUFFER_START(UnityPerMaterial)
         float _Kind, _Wind;
+        float4 _RaidDye;
         CBUFFER_END
         float4 _ForestGap;
         float _ClearedLand;
@@ -394,6 +396,7 @@ Shader "RaiseFarm/Woodland"
                 half ridges=sin(196*p.x+p.y*17);
                 result*=1-.56*shadow+stroke*(ridges*.28-.22)*_FingerStroke.w;
             }
+            result*=lerp(half3(1,1,1),_RaidDye.rgb,_RaidDye.a);
             return half4(watchLight(result,w),1);
             #endif
         }

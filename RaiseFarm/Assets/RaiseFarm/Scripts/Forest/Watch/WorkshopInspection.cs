@@ -93,6 +93,7 @@ namespace RaiseFarm.Forest
                 }
                 var r=CaptureFarm();
                 r.points=s.Age.target;r.previewSeen=true;
+                if(s.Round){r.survived=data.rounds.days;r.day=r.survived+1;}
                 s.Restore(r);
                 Check(AdvanceEra() && s.AgeIndex==1,"advance");
                 box=s.Goods;

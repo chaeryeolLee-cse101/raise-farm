@@ -45,10 +45,10 @@ namespace RaiseFarm.Forest
             if(State.AgeIndex==0 && r.Beast){
                 if(State.trap[side]>0){
                     State.trap[side]--;PitFalls++;
-                    r.open=5;r.stagger=3.2f;Hurt(r,r.maxHp);Emit(Chirp.Build);
+                    r.open=5;Hurt(r,r.leader?r.maxHp/5:r.maxHp);r.stagger=3.2f;Emit(Chirp.Build);
                     return true;
                 }
-                if(State.wall[side]>0){
+                if(State.wall[side]>0 && !r.leader){
                     State.wall[side]=Max(0,State.wall[side]-10);HerdScared++;Repel(r);return true;
                 }
             }

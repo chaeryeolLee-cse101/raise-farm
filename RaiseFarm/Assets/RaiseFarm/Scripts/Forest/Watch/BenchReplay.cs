@@ -97,7 +97,7 @@ namespace RaiseFarm.Forest
 
         public IEnumerator BenchDay(string dir)
         {
-            Connect("Idle",516);
+            Connect("Idle",516);ScenarioSeed=516;
             float old=Time.captureDeltaTime;
             int drawing=OnDemandRendering.renderFrameInterval;
             Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=dir==null?25:1;

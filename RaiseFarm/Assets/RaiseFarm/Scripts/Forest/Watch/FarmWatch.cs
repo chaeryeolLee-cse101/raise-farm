@@ -34,7 +34,7 @@ namespace RaiseFarm.Forest
         public int DayYield,LastHealth,LastHome;
         public float Daylight {get;private set;}
         public string NameOf(int i)=>data.crops[State.cultivar[i]].name;
-        public string Forecast=>State.LastRaid?"마지막 대습격":State.Endless?"끝없는 밤 "+State.EndlessNight:data.forecasts[(int)State.Event];
+        public string Forecast=>State.Round?State.Tonight.Header:State.LastRaid?"마지막 대습격":State.Endless?"끝없는 밤 "+State.EndlessNight:data.forecasts[(int)State.Event];
         public bool Calm=>State.Event==RaidKind.Rest;
         public string SideName=>sides[Side];
         static readonly string[] sides={"북쪽","동쪽","남쪽","서쪽"};
@@ -111,7 +111,7 @@ namespace RaiseFarm.Forest
             var field=J.Rules.rows[i];
             var crop=data.crops[State.cultivar[i]];
             plants[i].sharedMesh=crop.plant;
-            double t=field.Growth(Time.timeAsDouble,crop.seconds);
+            double t=field.Growth(Time.timeAsDouble,State.GrowthSeconds(State.cultivar[i]));
             J.beds[i].Refresh(field,t);
             if(data.Five && paddies!=null && i<paddies.Length)paddies[i].gameObject.SetActive(data.inventions[State.cultivar[i]].paddy && field.Phase>=Phase.Wet);
         }
@@ -122,7 +122,8 @@ namespace RaiseFarm.Forest
             if(!State.Harvest(i))return;
             DayYield+=goods;
             Flash=1;
-            Notice(item.name+"  +"+goods+"알     발전  +"+points+"점"+(State.CanAdvance?"     G  시대 발전":State.AwaitingScout?"   밤에 낯선 무기 확인":""),2.6f);
+            if(State.Round)Notice(item.name+"    +"+goods+"알     ·     보유 "+State.Goods.Amount(State.cultivar[i])+"알",1.68f);
+            else Notice(item.name+"  +"+goods+"알     발전  +"+points+"점"+(State.CanAdvance?"     G  시대 발전":State.AwaitingScout?"   밤에 낯선 무기 확인":""),2.6f);
             RefreshCrop(i);
         }
         void Growth()
@@ -177,7 +178,7 @@ namespace RaiseFarm.Forest
                     if(FarmInput.Pressed(Key.Q))
                     {
                         State.ChangeSeed();var c=data.crops[State.Seeds];
-                        Notice(c.name+" 씨앗    "+c.seconds+"초    "+c.goods+"알    "+c.points+"점");
+                        Notice(c.name+" 씨앗    "+State.GrowthSeconds(State.Seeds).ToString("0.#")+"초    "+c.goods+"알"+(State.Round?"":"    "+c.points+"점"));
                     }
                     if(FarmInput.Pressed(Key.G))
                     {
@@ -185,6 +186,7 @@ namespace RaiseFarm.Forest
                         {
                             Notice(State.Age.name+" 시대    "+State.Age.implement+" · "+State.Age.weapon+" · "+data.crops[State.Seeds].name,5);return;
                         }
+                        else if(State.Round)Notice((State.AgeIndex==0?"9일째 우두머리를 막으면 발전해요.":"18일째 우두머리까지 저장고를 지키세요."));
                         else Notice(State.AwaitingScout?"오늘 밤 낯선 무기를 확인한 뒤 아침에 G를 누르세요.":State.Final?"최종 시대입니다. 농사는 계속됩니다.":"수확으로 발전 점수를 더 모으세요.");
                     }
                     if(!data.Five && FarmInput.Pressed(Key.R))
@@ -200,14 +202,21 @@ namespace RaiseFarm.Forest
             if(!State.Dark && State.Due && !J.axe.Busy && !J.Reaching && !J.Player.Guided)
             {
                 if(J.axe.Grip.Held)J.axe.Grip.Release(false);
-                State.BeginNight();Lesson=5;PlayMotif();SaveNow();
+                State.BeginNight();Lesson=5;PlayMotif();
+                if(State.Round)duskRecord=CaptureFarm();
+                SaveNow();
                 if(!data.Five){savedMode=Mode;Mode=2;}
                 BeginRaid();
-                Notice(Calm?"고요한 밤  ·  오늘은 바람 소리뿐이다.":Forecast+"    "+State.Age.threat+"    저장고를 지키세요.",3.3f);
+                if(State.Round)Notice("밤이 왔어요    "+TonightLabel+"    저장고를 지키세요.",3);
+                else Notice(Calm?"고요한 밤  ·  오늘은 바람 소리뿐이다.":Forecast+"    "+State.Age.threat+"    저장고를 지키세요.",3.3f);
             }
             Growth();
             if(State.Dark && Freeze<=0)Raid(dt);
-            if(State.Dark && (State.Due || State.Breached || (!Calm && Cleared)))
+            if(State.Round && State.Dark){
+                CheckDepot();
+                if(State.Breached || Cleared && State.ClearedNight)CloseRound();
+            }
+            else if(State.Dark && (State.Due || State.Breached || (!Calm && Cleared)))
             {
                 bool lost=State.Breached;
                 bool rest=Calm;
@@ -241,7 +250,7 @@ namespace RaiseFarm.Forest
         {
             FarmInput.Detach(this);
             AudioListener.volume=beforeVolume;
-            ResumeTime();if(Paused || AtTitle || Gifts || Presenting || EndScreen)Time.timeScale=1;
+            ResumeTime();if(Paused || AtTitle || Gifts || Presenting || EndScreen || AtBench || atBoundary)Time.timeScale=1;
             if(Theme && Theme.clip)Destroy(Theme.clip);
             Shader.SetGlobalVector(EpochSun,Vector4.zero);
             Shader.SetGlobalVector(Clock,Vector4.zero);Shader.SetGlobalVector(Hearth,Vector4.zero);

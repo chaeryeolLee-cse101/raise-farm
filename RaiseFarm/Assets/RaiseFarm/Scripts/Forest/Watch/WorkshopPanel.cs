@@ -35,6 +35,7 @@ namespace RaiseFarm.Forest
             Board(card,"Edge",0,-367,1368,2,Ink(0x77583b));
             Line(card,"Heading",-392,297,470,46,Linen).text="제작대";
             nightPlan=Line(card,"Raid",187,298,868,24,Ochre,TextAnchor.MiddleRight);
+            nightPlan.rectTransform.sizeDelta=new(868,84);
             Board(card,"Rule",0,241,1250,2,Ink(0x69523c));
             recipes=new UnityEngine.UI.Image[6];itemNames=new Text[6];itemStates=new Text[6];
             for(int n=0;n<recipes.Length;n++){
@@ -66,6 +67,18 @@ namespace RaiseFarm.Forest
             hitKeys=Line(workSteps.transform,"Controls",0,-37,606,22,Ochre,TextAnchor.MiddleCenter);
         }
 
+        void ShowRoster(string enemies)
+        {
+            var row="오늘 밤    "+enemies;
+            nightPlan.text=row;
+            if(nightPlan.preferredWidth<=nightPlan.rectTransform.rect.width)return;
+            // Break only between complete names, leaving two balanced lines in the header.
+            int middle=row.Length/2,split=-1;
+            for(int j=0;j<row.Length;j++)
+                if(row[j]=='·' && (split<0 || Abs(j-middle)<Abs(split-middle)))split=j;
+            if(split>=0)nightPlan.text=row.Substring(0,split).TrimEnd()+"\n"+row.Substring(split+1).TrimStart();
+        }
+
         bool DrawBench(FarmWatch w)
         {
             if(!w.AtBench){
@@ -87,6 +100,7 @@ namespace RaiseFarm.Forest
                 for(int i=0;i<3;i++)malletPips[i].color=i<w.Blows?Ochre:i==w.Blows?Color.Lerp(Ash,Ochre,w.BlowPhase):PanelWood;
                 return true;
             }
+            if(lastPattern<0)ShowRoster(w.BenchRaid);
             if(id!=lastPattern){selectAt=Time.unscaledTime;lastPattern=id;silhouette.Draw(g.kind);}
             float pulse=SmoothStep(0,1,(Time.unscaledTime-selectAt)/.14f);
             int items=Min(recipes.Length,(s.AgeIndex+1)*Workshop.Slots);
@@ -103,7 +117,6 @@ namespace RaiseFarm.Forest
                 itemStates[n].text=level<0?"미제작":level==box.MaxGrade(n)?"최대  +"+level:"보유  +"+level;
                 itemStates[n].color=level>=0?Moss:Ash;
             }
-            nightPlan.text="오늘 밤    "+w.BenchRaid;
             stationName.text=g.label;
             actionSub.text=order.Making?"새 무기":order.cost==0?"최대 강화":"+"+order.grade+"   →   +"+(order.grade+1);
             workDetails.text=g.counter;

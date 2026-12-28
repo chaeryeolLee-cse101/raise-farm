@@ -127,7 +127,7 @@ namespace RaiseFarm.Forest
                 if(!show)continue;
                 bool focus=w.Line==i;
                 label.color=focus?Amber:Milk;
-                label.text=(focus?"▶ ":"    ")+(w.data.Five && i is 15 or 16?w.State.Craft.sites[i-15]:FarmInput.Names[i])+"    "+(focus && w.Listening?"…":
+                label.text=(focus?"▶ ":"    ")+(w.data.Five && i==17?"화승총 장전":w.data.Five && i==8?"줍기·제작대·수리":w.data.Five && i is 15 or 16?w.State.Craft.sites[i-15]:FarmInput.Names[i])+"    "+(focus && w.Listening?"…":
                     FarmInput.Name(FarmInput.Assigned(FarmInput.Actions[i])));
             }
         }

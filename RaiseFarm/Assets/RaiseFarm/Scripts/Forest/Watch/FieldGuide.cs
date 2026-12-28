@@ -35,7 +35,7 @@ namespace RaiseFarm.Forest
                     2=>b>=0 && State.farm.rows[b].Phase==Phase.Seeds?"물 주기 전    심은 씨 위에 흙을 덮으세요. 왼쪽 길게":
                         J.WaterLeft==0?"물 주기    개울에서 왼쪽을 길게 눌러 물을 뜨세요.":"물 주기    흙을 덮은 곳에 왼쪽을 길게 누르세요.",
                     3=>"수확    이삭이 여물면 왼쪽을 길게 눌러 거두세요.",
-                    _=>"첫 밤    저장고를 지키세요. 왼쪽은 공격, 오른쪽은 방어예요."
+                    _=>State.Round?"첫 밤    저장고 뒤 제작대에서 E    ·    3 돌도끼    4 돌창":"첫 밤    저장고를 지키세요. 왼쪽은 공격, 오른쪽은 방어예요."
                 })+"       T  건너뛰기";
             }
         }
@@ -170,13 +170,13 @@ namespace RaiseFarm.Forest
                     "총 수확        <b>"+State.farm.Harvested+"알</b>\n"+
                     "막아낸 밤        <b>"+State.Survived+"회</b>\n"+
                     "쓰러뜨린 적        <b>"+State.TotalDefeats+"기</b>\n\n"+
-                    "<color=#FFCE79>누적 발전    "+State.Total+"점         밭    "+State.farm.Land+"칸</color>";
+                    "<color=#FFCE79>"+(State.Round?"최고 기록  "+Best+"일":"누적 발전    "+State.Total+"점")+"         밭    "+State.farm.Land+"칸</color>";
                 if(Page==Sheet.Keys && data.Five)return
                     "W A S D    이동     Shift 달리기    Space 점프\n"+
                     "1   밭일      Q 씨앗     2 나무     E 줍기\n"+
                     "3   근접     4 원거리     5 시대 장비\n"+
                     "왼쪽 사용      오른쪽 방어      Ctrl 피하기\n"+
-                    "Z · X 시설     F 식사     R 강화 · 장전\n"+
+                    "Z · X 시설     F 식사     E 제작대 · 수리\n"+
                     "G 발전     N 해질녘     C 제작 · 모아치기\n"+
                     "Tab 수첩    J 도전    K 통계    H 도움말\n"+
                     "T 안내 생략    Esc 멈춤    B 걸음 흔들림";
@@ -249,12 +249,12 @@ namespace RaiseFarm.Forest
             }
             menuCopy.text=keys?FarmInput.Hints(w.MenuCopy):w.MenuCopy;
             pageKeys.text=ledger?"이 농장을 시작한 날부터 셉니다.      K  닫기      Esc  일시 정지":keys?"Enter   키 바꾸기                  Esc   돌아가기":options?"↑ ↓   항목       ← →   변경       Esc   저장하고 돌아가기":
-                "↑ ↓   이동      Enter   선택      J   도전 과제     K   통계     Esc   계속"+(w.State.Dark?"\n전투 중 나가면 오늘 아침부터 이어집니다.":"");
+                "↑ ↓   이동      Enter   선택      J   도전 과제     K   통계     Esc   계속"+(w.State.Dark?(w.State.Round?"\n전투 중 나가면 같은 밤의 시작부터 이어집니다.":"\n전투 중 나가면 오늘 아침부터 이어집니다."):"");
             pageKeys.text=FarmInput.Hints(pageKeys.text);
             if(pad)pageKeys.text=ledger?"LB + Y   닫기      B   일시 정지":
                 options?"↑ ↓   항목       ← →   변경       B   저장하고 돌아가기":
                 "↑ ↓   이동      A   선택      LB + X   도전 과제      LB + Y   통계      B   계속"+
-                (w.State.Dark?"\n전투 중 나가면 오늘 아침부터 이어집니다.":"");
+                (w.State.Dark?(w.State.Round?"\n전투 중 나가면 같은 밤의 시작부터 이어집니다.":"\n전투 중 나가면 오늘 아침부터 이어집니다."):"");
             return true;
         }
     }

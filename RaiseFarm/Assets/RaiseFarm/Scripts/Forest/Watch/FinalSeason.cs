@@ -59,14 +59,16 @@ namespace RaiseFarm.Forest
         }
         public void ContinueEndless()
         {
-            if(!EndScreen)return;
+            if(!EndScreen || State.Round)return;
             EndScreen=false;State.EndlessNight=1;Time.timeScale=exitScale;
             OfferGifts();SaveDawn();
         }
         bool EndingInput(Keyboard keys)
         {
             if(!EndScreen)return false;
-            if(FarmInput.OK || keys!=null && keys.enterKey.wasPressedThisFrame)ContinueEndless();
+            if(FarmInput.OK || keys!=null && keys.enterKey.wasPressedThisFrame){
+                if(State.Round)StartOver();else ContinueEndless();
+            }
             return true;
         }
     }
@@ -75,10 +77,11 @@ namespace RaiseFarm.Forest
     {
         Image finish;
         Text finalNumbers,finalContinue;
-        public bool EndingVisible=>finish && finish.gameObject.activeInHierarchy && finalNumbers.text.Length>0;
+        public bool EndingVisible=>finish && finish.gameObject.activeInHierarchy && (runTitle?runTitle.text.Length>0:finalNumbers.text.Length>0);
         bool DrawEnding(FarmWatch w)
         {
             if(!w.EndScreen){if(finish)finish.gameObject.SetActive(false);return false;}
+            if(w.State.Round){RoundEnding(w);return true;}
             if(!finish){
                 finish=Element<Image>("The seventh harvest",root,Vector2.zero,new(5000,5000));
                 finish.color=new Color(.016f,.024f,.044f,.55f);

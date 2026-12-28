@@ -102,6 +102,10 @@ namespace RaiseFarm.Forest
                     }
                 }
                 State.Tick(99);yield return null;yield return null;
+                RequireMotion(State.Dark && Rush && !Cleared,"timeout cannot win");
+                while(Spawned<State.Wave)NewFoe(Spawned);
+                foreach(var enemy in pack)if(Live(enemy))Hurt(enemy,enemy.hp);
+                yield return null;yield return null;
                 RequireMotion(!State.Dark && Armed && SelectedArm==1,"dawn changed slot");
             }finally{
                 InputSystem.onBeforeUpdate-=Input;bot.Disconnect();Time.captureDeltaTime=0;

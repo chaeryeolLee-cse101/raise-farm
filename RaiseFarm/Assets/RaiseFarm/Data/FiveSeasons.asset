@@ -16,7 +16,8 @@ MonoBehaviour:
   - name: "\uB3CC\uACFC \uB098\uBB34"
     implement: "\uB098\uBB34 \uB9C9\uB300"
     weapon: "\uB3CC\uB3C4\uB07C"
-    threat: "\uB291\uB300 \xB7 \uBA67\uB3FC\uC9C0 \xB7 \uACF0"
+    threat: "\uB291\uB300 \xB7 \uBA67\uB3FC\uC9C0 \xB7 \uACF0 \xB7 \uC6B8\uBD80\uC9D6\uB294
+      \uB291\uB300"
     target: 100
     reachBeds: 1
     power: 20
@@ -35,7 +36,8 @@ MonoBehaviour:
   - name: "\uCCAD\uB3D9"
     implement: "\uCCAD\uB3D9 \uAD2D\uC774\uC640 \uB0AB"
     weapon: "\uCCAD\uB3D9 \uCC3D"
-    threat: "\uC57D\uD0C8\uC790 \xB7 \uAD81\uC218 \xB7 \uAD76\uC8FC\uB9B0 \uC9D0\uC2B9"
+    threat: "\uC57D\uD0C8\uC790 \xB7 \uAD81\uC218 \xB7 \uAD76\uC8FC\uB9B0 \uC9D0\uC2B9
+      \xB7 \uBC29\uD654\uAFBC"
     target: 148
     reachBeds: 1
     power: 33
@@ -109,11 +111,60 @@ MonoBehaviour:
     toolMesh: {fileID: 4300000, guid: 9c6c45267d0e8954998bb2d807df30d7, type: 2}
     weaponMesh: {fileID: 4300000, guid: 308c7bdb4080d86499deaf4eb30a2ee8, type: 2}
     homeUpgrade: {fileID: 4300000, guid: 871a7ac13d009f14caca37c9d2512c5c, type: 2}
+  rounds:
+    active: 1
+    eras: 2
+    days: 9
+    limit: 12
+    warningLife: 30
+    repairAmount: 10
+    giftInterval: 3
+    extraRaiders: 2
+    visitors: 030000000400000005000000060000000600000007000000080000000a00000009000000
+    introductions: 01000000030000000500000007000000
+    specialDays: 0400000007000000
+    expectedHarvest: 5f000000d2000000
+    bossIndex: 0200000001000000
+    hogsByDay: 000000000000000002000000030000000000000000000000000000000000000000000000
+    leaders:
+    - "\uBC14\uC704\uB4F1 \uD070\uACF0"
+    - "\uBCBC\uB791\uC758 \uBA85\uAD81"
+    vitality:
+    - 1
+    - 1
+    - 1.05
+    - 1.1
+    - 1.15
+    - 1.2
+    - 1.25
+    - 1.3
+    - 1.4
+    groupTimes:
+    - 3
+    - 33
+    - 64
+    bossSize: 1.15
+    bossLife: 3
+    warningSeconds: 3
+    memberGap: 0.96
+    stuckSeconds: 10
+    fogPace: 1.11
+    rainTorch: 0.54
+    redShare: 0.5
+    giftShare: 0.15
+    repairShare: 0.05
+    research: 0.1
+    howlPace: 1.39
+    howlRange: 6.15
+    fireSeconds: 1.55
+    rushPace: 3.74
+    chargePace: 3.8
+    torchOpening: 1.4
   inventions:
   - lesson: "\uB098\uBB34 \uB9C9\uB300\uB85C \uD30C\uACE0 \uC190\uC73C\uB85C \uC2EC\uC5B4\uC694.
       \uC870\uB294 \uB3CC\uCE7C\uB85C \uD55C \uD3EC\uAE30\uC529 \uBCA0\uC694."
-    tactic: "3 \uB3CC\uB3C4\uB07C   4 \uB3CC\uCC3D   5 \uD683\uBD88   \xB7   \uC9D0\uC2B9\uC740
-      \uBD88\uB85C \uCAD3\uACE0 Ctrl\uB85C \uD53C\uD574\uC694."
+    tactic: "\uACF0\uC5D0\uAC8C \uD683\uBD88\uC744 \uD718\uB450\uB978 \uB4A4 \uB3C4\uB07C\uB85C
+      \uCC0D\uC73C\uC138\uC694. \uAD6C\uB369\uC774\uB3C4 \uC88B\uC544\uC694."
     sites:
     - "\uBAA8\uB2E5\uBD88"
     - "\uAD6C\uB369\uC774"
@@ -145,17 +196,18 @@ MonoBehaviour:
       period: 1.04
       power: 42
     - label: "\uD683\uBD88"
-      counter: "\uB2E4\uAC00\uC624\uB294 \uC9D0\uC2B9 \uB5BC\uB97C \uBD88\uB85C \uCAD3\uC73C\uC138\uC694."
+      counter: "\uB291\uB300\uC640 \uBA67\uB3FC\uC9C0\uB294 \uB3C4\uB9DD\uAC00\uACE0
+        \uACF0\uC740 \uBE48\uD2C8\uC744 \uBCF4\uC5EC\uC694."
       cropCost: 45
       olderCost: 0
       guardHits: 0
-      effectiveRadius: 4.25
+      effectiveRadius: 3.05
       kind: 2
       shape: {fileID: 4300000, guid: 50f9d02ad5f15ef40887343d55ac8179, type: 2}
-      range: 4.25
+      range: 3.05
       period: 0.58
       power: 0
-    temperPrices: 190000002d00000046000000640000008c000000
+    temperPrices: 1e000000370000005500000078000000af000000
     attackers:
     - title: "\uB291\uB300"
       line: 0
@@ -174,8 +226,8 @@ MonoBehaviour:
       line: 1
       body: 1
       era: 0
-      life: 67
-      damage: 21
+      life: 82
+      damage: 34
       speed: 1.24
       reach: 1.62
       wind: 0.62
@@ -187,12 +239,25 @@ MonoBehaviour:
       line: 2
       body: 1
       era: 0
-      life: 175
+      life: 160
       damage: 35
-      speed: 1.05
+      speed: 1.91
       reach: 1.62
       wind: 0.62
-      cool: 1.62
+      cool: 0.84
+      arm: {fileID: 0}
+      shoots: 0
+      shield: 0
+    - title: "\uC6B8\uBD80\uC9D6\uB294 \uB291\uB300"
+      line: 19
+      body: 0
+      era: 0
+      life: 61
+      damage: 14
+      speed: 1.68
+      reach: 1.62
+      wind: 0.73
+      cool: 1.54
       arm: {fileID: 0}
       shoots: 0
       shield: 0
@@ -227,8 +292,8 @@ MonoBehaviour:
     reapSeconds: 0.84
   - lesson: "\uCCAD\uB3D9 \uAD2D\uC774\uB85C \uCC0D\uACE0 \uC2EC\uC73C\uBA74 \uD759\uB3C4
       \uB36E\uC5EC\uC694. \uB0AB\uC73C\uB85C \uC775\uC740 \uD55C \uC904\uC744 \uBCA0\uC138\uC694."
-    tactic: "3 \uCCAD\uB3D9 \uCC3D   4 \uD65C   5 \uBC29\uD328   \xB7   \uB9DE\uAE30
-      \uC9C1\uC804 \uC624\uB978\uCABD\uC73C\uB85C \uBC1B\uC544\uCCD0\uC694."
+    tactic: "\uAD81\uC218\uC758 \uC870\uC900\uC744 \uD53C\uD558\uACE0 \uBC29\uD654\uAFBC\uBD80\uD130
+      \uB178\uB9AC\uC138\uC694."
     sites:
     - "\uB9D0\uB69D \uC6B8\uD0C0\uB9AC"
     - "\uACBD\uBCF4 \uC885"
@@ -247,7 +312,7 @@ MonoBehaviour:
       shape: {fileID: 4300000, guid: 8963b1fad498d0649b26949011d6e326, type: 2}
       range: 3.18
       period: 0.56
-      power: 33
+      power: 38
     - label: "\uD65C"
       counter: "\uAD81\uC218\uAC00 \uC3D8\uAE30 \uC804\uC5D0 \uBA40\uB9AC\uC11C \uB178\uB9AC\uC138\uC694."
       cropCost: 75
@@ -270,7 +335,7 @@ MonoBehaviour:
       range: 2.07
       period: 0.6
       power: 14
-    temperPrices: 320000005a0000008c000000c800000018010000
+    temperPrices: 4600000078000000be0000001801000072010000
     attackers:
     - title: "\uC57D\uD0C8\uC790"
       line: 4
@@ -289,7 +354,7 @@ MonoBehaviour:
       line: 5
       body: 2
       era: 1
-      life: 68
+      life: 98
       damage: 19
       speed: 1.25
       reach: 6.4
@@ -301,7 +366,7 @@ MonoBehaviour:
     - title: "\uAD76\uC8FC\uB9B0 \uC9D0\uC2B9"
       line: 6
       body: 1
-      era: 0
+      era: 1
       life: 67
       damage: 14
       speed: 1.24
@@ -309,6 +374,19 @@ MonoBehaviour:
       wind: 0.62
       cool: 1.62
       arm: {fileID: 0}
+      shoots: 0
+      shield: 0
+    - title: "\uBC29\uD654\uAFBC"
+      line: 20
+      body: 2
+      era: 1
+      life: 85
+      damage: 15
+      speed: 1.65
+      reach: 1.75
+      wind: 0.75
+      cool: 1.5
+      arm: {fileID: 4300000, guid: 50f9d02ad5f15ef40887343d55ac8179, type: 2}
       shoots: 0
       shield: 0
     herald:
@@ -692,27 +770,27 @@ MonoBehaviour:
   - name: "\uC870"
     points: 21
     goods: 5
-    seconds: 6
+    seconds: 20
     plant: {fileID: 4807515186354186960, guid: da07b402e41816d4685bb74b03240770, type: 2}
   - name: "\uCF69"
     points: 26
     goods: 9
-    seconds: 7
+    seconds: 22
     plant: {fileID: 5361940549091654393, guid: da07b402e41816d4685bb74b03240770, type: 2}
   - name: "\uBC00"
     points: 32
     goods: 12
-    seconds: 6
+    seconds: 24
     plant: {fileID: 3250564231335997366, guid: da07b402e41816d4685bb74b03240770, type: 2}
   - name: "\uBCBC"
     points: 41
     goods: 16
-    seconds: 6.7
+    seconds: 26
     plant: {fileID: 4300000, guid: 46cdff9ea82be8e4eaa71f34b83f27e3, type: 2}
   - name: "\uC218\uC218"
     points: 52
     goods: 21
-    seconds: 7.5
+    seconds: 28
     plant: {fileID: 4300000, guid: 39b44a7f3da3ded4f99625a588e46211, type: 2}
   calendar: 0000000001000000020000000300000000000000020000000100000003000000
   forecasts:
@@ -727,8 +805,8 @@ MonoBehaviour:
   fenceCost: 4
   trapCost: 3
   mealCost: 2
-  daySeconds: 108
-  nightSeconds: 38
+  daySeconds: 150
+  nightSeconds: 90
   duskSeconds: 16
   sow: 0.52
   cover: 0.44

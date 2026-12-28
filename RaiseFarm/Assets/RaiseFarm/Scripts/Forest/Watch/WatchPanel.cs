@@ -71,14 +71,14 @@ namespace RaiseFarm.Forest
                 frontHint=Caption(paper.transform,new(0,-147),new(770,64),Milk,20);
             }
             front.gameObject.SetActive(true);front.transform.SetAsLastSibling();
-            frontTitle.text=w.ConfirmNew?"새 농장을 시작할까요?":w.data.Five?"레이즈 팜   ·   다섯 시대":"레이즈 팜";
+            frontTitle.text=w.ConfirmNew?"새 농장을 시작할까요?":w.data.Five?"레이즈 팜   ·   라운드 생존":"레이즈 팜";
             frontDetail.text=w.ConfirmNew?(w.HasContinue?"지금까지의 농장 기록을 새 기록으로 바꿉니다.":"첫날 아침부터 시작합니다."):
-               "낮에는 농사를, 밤에는 농장 방어를    ·    끝없는 밤 최고 "+w.Best+"일";
+               w.State.Round?"돌과 나무에서 청동까지    ·    최고 기록  "+w.Best+"일":"낮에는 농사를, 밤에는 농장 방어를    ·    끝없는 밤 최고 "+w.Best+"일";
             frontKeys.text=w.ConfirmNew?"Enter   시작하기          Esc   돌아가기":
                 (w.HasContinue?"Enter   이어하기            ":"")+"N   새로 시작";
             if(FarmInput.UsingPad)frontKeys.text=w.ConfirmNew?"A   시작하기          B   돌아가기":
                 (w.HasContinue?"A   이어하기            ":"")+"Y   새로 시작";
-            frontHint.text=string.IsNullOrEmpty(w.ArchiveHint)?"매일 아침과 시대가 바뀔 때 자동으로 저장됩니다.":w.ArchiveHint;
+            frontHint.text=string.IsNullOrEmpty(w.ArchiveHint)?(w.State.Round?"아침과 해질녘에 저장해요. 체력이나 저장고가 0이면 농장이 끝나요.":"매일 아침과 시대가 바뀔 때 자동으로 저장됩니다."):w.ArchiveHint;
         }
         void WatchOverlay(FarmWatch w)
         {
@@ -94,7 +94,7 @@ namespace RaiseFarm.Forest
             if(DrawBench(w))return;
             if(DrawEnding(w) || DrawEra(w))return;
             DrawGifts(w);if(w.Gifts || PauseScreen(w))return;
-            if(!dayLabel)CreateWatch();
+            if(!dayLabel){CreateWatch();if(w.State.Round)RoundLayout();}
             ShowJournal();
             var s=w.State;
             if(path.BookOpen)era.text=s.Age.name+" 시대";
@@ -152,9 +152,9 @@ namespace RaiseFarm.Forest
             scoreLine.color=w.InkColor;
             task.color=Color.Lerp(w.InkColor,Color.white,w.Flash);
             bool station=w.FacingBench;
-            if(Time.unscaledTime>=refreshWatch || station!=atStation)
+            if(Time.unscaledTime>=refreshWatch || station!=atStation || s.Round && (w.AtStore!=atGranary || s.Dark!=wasNight || s.Day!=shownDay || s.AtGate))
             {
-                atStation=station;
+                atStation=station;atGranary=w.AtStore;wasNight=s.Dark;shownDay=s.Day;
                 refreshWatch=Time.unscaledTime+.09f;
                 task.text=s.Age.name+" 시대     "+(s.Final?"누적 "+s.Total+"점":"발전 "+s.Score+(s.CanAdvance?"    G  발전":s.AwaitingScout?"   밤의 예고":"    "+Max(0,s.Age.target-s.Score)+"점 남음"));
                 int sec=CeilToInt(s.Remaining);
@@ -162,12 +162,15 @@ namespace RaiseFarm.Forest
                 bank.text=(d.Five?w.StockLine:"낟알 "+s.Food)+"    체력 "+s.Health+"    저장고 "+s.Integrity;
                 feed.text=s.Dark?(d.Five?w.ToolName:s.Age.weapon)+" +"+s.Forge+"   ·   "+(w.Calm?"휴식":w.EnRoute+"기 남음   F  회복"):
                     "밭 "+j.Rules.Land+"칸   ·   "+d.crops[s.Seeds].name+"   ·   물 "+(w.Irrigated?"자동":j.WaterLeft+"회")+"   ·   H 도움말  J 도전";
+                if(s.Round)ShowRound(w,sec);
                 task.text=FarmInput.Hints(task.text);
                 feed.fontSize=FarmInput.UsingPad?18:20;
                 feed.text=FarmInput.Hints(feed.text);
                 string info=w.Away?"일시 정지    화면 클릭   계속하기":j.Action;
+                if(!w.Away && atGranary)info=s.Missing>0?"E    저장고 수리   +"+Min(s.Missing,d.rounds.repairAmount)+"    ·    작물 "+s.MendingCost+"알":"저장고   내구도 "+s.Integrity+" / "+d.baseLife;
                 if(!w.Away && station)info="E   제작대     무기 만들기 · 강화";
                 if(!w.Away && !w.Armed && !w.Axing && j.Progress>0)info+="    "+RoundToInt(j.Progress*100)+"%";
+                if(s.AtGate)info="G    청동 시대로 발전";
                 info=FarmInput.Hints(info);
                 if(hint.text!=info){hint.text=info;prompt.rectTransform.sizeDelta=new(hint.preferredWidth+54,53);}
                 string detail=Time.time<w.MessageUntil?w.Message:j.ThoughtNow;
@@ -177,6 +180,7 @@ namespace RaiseFarm.Forest
                     detail=s.Dark?(w.Calm?"하늘이 밝아질 때까지 쉬어 가자.":s.Age.threat+"    붉은 표식이 공격할 때 정면을 막으세요."):
                         w.Alert?w.Forecast+"    "+s.Age.threat+(d.Five?"   ·   3 · 4 · 5  무기 선택":"   ·   해가 지면 무기를 듭니다"):
                         "오늘 밤  "+w.Forecast+"     "+s.Age.threat+"    "+(d.Five?"제작대에서 강화":s.Cost>0?"R  강화 "+s.Cost+"알":"강화 완료")+"    N  해질녘";
+                if(s.AtGate)detail="아홉 번째 밤을 버텼어요.    새 농기구와 콩 씨앗을 받으세요.";
                 direction.text=FarmInput.Hints(detail);
                 sign.rectTransform.sizeDelta=new(direction.preferredWidth+58,49);
                 // Leave the lower centre clear for the spear and the return cut.
@@ -185,12 +189,14 @@ namespace RaiseFarm.Forest
                 sign.rectTransform.anchoredPosition=new(Inset(sign),142);
                 prompt.rectTransform.anchoredPosition=new(Inset(prompt),79);
             }
+            if(s.Round)RoundAlert(w,quiet);
             sign.gameObject.SetActive(!quiet && !focus && direction.text.Length>0);
             prompt.gameObject.SetActive(!quiet && !focus && hint.text.Length>0);
             badge.gameObject.SetActive(!quiet && !s.Dark && game.Hints);
             var cam=game.Player.Eye;
             int bed=learning && !w.Armed && !w.Axing && !w.Warning?w.GuideBed:-1;
             bool guide=!quiet && !focus && game.Hints && (bed>=0 || w.Axing || (!w.Armed && (j.Row<0 || j.Refill)) || s.Dark);
+            if(station || atGranary || s.AtGate)guide=false;
             goal.gameObject.SetActive(guide);
             if(guide)
             {
@@ -211,8 +217,13 @@ namespace RaiseFarm.Forest
                 var ui=enemyMarks[n];ui.gameObject.SetActive(true);
                 ui.rectTransform.anchorMin=ui.rectTransform.anchorMax=new Vector2(off?(left?.044f:.956f):p.x,off?.31f+.043f*(left?atLeft++:atRight++):Clamp(p.y,.18f,.79f));
                 enemyText[n].text=(off?(left?"◀ ":"▶ "):"")+(e.role!=null?e.role.Badge(e.wind>0,e.retreat):e.wind>0?"위험":e.retreat?"도주":e.Shielded?"방패":RoundToInt(100*e.Fraction)+"%");
+                if(s.Round){
+                    string warning=e.retreat?"도주":e.fire>0?"밭 공격":e.wind>0?"위험":e.leader?w.LeaderName:e.role.line==RaidRole.Howler?"울음 늑대":e.role.title;
+                    enemyText[n].text=(off?(left?"◀ ":"▶ "):"")+warning;
+                    enemyText[n].fontSize=warning.Length>5?15:17;
+                }
                 enemyText[n].color=e.wind>0?Color.white:Cinder;
-                ui.color=e.wind>0?new Color(.71f,.16f,.044f,.95f):new Color(.092f,.04f,.026f,.79f);
+                ui.color=e.wind>0 || e.fire>0?new Color(.71f,.16f,.044f,.95f):new Color(.092f,.04f,.026f,.79f);
                 n++;
             }
             for(;n<enemyMarks.Length;n++)enemyMarks[n].gameObject.SetActive(false);

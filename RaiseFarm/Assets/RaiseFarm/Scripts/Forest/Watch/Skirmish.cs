@@ -137,7 +137,7 @@ namespace RaiseFarm.Forest
                 State.wall[side]=Max(0,State.wall[side]-damage);
                 if(attacker && State.Has(17))Hurt(attacker,State.Damage);
             }
-            else State.TakeHit(damage,true);
+            else {State.TakeHit(damage,true);CheckDepot();}
             speaker.PlayOneShot(hit,.37f);
         }
         internal void Snare(Raider r,int side)
@@ -158,7 +158,7 @@ namespace RaiseFarm.Forest
             if(!r.retreat)return false;
             if(r.stagger>0){r.Animate(dt,false);return true;}
             if(r.route.Count==0){
-                r.gameObject.SetActive(false);Escaped++;Resolved++;return true;
+                r.gameObject.SetActive(false);Escaped++;Resolved++;State.Route();return true;
             }
             var t=r.transform;var v=paths.Point(r.route.Peek());v.y=0;
             var to=v-t.position;

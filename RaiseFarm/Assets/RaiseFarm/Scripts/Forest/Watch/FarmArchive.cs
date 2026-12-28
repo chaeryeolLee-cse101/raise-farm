@@ -23,6 +23,12 @@ namespace RaiseFarm.Forest
     [Serializable] public sealed class FarmRecord
     {
         public FarmGoods goods;
+        public int farmSeed,health,integrity;
+        public int[] gathered;
+        public bool night;
+        public int mode;
+        public Vector3 standing,looking;
+        public bool hasWater,fieldTool;
         public int age,points,total,food,day=1,land=3,wood,harvested,forge,seed,water,survived,dayYield;
         public bool buried;
         public Vector3 cacheSpot;
@@ -46,6 +52,12 @@ namespace RaiseFarm.Forest
                 !(seconds>=0 && seconds<=p.daySeconds) || options==null || beds?.Length!=9 ||
                 walls?.Length!=4 || traps?.Length!=4 || rewards?.Length!=18 || stock?.Length!=10 || collected==null)return false;
             if(p.Five && (goods==null || !goods.Valid(p,age,food)))return false;
+            if(p.Five && p.rounds.active && age<p.rounds.eras){
+                if(health<=0 || health>p.playerLife || integrity<=0 || integrity>p.baseLife || mode<0 || mode>2 ||
+                    gathered?.Length!=p.crops.Length || day>p.rounds.TotalDays || survived<0 || survived>=p.rounds.TotalDays ||
+                    best<0 || seed>age || age>0 && day<=age*p.rounds.days || (night && choosing))return false;
+                foreach(var crop in gathered)if(crop<0)return false;
+            }
             foreach(var bed in beds)
                 if(bed==null || bed.kind<0 || bed.kind>=p.crops.Length || (int)bed.phase<0 ||
                     bed.phase>Phase.Ripe || !(bed.remaining>=0 && bed.remaining<=p.crops[bed.kind].seconds+.01))return false;
@@ -55,6 +67,8 @@ namespace RaiseFarm.Forest
     [Serializable] public sealed class FarmSlot
     {
         public FarmRecord current,dawn;
+        public long revision;
+        public bool retired;
     }
     public static class FarmArchive
     {
@@ -105,16 +119,41 @@ namespace RaiseFarm.Forest
                     for(int i=0;i<9;i++)r.beds[i]=new BedRecord();
                     slot=new FarmSlot{current=r,dawn=r};
                 }else{
-                    if(e.version!=2 || string.IsNullOrEmpty(e.body) || Sum(e.body)!=e.check)return null;
+                    if(e.version!=(p.Five?3:2) || string.IsNullOrEmpty(e.body) || Sum(e.body)!=e.check)return null;
                     slot=JsonUtility.FromJson<FarmSlot>(e.body);
                 }
+                if(p.Five && slot?.retired==true)
+                    return slot.current?.options!=null && slot.current.best>=0 && slot.revision>0?slot:null;
                 return slot?.current?.Valid(p)==true && slot.dawn?.Valid(p)==true?slot:null;
             }catch(Exception ex)when(ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is FormatException){
                 return null;
             }
         }
+        static readonly string[] copies={"",".bak",".part",".bak.part"};
+        // The newest complete write wins even if Windows stopped after a flush but before a rename.
+        internal static FarmSlot Open(WatchPlan p,out string hint)
+        {
+            if(!p.Five)return Read(p,out hint);
+            hint="";var path=SlotPath(p);
+            FarmSlot latest=null;
+            bool exists=false;
+            foreach(string suffix in copies){
+                if(!File.Exists(path+suffix))continue;
+                exists=true;
+                var candidate=Decode(path+suffix,p);
+                if(candidate==null || latest!=null && candidate.revision<=latest.revision)continue;
+                latest=candidate;
+                hint=suffix==""?"":suffix==".bak"?"파일 손상으로 백업에서 복구했어요.":"중단된 저장에서 복구했어요.";
+            }
+            if(latest==null && exists)hint="저장본과 백업을 읽을 수 없어요. 새 농장에서 시작합니다.";
+            return latest;
+        }
         public static FarmSlot Read(WatchPlan p,out string hint)
         {
+            if(p.Five){
+                var latest=Open(p,out hint);
+                return latest?.retired==true?null:latest;
+            }
             hint="";
             var path=SlotPath(p);
             var slot=Decode(path,p);
@@ -124,12 +163,62 @@ namespace RaiseFarm.Forest
             else if(File.Exists(path)||File.Exists(path+".bak"))hint="저장본과 백업이 손상되었습니다. 새 농장에서 시작합니다.";
             return slot;
         }
+#if UNITY_EDITOR
+        // Crash tests inject an I/O interruption at a real write boundary in an isolated save.
+        internal static Action<string> WriteProbe;
+#endif
+        internal static string LastError {get;private set;}
+        // A freshly flushed Windows file can be opened by an indexer before replacement.
+        // Never truncate the live file. Keep the flushed copy available for recovery.
+        static void CommitCopy(string path)
+        {
+            for(int pass=0;;pass++){
+                try{
+                    if(File.Exists(path))File.Replace(path+".part",path,null);
+                    else File.Move(path+".part",path);
+                    return;
+                }catch(Exception e)when(pass<2 && (e is IOException || e is UnauthorizedAccessException)){
+                    System.Threading.Thread.Sleep(pass==0?8:32);
+                }
+            }
+        }
+        static void Publish(string path,byte[] bytes,string copy)
+        {
+            using(var f=new FileStream(path+".part",FileMode.Create,FileAccess.Write,FileShare.None)){
+                int half=bytes.Length/2;
+                f.Write(bytes,0,half);
+#if UNITY_EDITOR
+                WriteProbe?.Invoke(copy+"-half");
+#endif
+                f.Write(bytes,half,bytes.Length-half);f.Flush(true);
+            }
+#if UNITY_EDITOR
+            WriteProbe?.Invoke(copy+"-flushed");
+#endif
+            CommitCopy(path);
+#if UNITY_EDITOR
+            WriteProbe?.Invoke(copy+"-published");
+#endif
+        }
         public static bool Write(FarmSlot slot,WatchPlan p)
         {
-            if(!slot.current.Valid(p) || !slot.dawn.Valid(p))return false;
+            LastError="Invalid farm snapshot";
+            if(slot==null || slot.current==null)return false;
+            if(slot.retired){
+                if(!p.Five || slot.current.options==null)return false;
+            }else if(!slot.current.Valid(p) || slot.dawn?.Valid(p)!=true)return false;
             var path=SlotPath(p);
             try{
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
+                if(p.Five){
+                    var previous=Open(p,out _);
+                    slot.revision=Math.Max(DateTime.UtcNow.Ticks,(previous?.revision??0)+1);
+                    var payload=JsonUtility.ToJson(slot);
+                    var data=Encoding.UTF8.GetBytes(JsonUtility.ToJson(new Envelope{version=3,body=payload,check=Sum(payload)}));
+                    Publish(path,data,"main");
+                    Publish(path+".bak",data,"backup");
+                    LastError="";return true;
+                }
                 var body=JsonUtility.ToJson(slot);
                 var bytes=Encoding.UTF8.GetBytes(JsonUtility.ToJson(new Envelope{version=2,body=body,check=Sum(body)}));
                 using(var f=new FileStream(path+".part",FileMode.Create,FileAccess.Write,FileShare.None))
@@ -141,6 +230,7 @@ namespace RaiseFarm.Forest
                 else File.Move(path+".part",path);
                 return true;
             }catch(Exception ex)when(ex is IOException || ex is UnauthorizedAccessException){
+                LastError=ex.Message;
                 return false;
             }
         }
@@ -189,13 +279,14 @@ namespace RaiseFarm.Forest
             PreviewSeen=r.previewSeen;StoryWon=r.storyWon;LastRaid=r.lastRaid;EndlessNight=r.endless;Streak=r.streak;
             Reaped=r.reaped;AgeIndex=r.age;Score=r.points;Total=r.total;Forge=r.forge;Seeds=r.seed;
             TotalDefeats=r.defeats;Survived=r.survived;Remaining=r.seconds;
+            if(plan.Five)BeginRoundRecord(r);
             farm.Land=r.land;farm.Day=r.day;farm.Harvested=r.harvested;
             if(plan.Five)Goods=new Workshop(plan,r.goods);else farm.Stored=r.food;
             bolts=r.bolts?.Length==4?(int[])r.bolts.Clone():new int[4];
             wall=(int[])r.walls.Clone();trap=(int[])r.traps.Clone();Rewards=(int[])r.rewards.Clone();
             for(int i=0;i<9;i++){
                 cultivar[i]=r.beds[i].kind;
-                farm.rows[i].Restore(r.beds[i],Time.timeAsDouble,plan.crops[cultivar[i]].seconds);
+                farm.rows[i].Restore(r.beds[i],Time.timeAsDouble,GrowthSeconds(cultivar[i]));
             }
         }
     }

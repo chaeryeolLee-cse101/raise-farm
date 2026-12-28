@@ -50,7 +50,7 @@ namespace RaiseFarm.Forest
                 label="왼쪽 길게   "+(a.last?a.digLabel:State.Age.implement+"   ·   "+a.digLabel);
             }else if(harvest){
                 seconds=a.reapSeconds;
-                label="왼쪽 길게   "+a.reapLabel+"   ·   "+NameOf(J.Row)+"  +"+State.PointsFor(J.Row)+"점";
+                label="왼쪽 길게   "+a.reapLabel+"   ·   "+NameOf(J.Row)+"  +"+State.PointsFor(J.Row)+(State.Round?"알":"점");
             }else{
                 seconds=1.31f;
                 label="왼쪽 길게   말 파종기   ·   "+data.crops[State.Seeds].name+" 여러 줄 심기";

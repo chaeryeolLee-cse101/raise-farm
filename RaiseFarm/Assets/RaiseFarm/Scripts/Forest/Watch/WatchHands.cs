@@ -47,7 +47,7 @@ namespace RaiseFarm.Forest
             if(Timber.Count>0 && !axe.Grip.Held && !axe.Busy && Time.time-axe.LandTime>3)StackWood();
             w.InputAndTime(dt,key,active);
             if(w.Irrigated || WaterLeft==0)WaterInHands=false;
-            if(w.Presenting || w.Gifts)return;
+            if(w.Presenting || w.Gifts || w.EndScreen || state.AtGate)return;
             if(!w.Armed)w.weapon.gameObject.SetActive(false);
             active=active && !Player.Guided && !axe.Grip.Held && !Reaching && axe.Grip.LastUse!=Time.frameCount;
             bool use=active && FarmInput.Use;
@@ -148,11 +148,12 @@ namespace RaiseFarm.Forest
                     case Phase.Wet:
                         task=TaskId.Ripen;use=false;
                         var c=data.crops[state.cultivar[Row]];
-                        float left=Ceil((float)((1-f.Growth(Time.timeAsDouble,c.seconds))*c.seconds));
+                        float span=state.GrowthSeconds(state.cultivar[Row]);
+                        float left=Ceil((float)((1-f.Growth(Time.timeAsDouble,span))*span));
                         text=c.name+" 자라는 중    "+left+"초";break;
                     case Phase.Ripe:
                         task=TaskId.Reap;seconds=data.pluck;
-                        text="왼쪽 길게   "+w.NameOf(Row)+" 수확    +"+state.PointsFor(Row)+"점";break;
+                        text="왼쪽 길게   "+w.NameOf(Row)+" 수확    +"+(state.Round?state.NextYield(Row)+"알":state.PointsFor(Row)+"점");break;
                 }
                 if(Focus!=null)
                 {

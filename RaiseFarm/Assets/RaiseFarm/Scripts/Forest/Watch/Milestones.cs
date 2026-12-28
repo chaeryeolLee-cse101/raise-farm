@@ -18,10 +18,11 @@ namespace RaiseFarm.Forest
             "무기 처음 강화하기","울타리 세우기","덫 설치하기","습격자 한 기 쓰러뜨리기","받아치기 성공하기",
             "첫 습격 막기","밤을 넘기고 보상 고르기","마지막 대습격 막기","끝없는 밤 2회 연속 막기"
         };
-        internal string MedalTitle(int i)=>!data.Five?MedalNames[i]:i switch{
+        internal string MedalTitle(int i)=>State.Round && i==18?"두 시대의 수호자":!data.Five?MedalNames[i]:i switch{
             7=>"물레방아와 쇠뇌",8=>"첫 총성",9=>"먼저 알아챈 위협",10=>"다섯 번의 새벽",
             12=>"첫 방어 시설",13=>"두 번째 방책",18=>"다섯 시대의 농장",_=>MedalNames[i]};
-        internal string MedalNote(int i)=>!data.Five?MedalNotes[i]:i switch{
+        internal string MedalNote(int i)=>State.Round && i==18?"18번째 밤까지 방어":State.Round && i==19?"두 번째 밤까지 방어":
+            State.Round && i>=6 && i<=8?"다음 시대 준비 중":!data.Five?MedalNotes[i]:i switch{
             5=>"청동 시대 진입",6=>"쇠 시대 진입",7=>"쇠뇌 시대 진입",8=>"화약과 총 시대 진입",
             9=>"다음 시대의 적 만나기",10=>"습격 다섯 번 막기",12=>"Z로 시설 짓기",13=>"X로 시설 짓기",_=>MedalNotes[i]};
         readonly Queue<int> newAwards=new();

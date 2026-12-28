@@ -1,0 +1,5 @@
+trial,games,days,sameSeedChecks,manifestMismatches,regularAndBronzeBossNights,pincerNights,stoneDays,bronzeDays,totalSeconds,clearedNights,fullDay9At30,fullRepairs,fullFarmsRepaired,fullFirstEightKilled,fullFirstEightRouted,fullBronzeKilled,fullBronzeRouted,fog,rain,oneGate,hungry,redMoon
+A0,60,499,148,0,50,50,328,171,113875,458,0,0,0,3,983,529,599,22,22,19,23,16
+A1,60,501,267,0,46,46,447,54,113471,447,2,14,2,1,985,164,192,28,26,22,24,12
+A2,60,592,241,0,56,56,421,171,134207,551,12,92,14,76,910,613,513,31,29,22,27,19
+A3,60,588,237,0,54,56,417,171,133252,547,11,85,13,76,910,613,513,31,29,22,26,19

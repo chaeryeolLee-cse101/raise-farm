@@ -12,7 +12,7 @@ namespace RaiseFarm.Forest
             int goods=plan.crops[cultivar[row]].goods+(Has(0)?2:0)+(Weather==FieldWeather.Breeze?1:0);
             return Has(2) && Reaped%3==2?goods*2:goods;
         }
-        public int PointsFor(int row)=>plan.crops[cultivar[row]].points+(Has(5)?5:0);
+        public int PointsFor(int row)=>Round?NextYield(row):plan.crops[cultivar[row]].points+(Has(5)?5:0);
         public int BuildCost(bool trap)=>System.Math.Max(1,(trap?plan.trapCost:plan.fenceCost)-(Has(16)?2:0)-(plan.Five && trap && Has(13)?1:0));
     }
     public sealed partial class FarmWatch
@@ -33,18 +33,38 @@ namespace RaiseFarm.Forest
         string GiftTitle(int id)=>!data.Five?Titles[id]:id switch{
             6=>"무기 손질",12=>"튼튼한 기초",13=>"여분의 자재",14=>"맞은편 방어",17=>"가시 방어벽",_=>Titles[id]};
         string GiftEffect(int id)=>!data.Five?Effects[id]:id switch{
+            5=>"모든 작물의 성장 시간 10% 단축",
             12=>"주 방어 시설 내구도 36 증가",13=>"구덩이 사용 횟수 2회 · X 비용 1알 절약",
             14=>"반대편에도 주 방어 시설 설치",15=>"아침마다 방어 시설 내구도 회복",
             17=>"주 방어 시설을 친 적에게 반격",_=>Effects[id]};
-        public int GiftId(int branch)=>branch*6+(State.Day-2)%6;
+        readonly int[] offered={-1,-1,-1};
+        public int GiftId(int branch)=>State.Round?offered[branch]:branch*6+(State.Day-2)%6;
+        bool PrepareGifts(){
+            System.Array.Fill(offered,-1);
+            for(int branch=0;branch<3;branch++){
+                int start=(State.Survived/data.rounds.giftInterval+State.FarmSeed%6+branch)%6;
+                for(int i=0;i<18;i++){
+                    int group=(branch+i/6)%3;
+                    int id=group*6+(start+i)%6;
+                    if(State.Has(id) || System.Array.IndexOf(offered,id)>=0)continue;
+                    offered[branch]=id;break;
+                }
+            }
+            if(offered[0]>=0)return true;
+            int extra=Mathf.RoundToInt(State.EstimatedHarvest*data.rounds.giftShare);
+            State.Credit(State.AgeIndex,extra);
+            Notice("모든 기술을 익혔어요.  "+data.crops[State.AgeIndex].name+"  +"+extra+"알",4);
+            return false;
+        }
         public string GiftLabel(int branch)
         {
             int id=GiftId(branch);
+            if(id<0)return "남은 기술 없음";
             return GiftTitle(id)+"\n"+(State.Has(id)?"이미 보유  ·  낟알 4개 받기":GiftEffect(id));
         }
         internal void OfferGifts()
         {
-            if(Gifts)return;
+            if(Gifts || State.Round && !PrepareGifts())return;
             Gifts=true;giftScale=Time.timeScale;
             Time.timeScale=0;J.Player.Guided=true;
         }
@@ -52,13 +72,14 @@ namespace RaiseFarm.Forest
         {
             if(!Gifts || branch<0 || branch>=3)return false;
             int id=GiftId(branch);
+            if(id<0 || State.Round && State.Has(id))return false;
             bool owned=State.Has(id);
             if(owned)State.Credit(State.AgeIndex,4);
             else State.Rewards[id]=1;
             Choices++;
             J.Player.Guided=false;Gifts=false;Time.timeScale=giftScale;
             Emit(Chirp.Reward);Notice(owned?"이미 익힌 기술  ·  낟알 4개":GiftTitle(id)+"  ·  "+GiftEffect(id));
-            SaveDawn();
+            PauseForAge();SaveDawn();
             return true;
         }
         bool RewardInput(Keyboard kb)
@@ -82,7 +103,7 @@ namespace RaiseFarm.Forest
     public partial class ForestHud
     {
         UnityEngine.UI.Image awards;
-        UnityEngine.UI.Text[] giftCards;
+        UnityEngine.UI.Text[] giftCards,giftNames;
         UnityEngine.UI.Text giftGuide;
         void DrawGifts(FarmWatch w)
         {
@@ -92,10 +113,10 @@ namespace RaiseFarm.Forest
                 awards.color=new Color(.01f,.026f,.018f,.76f);
                 Caption(awards.transform,new(0,223),new(1060,71),Milk,38).text="아침이 밝았습니다";
                 Caption(awards.transform,new(0,156),new(1060,45),Moss,23).text="오늘부터 농장에 남을 기술 하나를 고르세요";
-                giftCards=new UnityEngine.UI.Text[3];
+                giftCards=new UnityEngine.UI.Text[3];giftNames=new UnityEngine.UI.Text[3];
                 for(int i=0;i<3;i++){
                     var panel=Plate("Technique",awards.transform,new((i-1)*480,-22),new(450,235),new Color(.101f,.137f,.097f,.98f));
-                    Caption(panel.transform,new(0,63),new(412,45),Amber,25).text=new[]{"1   농사","2   전투","3   시설"}[i];
+                    giftNames[i]=Caption(panel.transform,new(0,63),new(412,45),Amber,25);giftNames[i].text=new[]{"1   농사","2   전투","3   시설"}[i];
                     giftCards[i]=Caption(panel.transform,new(0,-27),new(424,119),Milk,23);
                     giftCards[i].lineSpacing=1.5f;
                 }
@@ -103,6 +124,12 @@ namespace RaiseFarm.Forest
             }
             giftGuide.text=FarmInput.UsingPad?"방향 패드     ← 농사      ↑ 전투      → 시설     ·     보유한 기술은 4알로 바뀝니다":
                 "숫자 키로 선택    ·    이미 익힌 기술은 낟알 4개로 바뀝니다";
+            if(w.State.Round){
+                for(int i=0;i<3;i++){
+                    int id=w.GiftId(i);giftNames[i].text=id<0?"":(i+1)+"   "+new[]{"농사","전투","시설"}[id/6];
+                }
+                giftGuide.text=(FarmInput.UsingPad?"방향 패드    ←   ↑   →":"1    2    3")+"    선택       ·       다음 밤    "+w.TonightLabel;
+            }
             awards.gameObject.SetActive(true);awards.transform.SetAsLastSibling();
             for(int i=0;i<3;i++)giftCards[i].text=w.GiftLabel(i);
         }

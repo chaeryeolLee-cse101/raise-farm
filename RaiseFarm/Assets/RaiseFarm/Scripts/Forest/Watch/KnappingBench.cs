@@ -42,7 +42,7 @@ namespace RaiseFarm.Forest
         public float BlowPhase=>beatAge<0?0:Clamp01(beatAge/Cycle);
         public bool FacingBench {
             get {
-                if(!data.Five || !bench || State.Dark || State.Due || J.BookOpen || Paused || J.Player.Guided ||
+                if(!data.Five || !bench || State.AtGate || State.Dark || State.Due || J.BookOpen || Paused || J.Player.Guided ||
                     J.axe.Busy || J.Reaching || J.axe.Grip.Held || J.axe.Grip.Target || J.axe.Grip.LastUse==Time.frameCount)return false;
                 var delta=BenchTop-Eye.position;
                 if(delta.sqrMagnitude>3.72f || Vector3.Dot(Eye.forward,delta.normalized)<.871f)return false;
@@ -63,6 +63,7 @@ namespace RaiseFarm.Forest
         }
         string TonightAtBench()
         {
+            if(State.Round)return State.Tonight.enemies;
             var roles=new System.Collections.Generic.List<string>();
             for(int n=0;n<State.Wave;n++){
                 var enemy=State.Craft.Enemy(n,State.Day,State.LastRaid,State.ForecastRaid);

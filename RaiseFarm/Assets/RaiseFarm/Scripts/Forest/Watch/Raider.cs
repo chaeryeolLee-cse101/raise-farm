@@ -26,6 +26,11 @@ namespace RaiseFarm.Forest
         internal Transform mount,wheel;
         internal Transform[] hooves;
         internal float stridePhase;
+        public bool leader,called;
+        internal bool rushing;
+        internal int plot=-1,plotCell=-1;
+        internal float fire,still,basePace;
+        internal Vector3 stepOrigin;
         public bool Ranged=>role!=null?role.shoots:Machine || kind==RaiderKind.Gunner;
         public bool Shielded=>role!=null?role.shield && open<=0:(kind==RaiderKind.Knight || kind==RaiderKind.Soldier) && open<=0;
         public Vector3 Weak=>Aim+Vector3.up*(Flying?.275f:.34f);
@@ -126,13 +131,14 @@ namespace RaiseFarm.Forest
                 (Beast?-.044f:-.051f)+(.027f-.022f*Abs(swing))*mix+.003f*sway;
             body.localPosition=new Vector3(0,rise-.025f*recoil,.055f*strike-.083f*recoil);
             body.localRotation=Quaternion.Euler(-14*recoil+9*strike+(Flying?6*mix:0),3*swing,5*recoil);
-            head.localRotation=Quaternion.Euler(3*swing-17*strike+7*recoil,4*sway,0);
+            float howl=role?.line==RaidRole.Howler && wind<=0?Pow(Max(0,Sin(Time.time*2.6f)),4)*29:0;
+            head.localRotation=Quaternion.Euler(3*swing-17*strike+7*recoil-howl,4*sway,0);
             for(int i=0;i<legs.Length;i++)Plant(i,mix);
             if(!Beast && !Flying){
                 strikeArm.localRotation=Quaternion.Euler(-37-76*strike-19*swing+18*recoil,0,-10);
                 guardArm.localRotation=Quaternion.Euler(-31+15*swing-29*recoil,0,16);
             }
-            warning.SetActive(wind>0);
+            warning.SetActive(wind>0 || fire>0);
         }
     }
 }
