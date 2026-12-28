@@ -280,7 +280,12 @@ namespace RaiseFarm.Forest
             string name=Path.GetFileName(path);
             if(!w.State.Dark || !(name.StartsWith("front") || name.StartsWith("side") ||
                 name is "wolf1" or "wolf8" or "wolf16" or "wolf24" or "raider1" or "raider8" or "raider16" or "raider24"))return;
-            var parts=new System.Collections.Generic.List<(MeshRenderer part,MaterialPropertyBlock old)>();
+            // Fog can completely hide the marker at a distance. Keep the picture
+            // and the empty lane unmodified. Only the separate coverage pass
+            // uses flat magenta, with ordinary depth testing through foliage.
+            bool measureWeather=name.StartsWith("frontMist") || name.StartsWith("frontClear");
+            Material marker=null;
+            var parts=new System.Collections.Generic.List<(MeshRenderer part,MaterialPropertyBlock old,Material surface)>();
             var dye=Shader.PropertyToID("_RaidDye");
             var screen=photo.GetPixels32();
             var pad=GameObject.Find("Foot contact")?.GetComponent<MeshRenderer>();
@@ -292,12 +297,17 @@ namespace RaiseFarm.Forest
                     unshaded=photo.GetPixels32();
                     pad.forceRenderingOff=false;
                 }
+                if(measureWeather){
+                    marker=new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                    marker.SetColor("_BaseColor",Color.magenta);
+                }
                 foreach(var foe in w.Enemies){
                     if(!foe || foe.Dead || !foe.gameObject.activeInHierarchy)continue;
                     foreach(var r in foe.GetComponentsInChildren<MeshRenderer>()){
                         if(!r.enabled || r.forceRenderingOff || !r.sharedMaterial || !r.sharedMaterial.HasProperty(dye))continue;
                         var saved=new MaterialPropertyBlock();r.GetPropertyBlock(saved);
-                        parts.Add((r,saved));
+                        parts.Add((r,saved,r.sharedMaterial));
+                        if(marker){r.sharedMaterial=marker;r.SetPropertyBlock(null);continue;}
                         var guide=new MaterialPropertyBlock();
                         guide.SetVector(dye,new Vector4(40,0,40,1));
                         r.SetPropertyBlock(guide);
@@ -390,9 +400,11 @@ namespace RaiseFarm.Forest
             }finally{
                 if(pad)pad.forceRenderingOff=false;
                 foreach(var item in parts){
+                    if(marker)item.part.sharedMaterial=item.surface;
                     item.part.SetPropertyBlock(item.old.isEmpty?null:item.old);
                     item.part.forceRenderingOff=false;
                 }
+                if(marker)Destroy(marker);
             }
         }
 

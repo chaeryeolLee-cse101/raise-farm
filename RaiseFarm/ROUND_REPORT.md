@@ -601,3 +601,30 @@
 **유지**  [전](Builds/RoundWork/P20ref2/hoe2.png) · [후](Builds/RoundWork/P20/hoe2.png)  [이전](Evidence/round/polish/P20/before.csv)과 [수정 뒤](Evidence/round/polish/P20/haft.csv)에서 양손으로 받친 순간은 0→44번이다. 오른손은 자루 밑동을 잡고 앞손은 날이 내려갈수록 끈에서 오른손 쪽으로 따라온다. 두 손 간격은 들면서 최대 37cm, [흙에 닿았을 때](Builds/RoundWork/P20/hoeSoil1.png)는 20.8cm다. 두 손 각각 매번 8점 모두 자루 근처이고 화면 안이다. 손가락과 눈 사이는 최대 90.18cm, 30분의 1초 동안 옮긴 최대 거리는 9.24cm다. [나무 막대](Builds/RoundWork/P20/stickSpray2.png)는 53시점 모두 오른손으로만 일한다. 왼팔을 뻗을 때 왼쪽 밭 가장자리를 소매가 일부 가린다. 마디 근처에서 측정했으므로 손가락 살이 닿은 깊이 전부를 판정한 값은 아니다.
 
 [전체 104개 검사](Evidence/test_results/P20.json) 중 104개 통과, [콘솔](Evidence/test_results/P20-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P20/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P20/frames.csv) 54.89FPS, 가장 느린 1초 71.29FPS. [전](Evidence/round/polish/P20/old-soil.csv)·[후](Evidence/round/polish/P20/soil.csv) 모두 괭이날이 25번째 시점에 같은 곳에 1.86cm 들어갔다. 막대 세 번의 위치와 깊이, 흙 조각 기록 314건과 소리가 같았다.
+
+### 21번째 바퀴 · 밤의 시인성 3/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P21ref2/hoe2.png) | 괭이를 당길 때 양손이 자루 양끝으로 벌어진다. 위로 들어 올린 사진에는 왼팔 소매가 어둡고 길게 남아 왼쪽 이랑을 가린다. |
+| [무기 타격](Builds/RoundWork/P21ref2/axeHit.png) | 도끼날이 늑대의 이마에 닿으면 손과 도끼 사이 끈이 당겨 보인다. 가까운 장면에서는 턱 아래가 잘려 몸이 뒤로 가는 순간이 짧다. |
+| [적의 모습과 움직임](Builds/RoundWork/P21ref2/raider13.png) | 약탈자가 방향을 돌릴 때 두건 사이 눈이 먼저 보인다. 곧게 선 두 발 위에서 검을 빼기 전의 오른팔과 왼팔 움직임은 비슷하다. |
+| [밤의 시인성](Builds/RoundWork/P21ref2/frontMistWolf9.png) | 안개 속 9m 늑대와 약탈자의 눈은 두 점으로 남는다. 맑은 밤의 같은 길에 비해 약탈자의 어깨와 발목, 늑대의 귀는 바위와 비슷한 푸른색이 돼 조준점 주위에 몸통만 남는다. |
+| [숲과 빛](Builds/RoundWork/P21ref2/shore.png) | 바다 쪽 낮 화면에 개울 옆 가지와 잎맥은 보이는데, 줄기 바로 밑에서 볼 때 가지 밑 그림자와 땅이 만나는 부분은 뾰족하다. |
+| [농사 동작](Builds/RoundWork/P21ref2/pour.png) | 두 손을 밭에 대고 기울여도 흙을 고른다는 표시처럼 둥근 주황색이 뜬다. 손에서 흙까지 떨어지는 물줄기를 찾기 어렵다. |
+| [소리](Builds/RoundWork/P21ref2/Approach.wav) | 안개에서 화면 가장자리에 경고가 붙기 전에 접근 신호 두 번이 구분된다. 그 뒤 적이 걷는 곳은 발소리보다 이름으로 짚게 된다. |
+| [화면 글자](Builds/RoundWork/P21ref2/small10.png) | 작은 화면의 무리에서 약탈자와 궁수 이름은 나뉜다. 몸통에 비해 이름이 또렷해서 안개에서 가까워지는 순간은 글만 봐서는 짐작하기 어렵다. |
+
+**선택과 합격 기준**  안개 속에서 시야에 들어오는 적의 윤곽을 고른다. [안개와 맑은 밤의 같은 여섯 거리](Builds/RoundWork/P21ref2/ranges.csv)에서 늑대와 약탈자를 각각 찍었다. [촬영 전](Builds/RoundWork/P21ref2/contrast.csv) 기준 밝기 0~255에서 안개 8·9m 네 장의 몸과 배경 차이 평균은 16.66, 외곽은 12.41이다. 몸은 평균 19~22, 외곽은 15 이상으로 높이고 9m에서 두 종류 모두 몸의 차이 16 이상, 차이가 12 미만인 비율 25% 미만이어야 한다. 맑은 날 네 장의 평균 22.17보다 낮게 둔다. 안개 10·12m 네 장에서는 합쳐 차이 12 미만인 비율을 90% 이상 유지한다. 각각 12m와 4m 및 맑은 밤의 몸 평균 차이는 전후 1 이내로 유지한다. 안개 속 각 장에서 190보다 밝은 몸은 1% 아래, 속도와 체력은 동일해야 한다. 안개 자체와 지형의 색, 가림, 광원은 바꾸지 않는다.
+
+- 처음 정한 촬영 지점에서는 장애물 때문에 발이 60cm 밀려 정확한 4m가 되지 않았다. 네 곳의 실제 발 위치를 확인하고 밀리지 않는 곳으로 옮겼다. 거리는 지정값의 1cm 이내다. [맑은 밤 약탈자](Builds/RoundWork/P21ref2/frontClearThief9.png)와 [안개 낀 밤](Builds/RoundWork/P21ref2/frontMistThief9.png)은 같은 자리에서 찍었다. 돌 7일째에 안개가 실제 생기는 농장 번호 518을 썼다. 다른 세 장면 묶음은 516이다. 화면과 바탕을 잴 때는 원래대로 그리고, 보이는 몸의 위치를 재는 별도 화면 한 장만 안개에 가려지지 않는 구분색을 썼다.
+
+- [첫 수정](Builds/RoundWork/P21/contrast.csv)은 안개 8·9m 평균 차이가 18.93, 외곽은 14.95로 기준에 조금 못 미쳤다. [약탈자](Builds/RoundWork/P21/frontMistThief9.png)는 9m에서 차이가 작은 부분이 20.24%로 줄었지만 [늑대](Builds/RoundWork/P21/frontMistWolf9.png)는 29.25%가 남았다. 귀와 어깨에 비친 빛을 조절하고, 그 아래 털과 옷의 그늘을 살린다.
+
+- [두 번째](Builds/RoundWork/P21b/contrast.csv)는 몸 평균 21.01, 외곽 16.27로 올랐다. 9m의 [늑대](Builds/RoundWork/P21b/frontMistWolf9.png)는 여전히 26.83%가 배경과 가까웠다. 마지막으로 이미 어둡거나 밝은 부분에 영향을 덜 주고 안개와 비슷한 중간 밝기의 털·옷 주름의 차이를 키운다.
+
+- [첫 성능 측정](Evidence/round/polish/P21/first-run.csv)은 평균 71.94, 최저 20.56FPS다. [39.57초와 39.69초의 두 장](Evidence/round/polish/P21/first-frames.csv)이 각각 38.27밀리초, 48.64밀리초 걸렸다. 기준에 미달해 같은 빌드에서 프로세서와 메모리 사용량도 함께 기록한다.
+
+**유지**  [전](Builds/RoundWork/P21ref2/frontMistWolf9.png) · [후](Builds/RoundWork/P21c/frontMistWolf9.png)  [전](Evidence/round/polish/P21/before.csv)·[후](Evidence/round/polish/P21/contrast.csv) 안개 8·9m의 몸과 바탕 차이는 평균 16.66→21.58, 외곽은 12.41→16.60이다. 늑대의 귀·턱과 [약탈자의 어깨와 다리](Builds/RoundWork/P21c/frontMistThief9.png)에 어두운 곳과 빛이 나뉜다. 9m에서 몸의 밝기 차이는 각각 19.71과 20.78이다. 차이가 12 미만인 비율은 늑대 35.77→23.37%, 약탈자 31.71→15.57%다. [10·12m](Builds/RoundWork/P21c/frontMistWolf12.png)는 합계 92.52%가 여전히 흐리다. 맑은 밤과 안개 4m·12m의 평균 차이 변화는 한 장당 최대 0.23이다. 안개 속 밝기 190을 넘은 비율은 가장 높은 장면에서 0.52% 미만이다. 위치와 시각을 맞춘 24장에서 [이전](Evidence/round/polish/P21/old-ranges.csv)과 [지금](Evidence/round/polish/P21/ranges.csv)의 체력과 이동 속도는 같다. 정면을 맞춘 장면이라 어두운 풀 안에 발이 가려진 경우까지 판단할 수는 없다.
+
+[전체 104개 검사](Evidence/test_results/P21c.json) 중 104개 통과, [콘솔](Evidence/test_results/P21c-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P21/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P21/frames.csv) 57.42FPS, 가장 느린 1초 71.74FPS. 85장씩 그렸다. 이름표 124개에 겹침, 얼굴 가림과 화면 밖 잘림이 없었고 무기가 맞는 순간과 흙을 파는 시각, 소리는 유지했다. 몸이 숨을 쉬고 손이 움직이는 차이로 안개 속 8·9m에서 잰 화소 수는 22,955→22,937개였다. 같은 실행 파일에 [프로세스 관찰](Evidence/round/polish/P21/host.csv)을 추가한 두 번째 측정이다. 실행 후 18~74초의 사용 메모리는 약 622~625MiB다. 처음의 지연은 재현되지 않았고 원인은 확인하지 못했다.

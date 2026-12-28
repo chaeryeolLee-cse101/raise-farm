@@ -207,6 +207,58 @@ namespace RaiseFarm.Forest
             }
         }
 
+        // Compare the very same stretch of road under ordinary and foggy skies.
+        // Keep one visitor still for a few frames so distance is repeatable.
+        public IEnumerator InspectMist(string folder)
+        {
+            if(!AtTitle || HasContinue || string.IsNullOrEmpty(FarmArchive.Session))throw new InvalidOperationException("Empty test slot required");
+            Directory.CreateDirectory(folder);
+            var pilot=gameObject.AddComponent<FarmPilot>();pilot.Connect("Idle",516);pilot.ScenarioSeed=516;
+            var lens=gameObject.AddComponent<RoundCamera>();
+            var s=State;
+            float previous=Time.captureDeltaTime;int interval=OnDemandRendering.renderFrameInterval;
+            Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
+            var log=new StringBuilder("shot,day,seed,mist,night,role,range,x,z,health,speed\n");
+            try{
+                NewFarm();Lesson=5;
+                for(int i=0;i<8;i++)yield return null;
+                var setup=CaptureFarm();
+                for(int age=0;age<2;age++)
+                foreach(bool fog in new[]{false,true}){
+                    if(s.Dark)EndRaid();
+                    setup.age=setup.seed=age;setup.day=age*9+(fog?7:6);setup.survived=setup.day-1;
+                    setup.seconds=data.daySeconds;setup.lesson=5;setup.farmSeed=516;
+                    if(fog)while(new NightPlan(data,setup.farmSeed,setup.day).special!=SpecialNight.Fog)setup.farmSeed++;
+                    s.Restore(setup);RaidSeed=s.FarmSeed%10007;Lesson=5;MessageUntil=0;SetEra();Modes(0);
+                    J.Player.Body.enabled=false;transform.position=new Vector3(-4.25f,.035f,-2.97f);J.Player.Body.enabled=true;
+                    int arm=age==0?0:3;
+                    PrepareTestWeapon(arm);EquipWeapon(arm);
+                    s.Tick(data.daySeconds);InputAndTime(.02f,FarmPilot.Keys,false);dusk=1;Lighting(0);
+                    var role=s.Craft.attackers[0];
+                    var unit=SpawnVisitor(0,new WaveMember(role,3,0,0,role.life,false,false));
+                    unit.stagger=5;spawnCursor=Spawned;
+                    foreach(int range in new[]{4,7,8,9,10,12}){
+                        Vector3 a=transform.position+Vector3.left*range;a.y=0;
+                        unit.transform.position=a;unit.transform.rotation=Quaternion.LookRotation(Vector3.right);
+                        unit.cell=paths.FreeCell(a);unit.stepOrigin=a;unit.flank=0;
+                        J.Player.Face(unit.Aim-Eye.position);
+                        for(int i=0;i<5;i++)yield return null;
+                        string shot="front"+(fog?"Mist":"Clear")+role.line+range;
+                        var sky=Shader.GetGlobalVector(Clock);
+                        Vector3 pos=unit.transform.position;
+                        float gap=Flat(pos-transform.position);
+                        RequireRound(s.Dark && sky.x>.999f && (fog?sky.z>.999f:sky.z<.001f) && Mathf.Abs(range-gap)<.01f,$"check weather and range {shot} at {gap:F3} in {sky}");
+                        log.AppendLine(FormattableString.Invariant($"{shot},{s.Day},{s.FarmSeed},{sky.z:F3},{sky.x:F3},{role.line},{gap:F3},{pos.x:F3},{pos.z:F3},{unit.hp},{unit.pace:F4}"));
+                        lens.Queue(this,folder+"/"+shot);yield return null;
+                        RequireRound(lens.Error==null,lens.Error);
+                    }
+                }
+            }finally{
+                pilot.Disconnect();Time.captureDeltaTime=previous;OnDemandRendering.renderFrameInterval=interval;
+                File.WriteAllText(folder+"/ranges.csv",log.ToString());
+            }
+        }
+
         // A short inspection of each existing rig in the same stretch of road.
         // Stop its approach for one pose, like a stagger, to see both front and side.
         public IEnumerator InspectClothes(string folder)

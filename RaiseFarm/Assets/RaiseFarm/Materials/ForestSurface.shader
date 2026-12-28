@@ -38,6 +38,7 @@ Shader "RaiseFarm/Woodland"
         float4 _GuideAt;
         float4 _Furrow, _FingerStroke;
         float4 _HearthHour, _HearthCenter, _EpochSun, _FarmSky;
+        static const half3 nightFog=half3(.034,.072,.115);
         half3 watchLight(half3 c,float3 w)
         {
             if(_HearthHour.x<.001)return c;
@@ -49,8 +50,7 @@ Shader "RaiseFarm/Woodland"
             half lamp=.72/(1+.17*reach);
             half3 moon=c*half3(.21,.37,.71)+half3(.006,.015,.038);
             moon+=(c+.021)*half3(1,.51,.19)*(flame+lamp);
-            half3 haze=half3(.034,.072,.115);
-            moon=lerp(moon,haze,saturate(reach*(.002+.009*_HearthHour.z)));
+            moon=lerp(moon,nightFog,saturate(reach*(.002+.009*_HearthHour.z)));
             return lerp(c,moon,_HearthHour.x)+c*half3(.66,.16,.003)*_HearthHour.y;
         }
         float4 _NewLoam;
@@ -408,10 +408,19 @@ Shader "RaiseFarm/Woodland"
                 half sky=saturate(.35+.65*n.y);
                 half contour=smoothstep(.245,.90,rim)*(.34+.66*sky);
                 half reach=1-smoothstep(6,lerp(22,11,_HearthHour.z),dist);
-                half moon=_HearthHour.x*reach;
+                // A shoulder or the top of the muzzle separates first as it
+                // comes out of the fog. Leave the distant bank buried in mist.
+                half bank=_HearthHour.z*smoothstep(7,8.7,dist)*(1-smoothstep(8.7,9.85,dist));
+                half moon=_HearthHour.x*(reach+.24*bank);
                 half recess=1-smoothstep(.09,.32,max(lit.r,max(lit.g,lit.b)));
                 lit*=1-moon*recess*(.64-.32*sky*sky);
+                lit*=1-.09*bank*recess*(1-sky*sky);
                 lit+=moon*(half3(.113,.176,.224)*contour+half3(.014,.027,.045)*sky*sky);
+                // Restore some depth only to mid-tones close to the fog colour.
+                // Preserve dark hollows and specular highlights on wet fur.
+                half3 veil=lit-nightFog;
+                half mid=saturate(1-abs(dot(veil,half3(.21,.72,.07)))*31);
+                lit+=veil*(bank*mid*.94);
             }
             return half4(lit,1);
             #endif
