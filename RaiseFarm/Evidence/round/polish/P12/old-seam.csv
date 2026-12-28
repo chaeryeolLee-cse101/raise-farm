@@ -1,0 +1,6 @@
+pose,shown,held,water,fill,handX,handY,handZ,intersect,farSide,nearCentre,frontWater,wetSamples
+bank,True,False,False,0,-0.002353,-0.188013,0.335000,457,0.013342,398,-1.00000,0
+scoop,True,False,False,0,-0.002337,-0.228663,0.461682,380,0.011929,415,-1.00000,0
+carry,True,True,True,3,0.000000,-0.089102,0.460000,457,0.013342,397,0.03295,58
+pour,True,True,True,3,0.000000,-0.082265,0.524818,300,0.010235,372,0.04402,101
+free,False,False,False,2,0.142837,-0.362091,0.364535,0,0.000000,0,-1.00000,0

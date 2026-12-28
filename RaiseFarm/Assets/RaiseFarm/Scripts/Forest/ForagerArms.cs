@@ -142,8 +142,9 @@ namespace RaiseFarm.Forest
             }
             else if(cup)
             {
-                right.Scoop(eye,hand,journey.cupBend);
-                left.Scoop(eye,journey.secondHand,journey.cupBend);
+                bool seal=five && watch.State.Round;
+                right.Scoop(eye,hand,journey.cupBend,seal);
+                left.Scoop(eye,journey.secondHand,journey.cupBend,seal);
             }
             else
             {
@@ -513,10 +514,10 @@ namespace RaiseFarm.Forest
                 Thumb(palm,new(-.8f*side,-.44f,.52f),new(-.55f*side,-.36f,.86f),new(-.16f*side,-.38f,.93f),-15*side);
             }
 
-            public void Scoop(Transform eye,Transform target,float pour)
+            public void Scoop(Transform eye,Transform target,float pour,bool seal)
             {
                 var palm=eye.rotation*Quaternion.Euler(2+19*pour,-3*side,-158*side);
-                var wrist=target.position+eye.TransformVector(-side*.011f,.027f,.028f);
+                var wrist=target.position+eye.TransformVector(-side*(seal?.00885f:.011f),.027f,.028f);
                 Place(eye,wrist,palm);
                 for(int d=0;d<4;d++)
                 {
@@ -531,7 +532,23 @@ namespace RaiseFarm.Forest
                 for(int k=0;k<3;k++)
                 {
                     float angle=((k==0?13:k==1?33:49)+d*2-10*pour)*Deg2Rad;
-                    Aim(d,k,palm,new(((1.5f-d)*.021f+.041f)*side,-Sin(angle),Cos(angle)));
+                    if(!seal){
+                        Aim(d,k,palm,new(((1.5f-d)*.021f+.041f)*side,-Sin(angle),Cos(angle)));
+                        continue;
+                    }
+                    // The palms roll inward. Curling in their own plane made both
+                    // little fingers hook through each other. Guide each finger in
+                    // the same plane as its neighbour, keeping the wrist's sway.
+                    var joint=joints[d,k].bone;
+                    float seam=eye.InverseTransformPoint(target.position).x-side*.044f;
+                    float lane=seam+side*(.00616f+(3-d)*.0144f);
+                    angle+=(d==3?8:d==2?1:-3)*Deg2Rad;
+                    float remaining=0;
+                    for(int n=k;n<3;n++)remaining+=joints[d,n].direction.magnitude;
+                    float across=Clamp((lane-eye.InverseTransformPoint(joint.position).x)/Max(.001f,remaining),-.25f,.25f);
+                    var bend=Vector3.ProjectOnPlane(palm*new Vector3(0,-Sin(angle),Cos(angle)),eye.right).normalized;
+                    var axis=bend*Sqrt(1-across*across)+eye.right*across;
+                    Aim(d,k,palm,Quaternion.Inverse(palm)*axis);
                 }
                 Thumb(palm,new(-.56f*side,-.54f,.66f),new(-.31f*side,-.52f,.92f),new(.12f*side,-.42f,.92f),-10*side);
             }

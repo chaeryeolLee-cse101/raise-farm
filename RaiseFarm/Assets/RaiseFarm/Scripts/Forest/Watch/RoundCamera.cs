@@ -25,11 +25,73 @@ namespace RaiseFarm.Forest
                 try{
                     string result=Snap(item.watch,item.path,item.size);
                     if(item.watch.Hammering)HammerContact(item.watch,item.path);
+                    MeasureCup(item.watch,item.path);
                     if(result.Contains("CLIPPED"))Error=item.path+" UI clipped";
                 }catch(Exception e){Error=e.ToString();}
             }
             shots.Clear();
         }
+        // Check the centre seam of the two posed hands as well as their bones.
+        static void MeasureCup(FarmWatch w,string path)
+        {
+            string name=Path.GetFileName(path);
+            if(name is not ("scoop" or "bank" or "carry" or "pour" or "free"))return;
+            var j=w.J;
+            var eye=j.Player.Eye.transform;
+            var skin=j.liveHands.skin;
+            var bones=skin.bones;
+            string folder=Path.GetDirectoryName(path);
+            string csv=Path.Combine(folder,"palm.csv");
+            string seam=Path.Combine(folder,"seam.csv");
+            if(!File.Exists(csv))File.WriteAllText(csv,"pose,finger,point,x,y,z,otherX,otherY,otherZ,apart,spacing\n");
+            if(!File.Exists(seam))File.WriteAllText(seam,"pose,shown,held,water,fill,handX,handY,handZ,intersect,farSide,nearCentre,frontWater,wetSamples\n");
+            bool visible=j.secondHand.gameObject.activeInHierarchy;
+            Vector3 center=eye.InverseTransformPoint(j.water.position);
+            int across=0,near=0,wet=0;float excursion=0,front=-1;
+            if(visible){
+                var rows=new StringBuilder();
+                var last=new Vector3[4];
+                foreach(string finger in new[]{"f_index","f_middle","f_ring","f_pinky","thumb"}){
+                    for(int i=0;i<=3;i++){
+                        Vector3 Tip(string side){
+                            Transform b=Array.Find(bones,t=>t && t.name==finger+".0"+Mathf.Min(3,i+1)+"."+side);
+                            return eye.InverseTransformPoint((i==3?b.GetChild(0):b).position);
+                        }
+                        var l=Tip("L");var r=Tip("R");
+                        float gap=finger=="f_index"?0:Vector3.Distance(last[i],r);
+                        last[i]=r;
+                        rows.AppendLine(FormattableString.Invariant($"{name},{finger},{i},{r.x:F6},{r.y:F6},{r.z:F6},{l.x:F6},{l.y:F6},{l.z:F6},{Vector3.Distance(r,l):F6},{gap:F6}"));
+                    }
+                }
+                File.AppendAllText(csv,rows.ToString());
+                var mesh=new Mesh();
+                try{
+                    skin.BakeMesh(mesh);
+                    var xf=eye.worldToLocalMatrix*Matrix4x4.TRS(skin.transform.position,skin.transform.rotation,Vector3.one);
+                    var weights=skin.sharedMesh.boneWeights;
+                    var vertices=mesh.vertices;
+                    for(int i=0;i<vertices.Length;i++){
+                        var bone=bones[weights[i].boneIndex0];
+                        int side=bone.name.EndsWith(".L")?-1:bone.name.EndsWith(".R")?1:0;
+                        if(side==0)continue;
+                        var pt=xf.MultiplyPoint3x4(vertices[i]);
+                        float d=side*pt.x;
+                        if(pt.z<.26f || Mathf.Abs(d)>.14f)continue;
+                        if(d<-.001f)across++;
+                        excursion=Mathf.Max(excursion,-d);
+                        if(Mathf.Abs(d)<.0035f)near++;
+                        if(j.water.gameObject.activeInHierarchy){
+                            Vector3 q=j.water.InverseTransformPoint(eye.TransformPoint(pt));
+                            if(q.x*q.x/(.042f*.042f)+q.z*q.z/(.049f*.049f)<1 && Mathf.Abs(q.y)<.010f){
+                                wet++;front=Mathf.Max(front,q.z);
+                            }
+                        }
+                    }
+                }finally{Destroy(mesh);}
+            }
+            File.AppendAllText(seam,FormattableString.Invariant($"{name},{visible},{j.WaterInHands},{j.water.gameObject.activeInHierarchy},{j.WaterLeft},{center.x:F6},{center.y:F6},{center.z:F6},{across},{excursion:F6},{near},{front:F5},{wet}\n"));
+        }
+
         // Read the final pose, after the arm rig and the mallet have both moved.
         // The wooden core tapers from 26 to 21 mm over the length of the handle.
         static void HammerContact(FarmWatch w,string path)

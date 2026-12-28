@@ -404,3 +404,26 @@
 **유지**  [전](Builds/RoundWork/P11ref/axeHit.png) · [후](Builds/RoundWork/P11b/axeHit.png)  정면에서 달려든 늑대에 한해 손목을 밀고 도끼를 돌리는 속도를 타격 시각에 맞췄다. [전](Evidence/round/polish/P11/before.csv)에 21.58cm 떨어졌던 세 점 중 가장 가까운 곳은 [수정 뒤](Evidence/round/polish/P11/edge.csv) 날 가운데로, 체력이 39에서 0이 되는 326번째 시점에 6.96mm, 멈춘 다음 시점에 7.03mm였다. 직전의 17개 위치에서 가장 가까운 지점은 33.49mm로 실제 끝 바깥에 있다. 날 위에서 잰 가장 가까운 점은 41mm 이상으로 측정 간격과 날 두께를 감안해도 3cm 넘게 떨어져 있다. 눈과 손잡이 80cm, 거둔 뒤 67.69cm 간격이다. 날 길이, 타격 시각과 반동은 그대로다. 실제 보정은 정면에 가까운 멧돼지와 늑대 체형의 주둥이에 쓴다. 이 측정은 늑대 한 자세이며 옆에서 치거나 먼 사거리일 때는 손이 닿는 만큼만 따른다.
 
 [전체 104개 검사](Evidence/test_results/P11b.json) 중 104개 통과, [콘솔](Evidence/test_results/P11b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P11/night.csv) 평균 71.98FPS, [최저](Evidence/round/polish/P11/frames.csv) 31.33FPS, 가장 느린 1초 70.78FPS. [창날](Evidence/round/polish/P11/blade.csv) 깊이 3.79cm, [밭의 네 번](Evidence/round/polish/P11/soil.csv) 깊이와 소리 시점은 같다. 이전 촬영과 도끼 동작 밖에서 손잡이 좌표는 축마다 최대 0.8mm, 손가락 거리 측정은 최대 10.1mm 차이가 있었다. 가장 오래 걸린 한 장은 31.92밀리초로 여유가 작다.
+
+### 12번째 바퀴 · 손과 도구 2/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P12ref/bank.png) | 개울에서 모은 두 손의 새끼손가락이 서로 넘어가서 손끝이 작은 매듭처럼 보인다. 양손으로 받칠 때 손가락 사이가 나란히 닫히지 않는다. |
+| [무기 타격](Builds/RoundWork/P12ref/axeCheck.png) | 돌도끼를 거둘 때 자루와 늑대 눈이 빠르게 비껴간다. 칼날은 주둥이 앞을 지나지만 적이 넘어가는 순간 다리가 접히는 변화는 작다. |
+| [적의 모습과 움직임](Builds/RoundWork/P12ref/raider8.png) | 약탈자는 장화 밑면을 땅에 붙이고 돌아선다. 칼 쥔 손과 경계하는 손이 비슷한 높이에 있어 달릴 때 어느 쪽 어깨에 힘이 실리는지 흐리다. |
+| [밤의 시인성](Builds/RoundWork/P12ref/wolf24.png) | 먼 쪽 늑대의 몸은 보이나 발 바로 아래가 흙길과 같은 밝기여서 떠 있는 것처럼 보이는 때가 있다. |
+| [숲과 빛](Builds/RoundWork/P12ref/shore.png) | 물가 건너 나뭇잎이 햇빛으로 밝다. 위로 올라가는 큰 가지의 끝이 하늘 앞에서 거의 같은 굵기로 툭 끝난다. |
+| [농사 동작](Builds/RoundWork/P12ref/pour.png) | 물을 붓는 49%에서 손가락과 밭 사이의 방향은 맞았지만 살구색 표시가 물방울보다 훨씬 밝고 밭의 젖는 부분이 작다. |
+| [소리](Builds/RoundWork/P12ref/signals.csv) | 물을 받고 붓는 사이에는 두 번의 짧은 소리만 남아 있다. 흙을 긁는 동작과 달리 앞으로 손을 기울이는 길이만큼 물소리가 이어지는지는 검사하지 못했다. |
+| [화면 글자](Builds/RoundWork/P12ref/mass28.png) | 우두머리 등장과 적 12명의 이름이 한꺼번에 보일 때 가운데 위의 두 줄은 같은 길이여서 어떤 줄이 위험을 가리키는지 색으로 읽어야 한다. |
+
+**선택과 합격 기준**  손바닥 안을 가로지르는 손끝을 고른다. [손가락 뼈](Builds/RoundWork/P12ref/palm.csv)와 [피부](Builds/RoundWork/P12ref/seam.csv)를 개울·뜨기·들기·붓기의 네 자세에서 각각 잰다. 좌우 손에서 중앙선을 1mm 넘게 가로지른 피부 점 457·380·457·300개를 각각 45개 이내로 줄이고, 넘어간 최대 거리도 3mm 이내로 맞춘다. 양 새끼손가락의 같은 마디끼리와 끝점은 각각 12~20mm 떨어져 있어야 한다. 두 손이 지나치게 벌어지지 않도록 가운데에서 3.5mm 안에 피부 점이 25개 이상 남고, 물을 들었을 때 표면 근처에 닿은 점은 24개 이상이어야 한다. 빈손, 물 3회, 밭에 한 번 부은 뒤 물 2회와 두 손 해제 순서는 그대로 둔다. 중앙선은 화면 정면이고 물의 흔들림은 빼고 기본 부피로 잰다.
+
+- [첫 조정](Builds/RoundWork/P12/bank.png)에서 두 손에 걸쳐 중앙을 1mm 넘게 가로지른 피부 점이 4·4·4·1개로 줄었다. [물 들기](Builds/RoundWork/P12/carry.png)를 확대하니 새끼손가락 사이에 바닥이 비치는 틈이 보인다. 기존 거리와 교차의 기준을 지키면서 손끝을 좀 더 모은다.
+
+- [첫 성능 측정](Evidence/round/polish/P12/first-run.csv)은 71.95 / 25.32FPS다. [21.82초 한 장](Evidence/round/polish/P12/first-frames.csv)이 39.49밀리초 걸렸다. [게임 메모리](Evidence/round/polish/P12/first-host.csv)는 624~626MiB였지만 검사 직후 시스템의 여유 메모리는 약 1.24GiB였다. 검사용 편집기를 정상 종료하고 같은 실행 파일과 프로세스 측정을 유지해 다시 확인한다.
+
+**유지**  [전](Builds/RoundWork/P12ref/bank.png) · [후](Builds/RoundWork/P12b/bank.png)  손목을 모은 채 손가락은 각자 같은 방향으로 구부린다. [처음](Evidence/round/polish/P12/old-seam.csv)에 457·380·457·300개였던 중앙선 침범이 [개울부터 붓기까지](Evidence/round/polish/P12/seam.csv) 각 6개로 줄고 최대 1.79mm다. [새끼손가락 간격](Evidence/round/polish/P12/palm.csv)은 12.3~14.9mm, 가운데 가까운 점은 219~240개, [물 든 양손](Builds/RoundWork/P12b/carry.png)에서 물 부피에 닿는 피부 점은 55개였다. 물을 받기 전과 뜨는 도중에는 빈손이고 세 번 쓸 물을 들어 한 번 부으면 2회가 남고 두 손은 내려간다. 물 자체는 여전히 둥근 모양이고 손 사이로 새어 나오는 물은 재현하지 않았다.
+
+[전체 104개 검사](Evidence/test_results/P12b.json) 중 104개 통과, [콘솔](Evidence/test_results/P12b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P12/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P12/frames.csv) 58.21FPS, 가장 느린 1초 71.71FPS. 편집기를 닫자 여유 메모리가 1,237MiB에서 3,867MiB로 늘었다. 앞으로 Windows 단독 실행 기준을 일관되게 보려고 전체 검사 뒤 검사용 편집기만 종료하고 성능을 잰다. 해상도와 게임 설정, 검사 시간은 그대로 유지한다.
