@@ -231,10 +231,26 @@ namespace RaiseFarm.Forest
         readonly string[] localTag=new string[12];
         readonly int[] bearingSide=new int[12];
         readonly float[] bearingWidth=new float[12];
+        Vector2 bearingSize;
+        float bearingAspect;
+        void OnEnable()=>Canvas.preWillRenderCanvases+=RefreshBearings;
+        void OnDisable()=>Canvas.preWillRenderCanvases-=RefreshBearings;
+        // The display and CanvasScaler can resize after the camera's LateUpdate.
+        // Reproject only on a change. Normal frames re-use the current layout.
+        void RefreshBearings()
+        {
+            if(!root || !enemyMarks[0] || !enemyMarks[0].gameObject.activeInHierarchy || !path)return;
+            var w=path.watch;
+            if(!w || w.State==null || !w.State.Round || !w.State.Dark)return;
+            var cam=game.Player.Eye;
+            if(cam && (bearingSize!=((RectTransform)root).rect.size || !Approximately(cam.aspect,bearingAspect)))
+                ArrangeBearings(cam,w);
+        }
         int ArrangeBearings(Camera cam,FarmWatch w)
         {
             int count=0;
             var size=((RectTransform)root).rect.size;
+            bearingSize=size;bearingAspect=cam.aspect;
             float sx=Max(1,size.x),sy=Max(1,size.y);
             var eye=cam.transform;
             foreach(var e in w.Enemies){
@@ -272,7 +288,7 @@ namespace RaiseFarm.Forest
                 float width=bearingWidth[n];
                 var face=faces[n];
                 float x=off?(left?27+width*.5f:sx-27-width*.5f):face.center.x;
-                float y=off?.30f*sy+41*(left?atLeft++:atRight++):face.yMax+22;
+                float y=off?.30f*sy+41*(left?atLeft++:atRight++):face.yMax+20.5f;
                 var r=FindLabel(n,count,x,y,width,sx,sy);
                 plates[n]=r;
                 tag.rectTransform.anchorMin=tag.rectTransform.anchorMax=new Vector2(r.center.x/sx,r.center.y/sy);
@@ -291,23 +307,33 @@ namespace RaiseFarm.Forest
                 if(atY<bottom || atY>top)return false;
                 box=new Rect(Clamp(atX,left,right)-width*.5f,atY-height*.5f,width,height);
                 Rect space=new Rect(box.x-6,box.y-9,width+12,height+18);
-                for(int j=0;j<count;j++)if(space.Overlaps(faces[j]))return false;
+                for(int j=0;j<count;j++){
+                    // The face bounds already include six pixels of padding.
+                    // A centred plate gets a second gap of at least four pixels.
+                    // Applying the extra nine-pixel margin here displaced every name.
+                    if(j==n && box.yMin>=faces[n].yMax+4)continue;
+                    if(space.Overlaps(faces[j]))return false;
+                }
                 for(int j=0;j<n;j++)if(space.Overlaps(plates[j]))return false;
-                if(space.Overlaps(new Rect(sx*.5f-21,sy*.5f-21,42,42)))return false;
+                if(box.Overlaps(new Rect(sx*.5f-14,sy*.5f-14,28,28)))return false;
                 return true;
             }
             if(Free(x,y))return box;
-            var head=faces[n];
-            float dx=Max(width+9,head.width*.5f+width*.5f+10);
-            for(int k=0;k<=5;k++){
-                float up=y+k*step;
-                if(k>0 && Free(x,up))return box;
-                if(Free(x-dx,up) || Free(x+dx,up))return box;
+            // Search a small grid around the projected head. Minimise displacement
+            // in screen space, with a modest preference for labels above the head.
+            Rect best=default;
+            float bestScore=float.PositiveInfinity;
+            for(int row=-4;row<=5;row++){
+                float v=step*row,vertical=v*v*(row<0?1.25f:1);
+                if(vertical>=bestScore || y+v>top || y+v<bottom)continue;
+                for(int col=-6;col<=6;col++){
+                    float u=41*col;
+                    float cost=vertical+u*u;
+                    if(cost>=bestScore || !Free(x+u,y+v))continue;
+                    bestScore=cost;best=box;
+                }
             }
-            for(int k=1;k<=6;k++){
-                float down=y-k*step;
-                if(Free(x-dx,down) || Free(x+dx,down) || Free(x,down))return box;
-            }
+            if(!float.IsPositiveInfinity(bestScore))return best;
             for(float h=top;h>=bottom;h-=step)
                 for(float d=0;d<=sx;d+=width+10)
                     if(Free(x-d,h) || Free(x+d,h))return box;

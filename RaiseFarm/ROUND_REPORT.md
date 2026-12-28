@@ -337,3 +337,24 @@
 **유지**  [전](Builds/RoundWork/P07/hoeSoil1.png) · [후](Builds/RoundWork/P08/hoeSoil1.png)  같은 도구와 밭 사진이다. [기존 소리](Evidence/round/polish/P08/before.wav)와 [새 소리](Evidence/round/polish/P08/work.wav)는 게임에 넣은 소리만 뽑아 막대는 녹화 때의 간격을 유지하고 끝에 괭이를 붙인 2초 비교용이다. [이전 측정](Evidence/round/polish/P08/old-audio.csv)과 [수정 뒤](Evidence/round/polish/P08/audio.csv)를 보면 세 번의 막대 소리의 상관도는 절댓값 최대 0.144다. 괭이 마찰음의 실효 크기는 0.010→0.064, 에너지 90% 시점은 52→246밀리초다. 네 소리 모두 1.22밀리초 이내 시작, 정점 최대 0.717, 실효 크기 0.053~0.089, 평균값 절댓값 0.00001 미만이고 잘린 점 0개다. [도구 접촉](Evidence/round/polish/P08/soil.csv)과 나머지 일곱 신호는 같다. 실제 스피커에서 환경음과 섞인 결과는 미확인이다.
 
 [전체 104개 검사](Evidence/test_results/P08.json) 중 104개 통과, [콘솔](Evidence/test_results/P08-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P08/night.csv) 평균 72.00FPS, [최저](Evidence/round/polish/P08/frames.csv) 58.45FPS, 가장 느린 1초 71.73FPS. 같은 빌드에서 추가 측정만 끈 재검사다. 이전 지연의 재발 가능성은 남는다.
+
+### 9번째 바퀴 · 화면 글자 2/3
+
+| 고치기 전 | 공식 자료와 비교해 보인 차이 |
+|---|---|
+| [손과 도구](Builds/RoundWork/P08/carry.png) | 물을 들고 밭을 건너가면 양손 사이에 회색으로 뭉친 표면이 보이고 그림자는 손가락 사이와 손목에서만 진하다. |
+| [무기 타격](Builds/RoundWork/P08/axeLift.png) | 도끼를 드는 순간 늑대의 머리가 아래로 들어가 칼날이 닿을 자리를 놓친다. 위험 표시는 한참 왼쪽에 있어 시선이 갈린다. |
+| [적의 모습과 움직임](Builds/RoundWork/P08/raider24.png) | 정면으로 오는 약탈자가 발을 포개는 순간 양 무릎이 한 줄로 보이고 상체의 회전 폭이 좁다. |
+| [밤의 시인성](Builds/RoundWork/P08/wolf24.png) | 정면 늑대는 흙길에서 두 발이 보인다. 그 위에 호박색 글자가 몸 밖으로 멀리 떨어져 다른 공격이 오는 것처럼 보인다. |
+| [숲과 빛](Builds/RoundWork/P08/yardSun.png) | 작업장 앞에서 잎 사이로 하늘이 보인다. 아래 굵은 줄기는 여섯 그루의 뿌리와 갈라지는 방향이 비슷한 간격으로 반복된다. |
+| [농사 동작](Builds/RoundWork/P08/stickSoil1.png) | 긴 막대의 끝이 닿으면 손과 팔이 한쪽으로 향한다. 도구가 빠질 때 처음 찌른 흔적이 남지 않는다. |
+| [소리](Builds/RoundWork/P08/signals.csv) | 흙 찍기와 긁기가 구분되기 시작했다. 같은 밤에 울리는 접근 신호도 공격 소리처럼 첫 박자가 강하다. |
+| [화면 글자](Builds/RoundWork/P08/small28.png) | 다른 적이 없는 근접 장면에도 위험 표지가 늑대 머리에서 왼쪽으로 393화소 밀렸다. 12명이 모이면 궁수 이름이 다른 적 위로 넘어간다. |
+
+**선택과 합격 기준**  머리를 덮지 않으려던 이름표가 혼자 선 적에게서도 멀어지는 현상을 고른다. [31장에 걸친 위치 표](Builds/RoundWork/P08/distance.csv)는 720p도 폭 1920 기준으로 환산한다. 머리 위 공간이 있는 단독 10건 모두 이름표 중심의 가로 오차가 4화소 이내이고 머리 위쪽과 글자 상자 사이가 0~44화소여야 한다. 현재 0건이다. 12명이 보이는 여섯 장, 72개 표시는 자기 머리 위 가운데에서 20화소 띄운 지점과 이름표 아랫변 중심 간의 평균 거리를 147.52에서 110화소 아래로 줄인다. 가로를 향한 화살표가 붙는 등 뒤 12개까지 표시 96개 모두 유지한다. 글자 크기와 정보는 유지하고 이름표 겹침·머리 가림·화면 밖 잘림은 계속 0건이어야 한다.
+
+- [첫 변경](Builds/RoundWork/P09/distance.csv)에서 무리의 평균 거리는 99.66화소가 됐지만 혼자 선 적은 2/10이었다. [달리는 늑대](Builds/RoundWork/P09/wolf8.txt)에서 가로 차이 46.8화소는 편집기 화면이 실제 촬영 비율로 바뀌기 전에 계산된 값이었다. 화면 비율과 표시 영역이 바뀌면 그리기 직전에 다시 배치하고, 조준점은 표시판의 실제 끝에서 여백을 둔다.
+
+**유지**  [전](Builds/RoundWork/P08/axeLift.png) · [후](Builds/RoundWork/P09b/axeLift.png)  [수정 전](Evidence/round/polish/P09/before.csv)과 [수정 뒤](Evidence/round/polish/P09/distance.csv)를 비교했다. 혼자 선 적은 머리 위에 공간이 있을 때 0/10에서 10/10으로 바뀌었다. 가로 오차는 0.1화소 미만, 세로 여백은 14.7~43.7화소였다. [12명이 몰린 화면](Builds/RoundWork/P09b/small28.png)은 평균 거리 147.52→83.29화소다. 전체 96개 표시에서 [겹침·얼굴 가림·잘림](Evidence/round/polish/P09/labels.csv)은 계속 0건이다. 머리 위 공간이 없는 두 장은 기준을 정할 때부터 단독 검사에서 뺐다. 그때 [가슴에 표시](Builds/RoundWork/P09b/pikeReady.png)하는 경우나, 무리에서 가장 멀리 떨어진 표시가 314화소 남는 경우도 있다.
+
+[전체 104개 검사](Evidence/test_results/P09b.json) 중 104개 통과, [콘솔](Evidence/test_results/P09b-console.json) 오류 0개, 경고 0개. [적 12명](Evidence/round/polish/P09/night.csv) 평균 71.99FPS, [최저](Evidence/round/polish/P09/frames.csv) 58.56FPS, 가장 느린 1초 71.74FPS. 농사와 전투 239시점의 위치·시각과 소리 검사도 일치했다.
