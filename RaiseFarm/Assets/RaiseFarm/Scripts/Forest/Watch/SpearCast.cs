@@ -130,9 +130,42 @@ namespace RaiseFarm.Forest
                 var mid=(nose+foot)*.5f;
                 if(!CastScenery(mid+Vector3.up*.12f,mid-Vector3.up*.16f,0,out var under) ||
                     under.point.y>mid.y-.019f)continue;
-                groundTip=nose;restAxis=axis;
+                groundTip=SeatShaft(nose,axis,length);
+                restAxis=axis;
                 break;
             }
+        }
+
+        Mesh shaftMesh;
+        Vector3[] shaftPoints;
+        readonly Vector3[] supports=new Vector3[8];
+        Vector3 SeatShaft(Vector3 nose,Vector3 axis,float length)
+        {
+            // The ground beneath the broad part of the flint can be higher
+            // than the ground under the tip. Test the lowest point of each
+            // section against its own patch of terrain, once per landing.
+            var mesh=projectile.shape;
+            if(!mesh.isReadable)return nose;
+            if(shaftMesh!=mesh){
+                shaftMesh=mesh;
+                shaftPoints=mesh.vertices;
+            }
+            var turn=Quaternion.FromToRotation(releaseRotation*Vector3.up,axis)*releaseRotation;
+            var center=nose-axis*tipLength;
+            for(int i=0;i<supports.Length;i++)supports[i]=Vector3.positiveInfinity;
+            foreach(var point in shaftPoints){
+                int i=Clamp((int)((tipLength-point.y)*supports.Length/length),0,supports.Length-1);
+                var at=center+turn*point;
+                if(at.y<supports[i].y)supports[i]=at;
+            }
+            var scan=Vector3.up*.065f;
+            float lift=0;
+            foreach(var point in supports){
+                if(float.IsInfinity(point.y))continue;
+                if(CastScenery(point+scan,point-scan,0,out var floor) && floor.normal.y>.86f)
+                    lift=Max(lift,floor.point.y-point.y);
+            }
+            return nose+Vector3.up*lift;
         }
 
         void FlySpear(float dt,bool active)

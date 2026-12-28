@@ -273,7 +273,8 @@ namespace RaiseFarm.Forest
                     axis=(at-end.point-Vector3.up*.025f).normalized;
                     if(CastScenery(at,at-axis*length,.021f,out _))continue;
                     if(CastScenery(at-axis*length+Vector3.up,at-axis*length,.019f,out _))continue;
-                    groundTip=at;restAxis=axis;found=true;break;
+                    groundTip=SeatShaft(at,axis,length);
+                    restAxis=axis;found=true;break;
                 }
             }
             if(!found){
