@@ -397,7 +397,18 @@ Shader "RaiseFarm/Woodland"
                 result*=1-.56*shadow+stroke*(ridges*.28-.22)*_FingerStroke.w;
             }
             result*=lerp(half3(1,1,1),_RaidDye.rgb,_RaidDye.a);
-            return half4(watchLight(result,w),1);
+            half3 lit=watchLight(result,w);
+            if(_RaidDye.a>0 && _HearthHour.x>.001)
+            {
+                // Moonlight on an exposed shoulder or crest. This only shades the
+                // visible surface, so the silhouette cannot show through cover.
+                half rim=1-saturate(abs(dot(n,normalize(view))));
+                half sky=saturate(.35+.65*n.y);
+                half contour=rim*rim*(.45+.55*sky);
+                half reach=1-smoothstep(6,lerp(22,11,_HearthHour.z),dist);
+                lit+=_HearthHour.x*reach*(half3(.093,.155,.218)*contour+half3(.017,.031,.047)*sky);
+            }
+            return half4(lit,1);
             #endif
         }
         ENDHLSL

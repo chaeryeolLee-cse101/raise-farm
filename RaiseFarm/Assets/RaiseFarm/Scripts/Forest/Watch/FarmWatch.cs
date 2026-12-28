@@ -91,6 +91,7 @@ namespace RaiseFarm.Forest
                 J.beds[0].transform.position+Vector3.up*.52f-Eye.position);
             SetEra();
             InitDefence();
+            if(State.Round)InitSignals();
             if(data.Five)ResetArsenal();
             Notice("첫 수확을 해 보자.  익은 조에 왼쪽을 길게 누르세요.",5);
         }
@@ -255,7 +256,7 @@ namespace RaiseFarm.Forest
             Shader.SetGlobalVector(EpochSun,Vector4.zero);
             Shader.SetGlobalVector(Clock,Vector4.zero);Shader.SetGlobalVector(Hearth,Vector4.zero);
             if(flecks)Destroy(flecks);
-            DisposeCues();DisposeDefence();
+            ReleaseSignals();DisposeCues();DisposeDefence();
         }
     }
 }

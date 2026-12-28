@@ -67,14 +67,25 @@ namespace RaiseFarm.Forest
             Vector3 p=new(.213f,-.18f,.457f),angle;
             switch(kind){
                 case Stroke.Dibble:
-                    p+=new Vector3(-.128f*drive,.146f*lift-.057f*drive+.046f*pull,.161f*drive-.144f*pull);
-                    angle=new(23+31*drive-19*pull,-13,6-24*recoil);break;
+                    // Three small, separated holes, with a relaxed return between them.
+                    float hold=Ease(t,0,.14f)*(1-Ease(t,.83f,1));
+                    float strokes=Clamp01((t-.10f)/.75f)*3;
+                    float phase=Repeat(strokes,1);
+                    float poke=Ease(phase,.14f,.68f)*(1-Ease(phase,.69f,.99f));
+                    float slide=Ease(t,.22f,.82f);
+                    p+=new Vector3((-.143f+.05f*slide)*hold,.092f*hold-.112f*poke,.102f*hold+.115f*poke);
+                    angle=new(23+20*hold+17*poke,-13+6*hold,6-11*hold+4*poke);break;
                 case Stroke.Flint:
                     p+=new Vector3(.051f*lift-.39f*sweep,.042f*lift-.087f*drive+.07f*pull,.156f*work);
                     angle=new(36+31*work,-22+61*sweep,15+62*work);break;
                 case Stroke.Chop:
-                    p+=new Vector3(-.164f*drive+.102f*pull,.09f*lift-.124f*drive,.21f*drive-.238f*pull);
-                    angle=new(17-13*lift+32*drive-10*pull,-17,-11-16*work);break;
+                    // The bronze hoe lifts once, bites, then levers the soil back.
+                    float bite=Ease(t,.34f,.55f),lever=Ease(t,.6f,.88f),rest=Ease(t,.85f,1);
+                    float give=Sin(PI*Ease(t,.55f,.64f));
+                    p+=new Vector3(-.041f*lift-.132f*bite+.11f*lever+.063f*rest,
+                        .127f*lift-.183f*bite+.017f*give+.056f*lever,
+                        -.047f*lift+.273f*bite-.19f*lever-.036f*rest);
+                    angle=new(17-21*lift+52*bite-3*give-25*lever-6*rest,-17,-11-18*work);break;
                 case Stroke.Sweep:
                     p+=new Vector3(.102f*lift-.5f*sweep,.063f*work-.053f*sweep,.121f*work);
                     angle=new(12+35*work,-52+88*sweep,17+36*sweep);break;
@@ -103,11 +114,18 @@ namespace RaiseFarm.Forest
             }
             return new Pose(p,Quaternion.Euler(angle));
         }
+        float lastStroke;
         internal void FieldPose(float dt,float progress,TaskId task)
         {
             cultivator.gameObject.SetActive(true);
             J.dibble.gameObject.SetActive(false);
             J.hoe.gameObject.SetActive(true);
+            if(State.Round && task==TaskId.Dig && progress>lastStroke){
+                bool Reached(float contact)=>lastStroke<contact && progress>=contact;
+                if(CurrentStroke==Stroke.Dibble && (Reached(.27f)||Reached(.52f)||Reached(.77f)))PlaySignal(FarmCue.Dibble);
+                if(CurrentStroke==Stroke.Chop && Reached(.55f))PlaySignal(FarmCue.Hoe);
+            }
+            lastStroke=progress;
             var pose=SampleStroke(CurrentStroke,progress);
             float ease=1-Exp(-dt*23);
             var target=pose.position+J.Player.Sway*.56f-Vector3.up*.19f*J.DrawDrop;

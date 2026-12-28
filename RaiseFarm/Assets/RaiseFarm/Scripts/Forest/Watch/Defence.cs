@@ -26,7 +26,7 @@ namespace RaiseFarm.Forest
         float incomingUntil;
         Transform muzzle;
         float traceLife;
-        public int EnRoute=>State.Wave-(data.Five?Resolved:State.Kills);
+        public int EnRoute=>(State.Round?Max(State.Wave,Spawned):State.Wave)-(data.Five?Resolved:State.Kills);
         void InitDefence()
         {
             speaker=gameObject.AddComponent<AudioSource>();speaker.playOnAwake=false;

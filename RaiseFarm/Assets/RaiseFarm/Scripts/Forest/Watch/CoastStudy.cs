@@ -1,0 +1,263 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using System.Collections;
+using System.Text;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+
+namespace RaiseFarm.Forest
+{
+    public sealed partial class FarmPilot
+    {
+        internal void StudyHold(bool hold)=>command=hold?()=>left=true:null;
+    }
+
+    public sealed partial class FarmWatch
+    {
+        // Check the actual audio mixer clock as well as the generated samples.
+        public IEnumerator CheckRoundSignals(string folder)
+        {
+            bool export=!string.IsNullOrEmpty(folder);
+            if(export)Directory.CreateDirectory(folder);
+            var pilot=gameObject.AddComponent<FarmPilot>();pilot.Connect("Idle",516);pilot.ScenarioSeed=516;
+            var s=State;
+            float old=Time.captureDeltaTime;
+            Time.captureDeltaTime=1f/30;
+            var stats=new StringBuilder("event,volume,pan,samples,playback,peak,rms,dc,rate\n");
+            IEnumerator Check(AudioSource source,string name){
+                double end=Time.realtimeSinceStartupAsDouble+2;
+                while(Time.realtimeSinceStartupAsDouble<end && (!source || !source.isPlaying || source.timeSamples<=0))
+                    yield return null;
+                RequireRound(source && source.isPlaying && source.timeSamples>0 && source.clip && source.clip.samples>0 && !source.mute,"silent "+name);
+                var clip=source.clip;
+                RequireRound(Mathf.Abs(source.volume-Options.fx)<.001f && source.volume>0,"volume "+name);
+                float[] buf=new float[clip.samples*clip.channels];
+                RequireRound(clip.GetData(buf,0),"no data "+name);
+                double peak=0,square=0,dc=0;
+                foreach(float v in buf){peak=Math.Max(peak,Math.Abs(v));square+=v*v;dc+=v;}
+                double rms=Math.Sqrt(square/buf.Length);
+                RequireRound(peak>.015 && peak<=1 && rms>.002 && Math.Abs(dc/buf.Length)<.02,"waveform "+name);
+                stats.AppendLine(FormattableString.Invariant($"{name},{source.volume:F3},{source.panStereo:F3},{clip.samples},{source.timeSamples},{peak:F5},{rms:F5},{dc/buf.Length:F6},{clip.frequency}"));
+                if(export && clip.channels==1 && clip.frequency==32000){
+                    using var f=new BinaryWriter(File.Create(folder+"/"+name+".wav"));
+                    void Id(string code)=>f.Write(Encoding.ASCII.GetBytes(code));
+                    Id("RIFF");f.Write(36+buf.Length*2);Id("WAVE");Id("fmt ");f.Write(16);
+                    f.Write((short)1);f.Write((short)1);f.Write(clip.frequency);f.Write(clip.frequency*2);f.Write((short)2);f.Write((short)16);
+                    Id("data");f.Write(buf.Length*2);
+                    foreach(var v in buf)f.Write((short)Mathf.RoundToInt(v*32767));
+                }
+            }
+            try{
+                NewFarm();Lesson=5;
+                for(int i=0;i<3;i++)yield return null;
+                var stick=SignalSource(FarmCue.Dibble);var hoe=SignalSource(FarmCue.Hoe);
+                RequireRound(!stick.isPlaying && !hoe.isPlaying,"no idle strokes");
+                CurrentStroke=Stroke.Dibble;
+                FieldPose(.03f,.25f,TaskId.Dig);
+                RequireRound(!stick.isPlaying,"early poke");
+                FieldPose(.03f,.28f,TaskId.Dig);
+                yield return Check(stick,"Dibble");
+                FieldPose(.03f,0,TaskId.Dig);CurrentStroke=Stroke.Chop;
+                FieldPose(.03f,.53f,TaskId.Dig);
+                RequireRound(!hoe.isPlaying,"early chop");
+                FieldPose(.03f,.57f,TaskId.Dig);
+                yield return Check(hoe,"Hoe");
+                var r=CaptureFarm();r.age=r.seed=1;r.day=18;r.survived=17;r.lesson=5;
+                r.health=data.playerLife;r.integrity=data.baseLife;r.seconds=data.daySeconds;
+                s.Restore(r);Best=17;Lesson=5;SetEra();
+                PrepareTestWeapon(3);EquipWeapon(3);
+                var lane=Directions[s.Tonight.roster[0].side];
+                J.Player.Face(Vector3.Cross(lane,Vector3.up));
+                s.Tick(data.daySeconds);InputAndTime(.03f,FarmPilot.Keys,false);
+                RequireRound(s.Dark && NextAttack.Contains("3초") && Message.Contains("밤이"),"night onset");
+                var approach=SignalSource(FarmCue.Approach);
+                RequireRound(approach.panStereo>.7f,"incoming right");
+                yield return Check(Voice(Chirp.Night),"Night");
+                yield return Check(approach,"Approach");
+                J.Player.Face(Vector3.Cross(Vector3.up,lane));SignalLane(s.Tonight,0);
+                RequireRound(approach.panStereo<-.7f,"incoming left");
+                var metal=SignalSource(FarmCue.Bronze);
+                RequireRound(!metal.isPlaying,"clang before contact");
+                var first=NewFoe(0);
+                StrikeFoe(first,HandArm,false,false);
+                yield return Check(metal,"Bronze");
+                for(int i=1;i<s.Wave;i++)NewFoe(i);
+                spawnCursor=Spawned;
+                RequireRound(Leader && Message.Contains(LeaderName),"chief title");
+                yield return Check(SignalSource(FarmCue.Chief),"Chief");
+                var bell=SignalSource(FarmCue.StoreBell);
+                s.TakeHit(data.baseLife-30,true);CheckDepot();
+                RequireRound(!DepotInDanger && !bell.isPlaying,"bell at 30");
+                s.TakeHit(1,true);CheckDepot();
+                RequireRound(DepotInDanger && Message.Contains("저장고 위험"),"bell at 29");
+                yield return Check(bell,"StoreBell");
+                foreach(var raider in pack)if(Live(raider))Hurt(raider,raider.hp);
+                RequireRound(s.ClearedNight,"clear before record");
+                CloseRound();
+                RequireRound(NewRecord && Best==18 && EndScreen,"record");
+                yield return Check(Voice(Chirp.Dawn),"Dawn");
+                yield return Check(SignalSource(FarmCue.Record),"Record");
+            }finally{
+                pilot.Disconnect();Time.captureDeltaTime=old;
+                if(export)File.WriteAllText(folder+"/signals.csv",stats.ToString());
+            }
+        }
+
+        // Controlled scenes for repeated art reviews. This is separate from the input-only survival runs.
+        public IEnumerator InspectStudy(string folder)
+        {
+            if(!AtTitle || HasContinue || string.IsNullOrEmpty(FarmArchive.Session))throw new InvalidOperationException("Use an empty test slot");
+            Directory.CreateDirectory(folder);
+            var pilot=gameObject.AddComponent<FarmPilot>();pilot.Connect("Idle",516);pilot.ScenarioSeed=516;
+            var lens=gameObject.AddComponent<RoundCamera>();
+            var s=State;
+            var before=Time.captureDeltaTime;int step=OnDemandRendering.renderFrameInterval;
+            Time.captureDeltaTime=1f/30;OnDemandRendering.renderFrameInterval=1;
+            var log=new StringBuilder("frame,day,scene,row,task,progress,hp,dist,x,y,z,enemyX,enemyY,enemyZ,grip,stroke,hit,recoil,animation\n");
+            int origin=Time.frameCount;
+            Raider target=null;
+            void Observe(string title="",int width=1920){
+                float gap=J.liveHands && Armed?J.liveHands.ContactGap(weapon,.021f):0;
+                Vector3 p=Armed?weapon.localPosition:J.hoe.localPosition;
+                Vector3 foe=target?target.transform.position:Vector3.zero;
+                int hp=target?target.hp:0;float dist=target?Flat(foe-transform.position):0;
+                log.AppendLine(FormattableString.Invariant($"{Time.frameCount-origin},{s.Day},{title},{J.Row},{J.Task},{J.Progress:F4},{hp},{dist:F4},{p.x:F4},{p.y:F4},{p.z:F4},{foe.x:F4},{foe.y:F4},{foe.z:F4},{gap:F4},{CurrentStroke},{strike:F4},{Kick:F3},{(target?target.wind:0):F3}"));
+                if(title.Length!=0){
+                    lens.Queue(this,folder+"/"+title,width);
+                    File.WriteAllText(folder+"/study.csv",log.ToString());
+                }
+            }
+            void Face(Vector3 pos,Vector3 focus){
+                J.Player.Body.enabled=false;
+                transform.position=new Vector3(pos.x,.035f,pos.z);
+                J.Player.Body.enabled=true;
+                J.Player.Face(focus-Eye.position);
+            }
+            void Plot(int row){
+                var spot=J.beds[row].transform.position;
+                Face(spot+new Vector3(-.11f,0,-1.56f),spot+Vector3.up*.13f);
+            }
+            void Night(int id){
+                PrepareTestWeapon(id);EquipWeapon(id);
+                s.Tick(data.daySeconds);InputAndTime(.02f,FarmPilot.Keys,false);
+                dusk=1;Lighting(0);
+            }
+            void AtRange(int index,float range){
+                var role=s.Craft.attackers[index];
+                target=SpawnVisitor(0,new WaveMember(role,3,0,0,role.life,false,false));
+                Vector3 a=transform.position+Vector3.left*range;a.y=0;
+                target.transform.position=a;target.transform.rotation=Quaternion.LookRotation(Vector3.right);
+                target.cell=paths.FreeCell(a);target.route.Clear();target.route.Push(target.cell);
+                target.stepOrigin=a;target.flank=0;spawnCursor=Spawned;
+                J.Player.Face(target.Aim-Eye.position);
+            }
+            void ResetRange(float range){
+                Vector3 a=transform.position+Vector3.left*range;a.y=0;
+                target.transform.position=a;target.transform.rotation=Quaternion.LookRotation(Vector3.right);
+                target.cell=paths.FreeCell(a);target.wind=target.delay=target.stagger=0;
+                target.route.Clear();target.route.Push(target.cell);
+                target.stepOrigin=a;target.flank=0;J.Player.Face(target.Aim-Eye.position);
+            }
+            try{
+                NewFarm();Lesson=5;MessageUntil=0;
+                for(int i=0;i<10;i++)yield return null;
+                var setup=CaptureFarm();setup.water=0;J.RestoreClearing(setup);
+                Face(new Vector3(-1.25f,0,-1.89f),new Vector3(9,1.52f,-1.65f));
+                pilot.TestKey=Key.Digit1;yield return null;pilot.TestKey=Key.None;
+                for(int i=0;i<32;i++)yield return null;
+                Observe("shore");yield return null;
+                Face(new Vector3(-2.3f,0,-1.1f),new Vector3(.2f,1.24f,6));
+                for(int i=0;i<10;i++)yield return null;
+                Observe("orchard");yield return null;
+                float z=-4.1f;Vector3 stream=new(Journey.BrookX(z),-.06f,z);
+                Face(stream-Vector3.right*1.15f,stream);
+                for(int i=0;i<18;i++)yield return null;
+                Observe("bank");yield return null;
+                pilot.StudyHold(true);
+                bool dipping=false;
+                for(int i=0;i<80 && !J.WaterInHands;i++){
+                    bool take=!dipping && J.Progress>=.35f;
+                    Observe(take?"scoop":"");dipping|=take;yield return null;
+                }
+                pilot.StudyHold(false);RequireRound(J.WaterInHands,"cupped at brook");
+                for(int i=0;i<16;i++)yield return null;
+                J.Player.Face(Vector3.left-Vector3.up*.18f);
+                for(int i=0;i<12;i++)yield return null;
+                Observe("carry");yield return null;
+                Plot(1);
+                for(int i=0;i<10;i++)yield return null;
+                pilot.StudyHold(true);
+                bool pour=false;
+                for(int i=0;i<55 && J.WaterInHands;i++){
+                    if(!pour && J.Progress>=.53f){Observe("pour");pour=true;}
+                    yield return null;
+                }
+                pilot.StudyHold(false);RequireRound(!J.WaterInHands && pour,"free after watering "+J.Task+" "+J.Row);
+                for(int i=0;i<12;i++)yield return null;
+                Observe("free");yield return null;
+                for(int age=0;age<2;age++){
+                    if(age==1){
+                        target=null;EndRaid();
+                        var r=CaptureFarm();r.day=10;r.survived=9;r.age=r.seed=1;r.lesson=5;
+                        r.health=data.playerLife;r.integrity=data.baseLife;r.seconds=data.daySeconds;
+                        r.goods.bins[0]=20;r.goods.bins[1]=90;r.food=110;
+                        r.farmSeed=516;
+                        s.Restore(r);Lesson=5;MessageUntil=0;SetEra();Modes(0);dusk=0;Lighting(0);
+                        s.farm.rows[2].Clear();RefreshCrop(2);
+                        RequireRound(!s.Dark && s.AgeIndex==1 && !s.AtGate,"bronze morning");
+                    }
+                    Plot(2);
+                    pilot.TestKey=Key.Digit1;yield return null;pilot.TestKey=Key.None;
+                    for(int i=0;i<37;i++)yield return null;
+                    string tool=age==0?"stick":"hoe";
+                    Observe(tool+"Ready");yield return null;
+                    int tick=0;float[] marks=age==0?new[]{.17f,.29f,.42f,.54f,.79f}:new[]{.12f,.32f,.45f,.57f,.79f};
+                    pilot.StudyHold(true);
+                    for(int i=0;i<86 && s.farm.rows[2].Phase==Phase.Ground;i++){
+                        Observe(tick<marks.Length && J.Progress>=marks[tick]?tool+(++tick):"");
+                        yield return null;
+                    }
+                    pilot.StudyHold(false);
+                    RequireRound(tick==marks.Length && s.farm.rows[2].Phase!=Phase.Ground,"tillage "+tool+" "+J.Row+" "+J.Task+" "+tick);
+                    for(int i=0;i<12;i++)yield return null;
+                    Face(new Vector3(-5.4f,0,-2.97f),new Vector3(-11,.91f,-2.97f));
+                    Night(age==0?0:3);
+                    for(int i=0;i<11;i++)yield return null;
+                    string foe=age==0?"wolf":"raider";
+                    Observe(foe+"Lane",1280);yield return null;
+                    AtRange(0,5.9f);
+                    for(int i=0;i<26;i++){
+                        if(i==1 || i==8 || i==16 || i==24)Observe(foe+i);
+                        else Observe();
+                        yield return null;
+                    }
+                    ResetRange(1.34f);
+                    for(int i=0;i<4;i++)yield return null;
+                    J.Player.Face(target.Aim-Eye.position);
+                    string arm=age==0?"axe":"pike";
+                    Observe(arm+"Ready");yield return null;
+                    int health=target.hp;
+                    pilot.StudyHold(true);yield return null;
+                    pilot.StudyHold(false);
+                    int hit=-1;
+                    for(int i=0;i<28;i++){
+                        if(hit<0 && health>target.hp)hit=i;
+                        string shot=i==3 && hit<0?"Lift":hit<0?"":i==hit?"Hit":i==hit+3?"Check":i==hit+9?"Pull":"";
+                        Observe(shot==""?"":arm+shot);
+                        yield return null;
+                    }
+                    RequireRound(hit>=0,"melee "+foe+" range="+Flat(target.transform.position-transform.position)+" action="+HandArm.kind+" mark="+Sighted);
+                }
+                Observe("end");yield return null;
+                RequireRound(lens.Error==null,lens.Error);
+            }finally{
+                pilot.TestKey=Key.None;pilot.StudyHold(false);pilot.Disconnect();
+                OnDemandRendering.renderFrameInterval=step;Time.captureDeltaTime=before;
+                File.WriteAllText(folder+"/study.csv",log.ToString());
+            }
+        }
+    }
+}
+#endif

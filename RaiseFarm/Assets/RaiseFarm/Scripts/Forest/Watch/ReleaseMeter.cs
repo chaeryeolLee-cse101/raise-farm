@@ -11,7 +11,8 @@ namespace RaiseFarm.Forest
     // Opt-in release-player measurement. No test runner, accelerated time or rendering skips.
     public sealed class ReleaseMeter:MonoBehaviour
     {
-        public static readonly bool Running=Array.IndexOf(Environment.GetCommandLineArgs(),"-farmAudit")>=0;
+        public static readonly bool Crowd=Array.IndexOf(Environment.GetCommandLineArgs(),"-roundBenchmark")>=0;
+        public static readonly bool Running=Crowd || Array.IndexOf(Environment.GetCommandLineArgs(),"-farmAudit")>=0;
         public static readonly string Id=Guid.NewGuid().ToString("N");
         readonly List<double> frames=new(36000);
         FarmWatch watch;

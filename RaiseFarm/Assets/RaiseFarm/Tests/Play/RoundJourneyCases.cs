@@ -5,6 +5,12 @@ using UnityEngine.TestTools;
 
 public partial class LiveFarm
 {
+    [UnityTest] public IEnumerator RoundSignalsPlayAtNightContactsWarningVictoryAndNewRecord()
+    {
+        yield return OpenCoast(false);
+        yield return (IEnumerator)Call(Watch,"CheckRoundSignals",new object[]{null});
+        LogAssert.NoUnexpectedReceived();
+    }
     [UnityTest] public IEnumerator RoundHowlsFireRainRushAndLeader()
     {
         yield return OpenCoast();Call(Watch,"CheckVisitors");

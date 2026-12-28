@@ -56,7 +56,10 @@ namespace RaiseFarm.Forest
             ApplyOptions(last!=null);
             AtTitle=true;
 #if !UNITY_EDITOR
-            if(ReleaseMeter.Running)gameObject.AddComponent<ReleaseMeter>();
+            // A frame budget prevents this integrated GPU from queueing excess work.
+            if(State.Round && QualitySettings.vSyncCount==0)Application.targetFrameRate=90;
+            if(ReleaseMeter.Crowd && State.Round)gameObject.AddComponent<RoundMeter>();
+            else if(ReleaseMeter.Running)gameObject.AddComponent<ReleaseMeter>();
 #endif
             J.Player.Guided=true;Time.timeScale=0;Cursor.lockState=CursorLockMode.None;
             if(State.Round && beginAgain){beginAgain=false;NewFarm();}

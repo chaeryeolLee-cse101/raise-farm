@@ -42,7 +42,7 @@ namespace RaiseFarm.Forest
         {
             if(!DepotInDanger || warnedDepot)return;
             warnedDepot=true;
-            Emit(Chirp.Warning);
+            PlaySignal(FarmCue.StoreBell);
             Notice("저장고 위험    내구도 "+State.Integrity+"    저장고로 돌아오세요!",4);
         }
         void PauseForAge()
@@ -71,10 +71,10 @@ namespace RaiseFarm.Forest
                 CheckMedals();
                 SaveNow();
                 EndRaid();ShowEnding();
-                Emit(lost?Chirp.Defeat:Chirp.Dawn);
+                if(lost)Emit(Chirp.Defeat);else CelebrateDawn();
                 return;
             }
-            EndRaid();PlayMotif();Emit(Chirp.Dawn);Repair();
+            EndRaid();PlayMotif();CelebrateDawn();Repair();
             string bonus=s.Bonus>0?"    붉은 달 +"+s.Bonus+"알":"";
             Notice("방어 성공    "+defeated+"명 처치    수확 "+earned+"알"+bonus+(NewRecord?"    새 최고 기록":""),5);
             if(s.Survived%data.rounds.giftInterval==0)OfferGifts();
@@ -116,7 +116,7 @@ namespace RaiseFarm.Forest
             recordCaption.text=s.Finished?"다음 시대는 준비 중":w.Collapse;
             recordCaption.color=s.Finished?Moss:Cinder;
             runTitle.text=s.Survived+"일 생존";
-            runData.text="최고 기록   "+w.Best+"일       ·       "+s.Age.name+" 시대";
+            runData.text=(s.Finished && w.NewRecord?"새 최고 기록   ":"최고 기록   ")+w.Best+"일       ·       "+s.Age.name+" 시대";
             runDetail.text="총 수확 "+s.farm.Harvested+"알     ·     처치 "+s.TotalDefeats+"명     ·     주로 쓴 무기   "+w.MainWeapon;
             runKey.text=string.IsNullOrEmpty(w.ArchiveHint) || !w.ArchiveHint.StartsWith("기록 저장 실패")?
                 (FarmInput.UsingPad?"A":"Enter")+"    새 농장 시작":w.ArchiveHint;

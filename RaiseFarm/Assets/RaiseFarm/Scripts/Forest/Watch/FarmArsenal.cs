@@ -241,6 +241,11 @@ namespace RaiseFarm.Forest
                     float brake=resistance*Ease(t,.454f,.555f)*(1-Ease(t,.59f,.81f));
                     p=Vector3.Lerp(p,stop.position,brake);
                     turn=Quaternion.Slerp(turn,stop.rotation,brake);
+                    if(State.Round && kind==ActionKind.BronzePike){
+                        float check=Ease(t,WeaponMotion.Contact,.53f)*(1-Ease(t,.55f,.75f));
+                        p+=turn*new Vector3(.006f,-.052f,.012f)*check;
+                        turn*=Quaternion.Euler(-2.7f*check,0,1.8f*check);
+                    }
                 }
                 if(linkWeight>0){
                     var next=WeaponMotion.Sample(kind,0,false,true);
@@ -328,6 +333,10 @@ namespace RaiseFarm.Forest
             if(charged && State.Has(9))foreach(var other in pack)
                 if(other!=r && Live(other) && Vector3.Distance(other.Aim,r.Aim)<2.4f)Hurt(other,damage/2);
             Feedback(false);
+            if(State.Round && g.kind==ActionKind.BronzePike){
+                PlaySignal(FarmCue.Bronze);
+                if(Options.shake)Kick=.72f;
+            }
         }
     }
 }

@@ -28,7 +28,7 @@ namespace RaiseFarm.Forest
             if(warnedBand!=m.group && elapsedNight>=m.at-data.rounds.warningSeconds){
                 warnedBand=m.group;approachUntil=m.at;
                 approaches=(m.group+1)+"번째 무리    "+plan.Directions(m.group,sides);
-                Emit(Chirp.Warning);
+                SignalLane(plan,m.group);
             }
             while(Spawned<State.Wave && LiveVisitors<data.rounds.limit && plan.roster[Spawned].at<=elapsedNight){
                 NewFoe(spawnCursor++);
@@ -42,7 +42,7 @@ namespace RaiseFarm.Forest
             if(e.leader){
                 e.transform.localScale*=data.rounds.bossSize;
                 Leader=e;
-                Emit(Chirp.Warning);Notice("우두머리 등장    "+LeaderName,3.7f);
+                PlaySignal(FarmCue.Chief);Notice("우두머리 등장    "+LeaderName,3.7f);
             }
             if(role==RaidRole.Howler){
                 Emit(Chirp.Warning);
@@ -52,7 +52,7 @@ namespace RaiseFarm.Forest
             var tint=new MaterialPropertyBlock();
             var dye=e.leader?new Vector4(1.55f,1.04f,.6f,.86f):
                 role==RaidRole.Howler?new Vector4(2.57f,2.56f,2.27f,.9f):
-                role==RaidRole.Firebrand?new Vector4(1.96f,.46f,.22f,.82f):Vector4.zero;
+                role==RaidRole.Firebrand?new Vector4(1.96f,.46f,.22f,.82f):new Vector4(1,1,1,.02f);
             tint.SetVector(RaidDye,dye);
             foreach(var part in e.GetComponentsInChildren<MeshRenderer>())part.SetPropertyBlock(tint);
         }
